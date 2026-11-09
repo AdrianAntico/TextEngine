@@ -201,4 +201,3 @@ Export(document, path)
 ~~~
 
 Write standalone editable HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.
-

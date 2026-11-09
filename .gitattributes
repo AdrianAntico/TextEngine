@@ -1,2 +1,5 @@
 * text=auto
 *.png binary
+# Bundled editor/Markdown grammars contain significant literal trailing spaces.
+inst/assets/runtime.js -whitespace
+python/textengine/assets/runtime.js -whitespace
