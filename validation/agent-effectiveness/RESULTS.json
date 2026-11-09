@@ -1,0 +1,147 @@
+{
+  "api": {
+    "execution": "completed",
+    "error": null,
+    "checks": {
+      "identity": true,
+      "targeted_text": true,
+      "formatting": true,
+      "scientific": true,
+      "code_math": true,
+      "export": true,
+      "embedding": true,
+      "refusal_and_recovery": true,
+      "observed_intermediate_edits": true
+    },
+    "passed": true,
+    "details": [],
+    "api_calls": 32,
+    "api_errors": 2,
+    "protocol_calls": 0,
+    "protocol_errors": 0,
+    "execution_seconds": 0.07951520010828972,
+    "tokens": "not observed",
+    "orchestration_tool_calls": "not observed",
+    "response_bytes": 0,
+    "expected_refusals_verified": [
+      "unsupported estimate",
+      "invalid red color"
+    ]
+  },
+  "docs": {
+    "execution": "completed",
+    "error": null,
+    "checks": {
+      "identity": true,
+      "targeted_text": true,
+      "formatting": true,
+      "scientific": true,
+      "code_math": true,
+      "export": true,
+      "embedding": true,
+      "refusal_and_recovery": true,
+      "observed_intermediate_edits": true
+    },
+    "passed": true,
+    "details": [],
+    "api_calls": 33,
+    "api_errors": 2,
+    "protocol_calls": 0,
+    "protocol_errors": 0,
+    "execution_seconds": 0.08482579980045557,
+    "tokens": "not observed",
+    "orchestration_tool_calls": "not observed",
+    "response_bytes": 0,
+    "expected_refusals_verified": [
+      "unsupported estimate",
+      "invalid red color"
+    ]
+  },
+  "skill": {
+    "execution": "completed",
+    "error": null,
+    "checks": {
+      "identity": true,
+      "targeted_text": true,
+      "formatting": true,
+      "scientific": true,
+      "code_math": true,
+      "export": true,
+      "embedding": true,
+      "refusal_and_recovery": true,
+      "observed_intermediate_edits": true
+    },
+    "passed": true,
+    "details": [],
+    "api_calls": 42,
+    "api_errors": 2,
+    "protocol_calls": 0,
+    "protocol_errors": 0,
+    "execution_seconds": 0.09094390040263534,
+    "tokens": "not observed",
+    "orchestration_tool_calls": "not observed",
+    "response_bytes": 0,
+    "expected_refusals_verified": [
+      "unsupported estimate",
+      "invalid red color"
+    ]
+  },
+  "mcp": {
+    "execution": "completed",
+    "error": null,
+    "checks": {
+      "identity": true,
+      "targeted_text": true,
+      "formatting": true,
+      "scientific": true,
+      "code_math": true,
+      "export": true,
+      "embedding": true,
+      "refusal_and_recovery": true,
+      "observed_intermediate_edits": true
+    },
+    "passed": true,
+    "details": [],
+    "api_calls": 0,
+    "api_errors": 0,
+    "protocol_calls": 21,
+    "protocol_errors": 2,
+    "execution_seconds": 3.7168243997730315,
+    "tokens": "not observed",
+    "orchestration_tool_calls": "not observed",
+    "response_bytes": 11257,
+    "expected_refusals_verified": [
+      "unsupported estimate",
+      "invalid red color"
+    ]
+  },
+  "combined": {
+    "execution": "completed",
+    "error": null,
+    "checks": {
+      "identity": true,
+      "targeted_text": true,
+      "formatting": true,
+      "scientific": true,
+      "code_math": true,
+      "export": true,
+      "embedding": true,
+      "refusal_and_recovery": true,
+      "observed_intermediate_edits": true
+    },
+    "passed": true,
+    "details": [],
+    "api_calls": 0,
+    "api_errors": 0,
+    "protocol_calls": 44,
+    "protocol_errors": 2,
+    "execution_seconds": 3.66710410034284,
+    "tokens": "not observed",
+    "orchestration_tool_calls": "not observed",
+    "response_bytes": 33347,
+    "expected_refusals_verified": [
+      "unsupported estimate",
+      "invalid red color"
+    ]
+  }
+}

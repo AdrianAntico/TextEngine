@@ -10,3 +10,9 @@ requires-python = ">=3.10"
 package-dir = {"" = "python"}
 [tool.setuptools.package-data]
 textengine = ["assets/*"]
+
+[project.optional-dependencies]
+agent = ["mcp==2.3.0"]
+
+[project.scripts]
+textengine-mcp = "textengine.mcp_server:main"

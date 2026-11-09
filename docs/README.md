@@ -9,6 +9,8 @@
 - [Component architecture and persistence boundary](guides/ARCHITECTURE.md).
 - [Current limitations](../README.md#verification-and-meaningful-limits).
 
+- [Agent workflows, skills and optional MCP](guides/AGENTS.md), plus the [generated agent reference](api/AGENT-API.md).
+
 ## Develop and review
 
 - [Contributing](../CONTRIBUTING.md), [tests](../tests/), and [build/documentation tools](../tools/).

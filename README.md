@@ -227,6 +227,11 @@ second <- Render(Text("Second"), assets = FALSE)
 
 ## Discover and integrate
 
+Agents can use [task discovery, targeted editing and optional MCP](docs/guides/AGENTS.md),
+with a [concise skill](skills/textengine/SKILL.md) and [generated agent API reference](docs/api/AGENT-API.md).
+The optional server calls the existing package and uses native saved files; it does not control an unrelated live browser.
+
+
 `Discover()` returns actual explicit signatures; `Discover("TypographyParams")` narrows discovery.
 Python docstrings and R help expose the same operations.
 [API](docs/api/API.md) - [Coverage](docs/api/API-COVERAGE.md) - [Integration guide](docs/guides/INTEGRATION.md) - [Architecture](docs/guides/ARCHITECTURE.md) - [Foundation decision](docs/history/FOUNDATION.md).
