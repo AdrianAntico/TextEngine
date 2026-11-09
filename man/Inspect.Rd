@@ -6,4 +6,3 @@
 \arguments{\item{document}{A validated TextEngine document.}}
 \value{A typed content/configuration value, document, inspection result or file path, as described.}
 \details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and documented limits.}
-

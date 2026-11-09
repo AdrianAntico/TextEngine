@@ -42,5 +42,8 @@ for(n in names(descriptions)) {
     "before"="Destination identity for move.",
     "Named configuration or content value; see Discover() and the package README."),"}"),character(1)),collapse="\n")
   text <- paste0("\\name{",n,"}\n\\alias{",n,"}\n\\title{",n,"}\n\\description{",descriptions[[n]],"}\n\\usage{",usage,"}\n\\arguments{",arguments,"}\n\\value{A typed content/configuration value, document, inspection result or file path, as described.}\n\\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and documented limits.}\n")
-  writeLines(text,file.path(root,"man",paste0(n,".Rd")),useBytes=TRUE)
+  lines <- strsplit(text,"\n",fixed=TRUE)[[1]]
+  lines <- sub("[[:blank:]]+$","",lines)
+  while(length(lines) && !nzchar(tail(lines,1L))) lines <- head(lines,-1L)
+  writeLines(lines,file.path(root,"man",paste0(n,".Rd")),useBytes=TRUE)
 }
