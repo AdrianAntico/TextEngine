@@ -1,9 +1,11 @@
 .te_fail <- function(message) stop(paste0("TEXTENGINE: ", message), call. = FALSE)
 .te_id <- function(id = NULL) { if (is.null(id)) id <- basename(tempfile("n-")); .te_scalar(id, "id"); id }
 .te_schema <- function() jsonlite::fromJSON(system.file("assets/schema.json", package = "TextEngine", mustWork = TRUE), simplifyVector = FALSE)
-StyleParams <- function(show = TRUE, align = "left", color = NULL, background = NULL, font_size = NULL, tooltip = NULL) structure(list(show = show, align = align, color = color, background = background, font_size = font_size, tooltip = tooltip), class = c("StyleParams", "list"))
-TypographyParams <- function(font_family = "serif", font_size = 18L, line_height = 1.75, max_width = 860L) structure(list(font_family = font_family, font_size = font_size, line_height = line_height, max_width = max_width), class = c("TypographyParams", "list"))
-EditorParams <- function(editable = TRUE, toolbar = TRUE, navigation = TRUE) structure(list(editable = editable, toolbar = toolbar, navigation = navigation), class = c("EditorParams", "list"))
+StyleParams <- function(show = TRUE, align = NULL, color = NULL, background = NULL, font_size = NULL, tooltip = NULL, font_family = "inherit", font_weight = NULL, letter_spacing = NULL, line_height = NULL, direction = "inherit", text_indent = 0, padding = 0L, border_width = 0L, border_color = NULL, radius = 0L, shadow = FALSE, gradient_start = NULL, gradient_end = NULL, offset_x = 0, offset_y = 0, gradient_text = FALSE, text_shadow = FALSE) structure(list(show = show, align = align, color = color, background = background, font_size = font_size, tooltip = tooltip, font_family = font_family, font_weight = font_weight, letter_spacing = letter_spacing, line_height = line_height, direction = direction, text_indent = text_indent, padding = padding, border_width = border_width, border_color = border_color, radius = radius, shadow = shadow, gradient_start = gradient_start, gradient_end = gradient_end, offset_x = offset_x, offset_y = offset_y, gradient_text = gradient_text, text_shadow = text_shadow), class = c("StyleParams", "list"))
+FontAxisParams <- function(tag, value) structure(list(tag=tag,value=value),class=c("FontAxisParams","list"))
+TypographyParams <- function(font_family = "serif", font_size = 18L, line_height = 1.75, max_width = 860L, font_weight = 400L, letter_spacing = 0, align = "left", direction = "auto", min_font_size = 16L, fluid = FALSE, FontAxisParams = list()) structure(list(font_family = font_family, font_size = font_size, line_height = line_height, max_width = max_width, font_weight = font_weight, letter_spacing = letter_spacing, align = align, direction = direction, min_font_size = min_font_size, fluid = fluid, FontAxisParams = lapply(FontAxisParams,function(a) .te_config(a,"FontAxisParams"))), class = c("TypographyParams", "list"))
+EditorParams <- function(editable = FALSE, toolbar = FALSE, inspector = FALSE) structure(list(editable = editable, toolbar = toolbar, inspector = inspector), class = c("EditorParams", "list"))
+AnimationParams <- function(enabled = FALSE, effect = "fade", duration = 700L, delay = 0L, iterations = 1L, on_update = FALSE) structure(list(enabled = enabled, effect = effect, duration = duration, delay = delay, iterations = iterations, on_update = on_update), class = c("AnimationParams", "list"))
 ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mode, accent = accent), class = c("ThemeParams", "list"))
 .te_config <- function(value, kind) { if (!inherits(value, kind)) .te_fail(paste("Use", kind, "with named arguments")); unclass(value) }
 .te_record <- function(value, spec) {
@@ -11,7 +13,7 @@ ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mod
   for (key in names(value)) .te_scalar(value[[key]], spec[[key]])
 }
 .te_scalar <- function(v, type) {
-  if (startsWith(type, "nullable")) { if (is.null(v)) return(invisible(TRUE)); type <- switch(type, nullableColor = "color", nullableString = "string", nullableSize = "size") }
+  if (startsWith(type, "nullable")) { if (is.null(v)) return(invisible(TRUE)); type <- switch(type, nullableColor = "color", nullableString = "string", nullableSize = "size", nullableAlign="align", nullableWeight="weight", nullableSpacing="spacing", nullableLineheight="lineheight") }
   scalar <- length(v) == 1L && !is.na(v) && !is.list(v)
   ok <- FALSE
   if (type == "string") ok <- scalar && is.character(v)
@@ -21,11 +23,25 @@ ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mod
   else if (type == "color") ok <- scalar && is.character(v) && grepl("^#[0-9a-fA-F]{6}$", v)
   else if (type == "boolean") ok <- scalar && is.logical(v)
   else if (type %in% c("level", "size", "positive", "width", "lineheight")) {
-    bounds <- switch(type, level = c(1, 6), size = c(10, 72), positive = c(1, 1000000), width = c(320, 1400), lineheight = c(1, 2.5))
+    bounds <- switch(type, level = c(1, 6), size = c(1, 240), positive = c(1, 1000000), width = c(1, 4000), lineheight = c(0.8, 4))
     ok <- scalar && is.numeric(v) && is.finite(v) && v >= bounds[1] && v <= bounds[2] && (type == "lineheight" || v == trunc(v))
   } else if (type == "align") ok <- scalar && v %in% c("left", "center", "right", "justify")
   else if (type == "mode") ok <- scalar && v %in% c("paper", "ink")
-  else if (type == "font") ok <- scalar && v %in% c("serif", "sans")
+  else if (type == "font") ok <- scalar && is.character(v) && grepl("^[A-Za-z0-9 ,_\\x27-]{1,120}$", v)
+  else if(type == "fontAxes") {
+    if(!is.list(v)) .te_fail("Use FontAxisParams sequence")
+    for(a in v) { .te_record(a,.te_schema()$fontAxis); if(!setequal(names(a),c("tag","value"))) .te_fail("Incomplete font axis") }
+    if(anyDuplicated(vapply(v,function(a)a$tag,character(1)))) .te_fail("Duplicate font axis")
+    return(invisible(TRUE))
+  }
+  else if(type == "axisTag") ok <- scalar && is.character(v) && grepl("^[A-Za-z0-9]{4}$",v)
+  else if(type == "axisValue") ok <- scalar && is.numeric(v) && is.finite(v)
+  else if (type == "direction") ok <- scalar && v %in% c("auto","ltr","rtl","inherit")
+  else if (type == "effect") ok <- scalar && v %in% c("fade","rise","reveal")
+  else if (type %in% c("weight","spacing","space","duration")) {
+    bounds <- switch(type,weight=c(100,900),spacing=c(-100,100),space=c(0,120),duration=c(0,60000))
+    ok <- scalar && is.numeric(v) && is.finite(v) && v>=bounds[1] && v<=bounds[2]
+  }
   else if (type == "listType") ok <- is.null(v) || (scalar && v %in% c("1","a","A","i","I"))
   else if (type == "target") ok <- is.null(v) || (scalar && v %in% c("_blank", "_self"))
   else if (type == "language") ok <- is.null(v) || (scalar && v %in% c("plaintext", "python", "r", "javascript", "json", "sql", "bash"))
@@ -43,9 +59,9 @@ ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mod
   if (!is.null(content)) node$content <- content
   node
 }
-Span <- function(text, bold = FALSE, italic = FALSE, underline = FALSE, strike = FALSE, code = FALSE, StyleParams = NULL) {
-  .te_scalar(text, "string"); marks <- list()
-  flags <- list(bold = bold, italic = italic, underline = underline, strike = strike, code = code)
+Span <- function(text, bold = FALSE, italic = FALSE, underline = FALSE, strike = FALSE, code = FALSE, superscript = FALSE, subscript = FALSE, StyleParams = NULL) {
+  .te_scalar(text, "string"); if(isTRUE(superscript) && isTRUE(subscript)) .te_fail("Choose superscript or subscript"); marks <- list()
+  flags <- list(bold = bold, italic = italic, underline = underline, strike = strike, code = code, superscript = superscript, subscript = subscript)
   for (key in names(flags)) { .te_scalar(flags[[key]], "boolean"); if(flags[[key]]) marks <- append(marks, list(list(type = key))) }
   if (!is.null(StyleParams)) marks <- append(marks, list(list(type = "spanStyle", attrs = list(style = .te_config(StyleParams, "StyleParams")))))
   node <- list(type = "text", text = text); if (length(marks)) node$marks <- marks
@@ -72,7 +88,6 @@ Citation <- function(target, label) list(type = "citation", attrs = list(target 
 Reference <- function(label, content, href, id = NULL) .te_node("reference", .te_inline(content), id, attrs = list(label = label, href = href))
 Footnote <- function(label, content, id = NULL) .te_node("footnote", .te_inline(content), id, attrs = list(label = label))
 Disclosure <- function(summary, content, open = FALSE, id = NULL) .te_node("disclosure", content, id, attrs = list(summary = summary, open = open))
-Placeholder <- function(kind, label, reference = "", id = NULL) .te_node("placeholder", id = id, attrs = list(kind = kind, label = label, reference = reference))
 Image <- function(src, alt, caption = "", id = NULL) .te_node("image", id = id, attrs = list(src = src, alt = alt, caption = caption))
 .te_no_duplicates <- function(x) {
   if(is.list(x)) { if(anyDuplicated(names(x))) .te_fail("Duplicate object key"); for(v in x) .te_no_duplicates(v) }
@@ -80,10 +95,10 @@ Image <- function(src, alt, caption = "", id = NULL) .te_node("image", id = id, 
 }
 .te_validate <- function(d) {
   .te_no_duplicates(d)
-  expected <- c("format", "version", "id", "title", "theme", "typography", "editor", "content")
-  if (!is.list(d) || anyDuplicated(names(d)) || !setequal(names(d), expected) || !identical(d$format, "TextEngine") || (!is.numeric(d$version) || length(d$version)!=1L || !identical(as.numeric(d$version), 1))) .te_fail("Invalid document envelope")
+  expected <- c("format", "version", "id", "title", "theme", "typography", "editor", "style", "animation", "content")
+  if (!is.list(d) || anyDuplicated(names(d)) || !setequal(names(d), expected) || !identical(d$format, "TextEngine") || (!is.numeric(d$version) || length(d$version)!=1L || !identical(as.numeric(d$version), 2))) .te_fail("Invalid document envelope")
   .te_scalar(d$id, "id"); .te_scalar(d$title, "string"); schema <- .te_schema()
-  for (key in c("theme", "typography", "editor")) { .te_record(d[[key]], schema[[key]]); if(!setequal(names(d[[key]]), names(schema[[key]]))) .te_fail("Incomplete configuration") }
+  for (key in c("theme", "typography", "editor", "style", "animation")) { .te_record(d[[key]], schema[[key]]); if(!setequal(names(d[[key]]), names(schema[[key]]))) .te_fail("Incomplete configuration") }
   ids <- character(); targets <- character()
   walk <- function(n, role = "block") {
     if (!is.list(n) || anyDuplicated(names(n)) || is.null(n$type) || !is.character(n$type) || length(n$type) != 1L || is.null(schema$nodes[[n$type]]) || length(setdiff(names(n), c("type","attrs","content","marks","text")))) .te_fail("Invalid node")
@@ -109,20 +124,43 @@ Image <- function(src, alt, caption = "", id = NULL) .te_node("image", id = id, 
   if (length(setdiff(targets,ids))) .te_fail("Unresolved citation")
   d
 }
-Text <- function(..., title = "Untitled", id = NULL, TypographyParams = NULL, EditorParams = NULL, ThemeParams = NULL) {
-  .te_validate(list(format = "TextEngine", version = 1L, id = .te_id(id), title = title,
-    theme = .te_config(if(is.null(ThemeParams)) TextEngine::ThemeParams() else ThemeParams, "ThemeParams"),
-    typography = .te_config(if(is.null(TypographyParams)) TextEngine::TypographyParams() else TypographyParams, "TypographyParams"),
-    editor = .te_config(if(is.null(EditorParams)) TextEngine::EditorParams() else EditorParams, "EditorParams"),
-    content = list(type = "doc", content = unname(list(...)))))
+Text <- function(..., title = "Text component", id = NULL, TypographyParams = NULL, EditorParams = NULL, ThemeParams = NULL, StyleParams = NULL, AnimationParams = NULL) {
+  blocks <- list(); inlines <- list()
+  flush <- function() { if(length(inlines)) { blocks[[length(blocks)+1L]] <<- Paragraph(inlines); inlines <<- list() } }
+  schema <- .te_schema()
+  for(item in list(...)) {
+    if(is.character(item)) inlines <- c(inlines,.te_inline(item))
+    else if(isTRUE(schema$nodes[[item$type]]$inline)) inlines <- append(inlines,list(item))
+    else { flush(); blocks <- append(blocks,list(item)) }
+  }
+  flush(); if(!length(blocks)) blocks <- list(Paragraph(""))
+  .te_validate(list(format="TextEngine",version=2L,id=.te_id(id),title=title,
+    theme=.te_config(if(is.null(ThemeParams)) TextEngine::ThemeParams() else ThemeParams,"ThemeParams"),
+    typography=.te_config(if(is.null(TypographyParams)) TextEngine::TypographyParams() else TypographyParams,"TypographyParams"),
+    editor=.te_config(if(is.null(EditorParams)) TextEngine::EditorParams() else EditorParams,"EditorParams"),
+    style=.te_config(if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams,"StyleParams"),
+    animation=.te_config(if(is.null(AnimationParams)) TextEngine::AnimationParams() else AnimationParams,"AnimationParams"),
+    content=list(type="doc",content=blocks)))
 }
+
 Inspect <- function(document) {
   d <- .te_validate(document); nodes <- list()
   walk <- function(n) { if(!is.null(n$attrs$id)) nodes[[length(nodes)+1L]] <<- list(id=n$attrs$id,type=n$type); for(c in n$content) walk(c) }
   walk(d$content); list(id=d$id,title=d$title,nodes=nodes,document=d)
 }
-Update <- function(document, target, content = NULL, action = "replace", before = NULL) {
-  d <- .te_validate(document); found <- FALSE; moved <- NULL
+Update <- function(document, target = NULL, content = NULL, action = "replace", before = NULL, TypographyParams = NULL, EditorParams = NULL, ThemeParams = NULL, StyleParams = NULL, AnimationParams = NULL) {
+  d <- .te_validate(document)
+  values <- list(typography=TypographyParams,editor=EditorParams,theme=ThemeParams,style=StyleParams,animation=AnimationParams)
+  kinds <- c(typography="TypographyParams",editor="EditorParams",theme="ThemeParams",style="StyleParams",animation="AnimationParams")
+  present <- names(values)[!vapply(values,is.null,logical(1))]
+  if(is.null(target)) {
+    if(!length(present)) .te_fail("Specify a target or named Params")
+    if(!is.null(content) || action!="replace" || !is.null(before)) .te_fail("Configuration cannot contain node actions")
+    for(k in present) d[[k]] <- .te_config(values[[k]], kinds[[k]])
+    return(.te_validate(d))
+  }
+  if(length(present)) .te_fail("Configure component separately from a node operation")
+  found <- FALSE; moved <- NULL
   # R copy-on-modify keeps the caller's document isolated.
   walk <- function(n) {
     out <- list()
@@ -150,17 +188,22 @@ Update <- function(document, target, content = NULL, action = "replace", before 
 .te_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = TRUE))
 Save <- function(document, path) { d <- .te_validate(document); writeLines(enc2utf8(.te_json(d)),path,useBytes=TRUE); invisible(path) }
 Open <- function(path) { value <- jsonlite::fromJSON(path,simplifyVector=FALSE); .te_validate(value) }
-Export <- function(document, path) {
+Render <- function(document) {
   d <- .te_validate(document)
   read <- function(name) paste(readLines(system.file("assets",name,package="TextEngine",mustWork=TRUE),encoding="UTF-8",warn=FALSE),collapse="\n")
   payload <- gsub("<",paste0(intToUtf8(92),"u003c"),.te_json(d),fixed=TRUE)
-  title <- gsub("&","&amp;",d$title,fixed=TRUE); title <- gsub("<","&lt;",title,fixed=TRUE); title <- gsub(">","&gt;",title,fixed=TRUE)
-  runtime <- gsub("</script","<\\/script",read("runtime.js"),fixed=TRUE)
-  text <- paste0('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>',title,'</title><style>',read("style.css"),'</style><div id="textengine"></div><script type="application/json" id="te-document">',payload,'</script><script>',runtime,'</script></html>')
+  runtime <- gsub("</script","<\\\\/script",read("runtime.js"),fixed=TRUE)
+  htmltools::HTML(paste0('<div class="te-embed"><style>',read("style.css"),'</style><div data-te-mount></div><script type="application/json" data-te-value>',payload,'</script><script>',runtime,'</script></div>'))
+}
+Export <- function(document, path) {
+  d <- .te_validate(document)
+  title <- htmltools::htmlEscape(d$title)
+  text <- paste0('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>',title,'</title><body>',Render(d),'</body></html>')
   writeLines(enc2utf8(text),path,useBytes=TRUE); invisible(path)
 }
+
 Discover <- function(operation = NULL) {
-  names <- c("Text","Paragraph","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Placeholder","Image","StyleParams","TypographyParams","EditorParams","ThemeParams","Update","Inspect","Save","Open","Export")
+  names <- c("Text","Paragraph","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","Render","Update","Inspect","Save","Open","Export")
   if(!is.null(operation) && !operation %in% names) .te_fail("Unknown operation")
   out <- lapply(if(is.null(operation)) names else operation,function(n) paste(deparse(args(getExportedValue("TextEngine",n))),collapse=" "))
   stats::setNames(out,if(is.null(operation)) names else operation)

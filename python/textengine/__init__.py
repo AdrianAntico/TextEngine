@@ -1,4 +1,4 @@
-"""Structured text, native Tiptap editing, and portable documents."""
+"""Structured text, native Tiptap editing, and embeddable text components."""
 from __future__ import annotations
 from dataclasses import dataclass, asdict
 from copy import deepcopy
@@ -10,22 +10,58 @@ import json, re, math, inspect, html
 @dataclass(frozen=True)
 class StyleParams:
     show: bool = True
-    align: str = "left"
+    align: str | None = None
     color: str | None = None
     background: str | None = None
     font_size: int | None = None
     tooltip: str | None = None
+    font_family: str = "inherit"
+    font_weight: int | None = None
+    letter_spacing: float | None = None
+    line_height: float | None = None
+    direction: str = "inherit"
+    text_indent: float = 0
+    padding: int = 0
+    border_width: int = 0
+    border_color: str | None = None
+    radius: int = 0
+    shadow: bool = False
+    gradient_start: str | None = None
+    gradient_end: str | None = None
+    offset_x: float = 0
+    offset_y: float = 0
+    gradient_text: bool = False
+    text_shadow: bool = False
+@dataclass(frozen=True)
+class FontAxisParams:
+    tag: str
+    value: float
 @dataclass(frozen=True)
 class TypographyParams:
     font_family: str = "serif"
     font_size: int = 18
     line_height: float = 1.75
     max_width: int = 860
+    font_weight: int = 400
+    letter_spacing: float = 0
+    align: str = "left"
+    direction: str = "auto"
+    min_font_size: int = 16
+    fluid: bool = False
+    FontAxisParams: tuple[FontAxisParams, ...] = ()
 @dataclass(frozen=True)
 class EditorParams:
-    editable: bool = True
-    toolbar: bool = True
-    navigation: bool = True
+    editable: bool = False
+    toolbar: bool = False
+    inspector: bool = False
+@dataclass(frozen=True)
+class AnimationParams:
+    enabled: bool = False
+    effect: str = "fade"
+    duration: int = 700
+    delay: int = 0
+    iterations: int = 1
+    on_update: bool = False
 @dataclass(frozen=True)
 class ThemeParams:
     mode: str = "paper"
@@ -35,14 +71,18 @@ _SCHEMA=json.loads(files(__package__).joinpath('assets/schema.json').read_text(e
 def _fail(message): raise ValueError('TEXTENGINE: '+message)
 def _obj(value,cls):
     if not isinstance(value,cls): _fail('Use '+cls.__name__+' with named arguments')
-    return asdict(value)
+    out=asdict(value)
+    if cls is TypographyParams:
+        if not isinstance(value.FontAxisParams,(tuple,list)) or any(not isinstance(a,FontAxisParams) for a in value.FontAxisParams):_fail("Use FontAxisParams objects")
+        out['FontAxisParams']=[asdict(a) for a in value.FontAxisParams]
+    return out
 def _id(value):
     value=value if value is not None else 'n-'+uuid4().hex
     _scalar(value,'id');return value
 def _scalar(v,t):
     if t.startswith('nullable'):
         if v is None:return
-        t={'nullableColor':'color','nullableString':'string','nullableSize':'size'}[t]
+        t={'nullableColor':'color','nullableString':'string','nullableSize':'size','nullableAlign':'align','nullableWeight':'weight','nullableSpacing':'spacing','nullableLineheight':'lineheight'}[t]
     ok=False
     if t=='string':ok=isinstance(v,str)
     elif t=='id':ok=isinstance(v,str) and bool(re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,95}',v))
@@ -51,11 +91,25 @@ def _scalar(v,t):
     elif t=='color':ok=isinstance(v,str) and bool(re.fullmatch(r'#[0-9a-fA-F]{6}',v))
     elif t=='boolean':ok=type(v) is bool
     elif t in ('level','size','positive','width','lineheight'):
-        bounds={'level':(1,6),'size':(10,72),'positive':(1,1000000),'width':(320,1400),'lineheight':(1,2.5)}[t]
+        bounds={'level':(1,6),'size':(1,240),'positive':(1,1000000),'width':(1,4000),'lineheight':(0.8,4)}[t]
         ok=type(v) in (int,float) and math.isfinite(v) and bounds[0]<=v<=bounds[1] and (t=='lineheight' or v==int(v))
     elif t=='align':ok=v in ('left','center','right','justify')
     elif t=='mode':ok=v in ('paper','ink')
-    elif t=='font':ok=v in ('serif','sans')
+    elif t=='font':ok=isinstance(v,str) and bool(re.fullmatch(r"[A-Za-z0-9 ,_'\\-]{1,120}",v))
+    elif t=='fontAxes':
+        if not isinstance(v,list):_fail("FontAxisParams must be a sequence")
+        for a in v:
+            _record(a,_SCHEMA['fontAxis'])
+            if set(a)!=set(_SCHEMA['fontAxis']):_fail("Incomplete font axis")
+        if len({a['tag'] for a in v})!=len(v):_fail("Duplicate font axis")
+        return
+    elif t=='axisTag':ok=isinstance(v,str) and bool(re.fullmatch('[A-Za-z0-9]{4}',v))
+    elif t=='axisValue':ok=type(v) in (int,float) and math.isfinite(v)
+    elif t=='direction':ok=v in ('auto','ltr','rtl','inherit')
+    elif t=='effect':ok=v in ('fade','rise','reveal')
+    elif t in ('weight','spacing','space','duration'):
+        lo,hi={'weight':(100,900),'spacing':(-100,100),'space':(0,120),'duration':(0,60000)}[t]
+        ok=type(v) in (int,float) and math.isfinite(v) and lo<=v<=hi
     elif t=='listType':ok=v in (None,'1','a','A','i','I')
     elif t=='target':ok=v in (None,'_blank','_self')
     elif t=='language':ok=v in (None,'plaintext','python','r','javascript','json','sql','bash')
@@ -73,10 +127,11 @@ def _node(node_type,content=None,id=None,style=None,**attrs):
     n={'type':node_type,'attrs':a}
     if content is not None:n['content']=content
     return n
-def Span(text,bold=False,italic=False,underline=False,strike=False,code=False,StyleParams=None):
+def Span(text,bold=False,italic=False,underline=False,strike=False,code=False,superscript=False,subscript=False,StyleParams=None):
     if not isinstance(text,str):_fail('Span text must be a string')
+    if superscript and subscript:_fail("Choose superscript or subscript")
     marks=[]
-    for key,value in dict(bold=bold,italic=italic,underline=underline,strike=strike,code=code).items():
+    for key,value in dict(bold=bold,italic=italic,underline=underline,strike=strike,code=code,superscript=superscript,subscript=subscript).items():
         if type(value) is not bool:_fail('Formatting flags must be boolean')
         if value:marks.append({'type':key})
     if StyleParams is not None:marks.append({'type':'spanStyle','attrs':{'style':_obj(StyleParams,globals()['StyleParams'])}})
@@ -102,13 +157,12 @@ def Citation(target,label):return {'type':'citation','attrs':{'target':target,'l
 def Reference(label,content,href,id=None):return _node('reference',_inline(content),id,label=label,href=href)
 def Footnote(label,content,id=None):return _node('footnote',_inline(content),id,label=label)
 def Disclosure(summary,content,open=False,id=None):return _node('disclosure',list(content),id,summary=summary,open=open)
-def Placeholder(kind,label,reference='',id=None):return _node('placeholder',id=id,kind=kind,label=label,reference=reference)
 def Image(src,alt,caption='',id=None):return _node('image',id=id,src=src,alt=alt,caption=caption)
 def _validate(doc):
-    if not isinstance(doc,dict) or set(doc)!=set(['format','version','id','title','theme','typography','editor','content']):_fail('Invalid document envelope')
-    if doc['format']!='TextEngine' or type(doc['version']) is not int or doc['version']!=1:_fail('Unsupported format/version')
+    if not isinstance(doc,dict) or set(doc)!=set(['format','version','id','title','theme','typography','editor','style','animation','content']):_fail('Invalid document envelope')
+    if doc['format']!='TextEngine' or type(doc['version']) is not int or doc['version']!=2:_fail('Unsupported format/version')
     _scalar(doc['id'],'id');_scalar(doc['title'],'string')
-    for key in ('theme','typography','editor'):
+    for key in ('theme','typography','editor','style','animation'):
         if set(doc[key])!=set(_SCHEMA[key]):_fail('Incomplete '+key)
         _record(doc[key],_SCHEMA[key])
     ids=set();targets=[]
@@ -141,16 +195,37 @@ def _validate(doc):
     for n in root['content']:walk(n)
     if any(t not in ids for t in targets):_fail('Unresolved citation target')
     return doc
-def Text(*content,title='Untitled',id=None,TypographyParams=None,EditorParams=None,ThemeParams=None):
-    return _validate({'format':'TextEngine','version':1,'id':_id(id),'title':title,'typography':_obj(TypographyParams or globals()['TypographyParams'](),globals()['TypographyParams']),'editor':_obj(EditorParams or globals()['EditorParams'](),globals()['EditorParams']),'theme':_obj(ThemeParams or globals()['ThemeParams'](),globals()['ThemeParams']),'content':{'type':'doc','content':deepcopy(list(content))}})
+def Text(*content,title='Text component',id=None,TypographyParams=None,EditorParams=None,ThemeParams=None,StyleParams=None,AnimationParams=None):
+    blocks=[];inline=[]
+    def flush():
+        if inline:blocks.append(Paragraph(inline.copy()));inline.clear()
+    for item in content:
+        if isinstance(item,str):inline.extend(_inline(item))
+        elif isinstance(item,dict) and _SCHEMA['nodes'].get(item.get('type'),{}).get('inline'):inline.append(item)
+        else:flush();blocks.append(item)
+    flush()
+    if not blocks:blocks=[Paragraph("")]
+    d={'format':'TextEngine','version':2,'id':_id(id),'title':title,'content':{'type':'doc','content':deepcopy(blocks)}}
+    for key,kind,value in [('typography','TypographyParams',TypographyParams),('editor','EditorParams',EditorParams),('theme','ThemeParams',ThemeParams),('style','StyleParams',StyleParams),('animation','AnimationParams',AnimationParams)]:
+        d[key]=_obj(value or globals()[kind](),globals()[kind])
+    return _validate(d)
+
 def Inspect(document):
     d=_validate(deepcopy(document));nodes=[]
     def walk(n):
         if 'id' in n.get('attrs',{}):nodes.append({'id':n['attrs']['id'],'type':n['type']})
         for c in n.get('content',[]):walk(c)
     walk(d['content']);return {'id':d['id'],'title':d['title'],'nodes':nodes,'document':d}
-def Update(document,target,content=None,action='replace',before=None):
+def Update(document,target=None,content=None,action='replace',before=None,TypographyParams=None,EditorParams=None,ThemeParams=None,StyleParams=None,AnimationParams=None):
     d=_validate(deepcopy(document))
+    configs=[('typography','TypographyParams',TypographyParams),('editor','EditorParams',EditorParams),('theme','ThemeParams',ThemeParams),('style','StyleParams',StyleParams),('animation','AnimationParams',AnimationParams)]
+    supplied=[(key,kind,value) for key,kind,value in configs if value is not None]
+    if target is None:
+        if not supplied:_fail("Specify a target or a named Params configuration")
+        if content is not None or action!='replace' or before is not None:_fail("Component configuration cannot contain node actions")
+        for key,kind,value in supplied:d[key]=_obj(value,globals()[kind])
+        return _validate(d)
+    if supplied:_fail("Configure the component separately from a node operation")
     def locate(n,ident):
         for i,c in enumerate(n.get('content',[])):
             if c.get('attrs',{}).get('id')==ident:return n['content'],i
@@ -183,24 +258,35 @@ def Open(path):
             out[k]=v
         return out
     return _validate(json.loads(Path(path).read_text(encoding='utf-8'),object_pairs_hook=pairs,parse_constant=lambda x:_fail('Nonfinite JSON')))
-def Export(document,path):
+class ComponentHTML:
+    """Embeddable HTML. Host templates must explicitly render this trusted library output."""
+    def __init__(self,html):self.html=html
+    def __str__(self):return self.html
+    def _repr_html_(self):return self.html
+
+def Render(document):
     d=_validate(deepcopy(document));assets=files(__package__).joinpath('assets')
     payload=json.dumps(d,ensure_ascii=True,allow_nan=False).replace('<',chr(92)+'u003c').replace('>',chr(92)+'u003e').replace('&',chr(92)+'u0026')
-    runtime=assets.joinpath('runtime.js').read_text(encoding='utf-8').replace('</script','<\\/script')
+    runtime=assets.joinpath('runtime.js').read_text(encoding='utf-8').replace('</script','<\\\\/script')
     css=assets.joinpath('style.css').read_text(encoding='utf-8')
-    body='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(d['title'])+'</title><style>'+css+'</style><div id="textengine"></div><script type="application/json" id="te-document">'+payload+'</script><script>'+runtime+'</script></html>'
+    return ComponentHTML('<div class="te-embed"><style>'+css+'</style><div data-te-mount></div><script type="application/json" data-te-value>'+payload+'</script><script>'+runtime+'</script></div>')
+
+def Export(document,path):
+    d=_validate(deepcopy(document))
+    body='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(d['title'])+'</title><body>'+str(Render(d))+'</body></html>'
     Path(path).write_text(body,encoding='utf-8');return str(path)
+
 def Discover(operation=None):
-    names=['Text','Paragraph','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Placeholder','Image','StyleParams','TypographyParams','EditorParams','ThemeParams','Update','Inspect','Save','Open','Export']
+    names=['Text','Paragraph','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','Render','Update','Inspect','Save','Open','Export']
     if operation is not None and operation not in names:_fail('Unknown operation')
     return {n:str(inspect.signature(globals()[n])) for n in names if operation is None or n==operation}
 __all__=list(Discover())+['Discover']
 
 # Public help describes semantics as well as signatures.
 _HELP = {
-"Text":"Build a validated structured document from typed blocks. Configuration uses matching *Params objects; no HTML or executable content is accepted.",
+"Text":"Build one text component from strings, rich inline content or typed blocks. Configuration uses matching *Params objects; no HTML or executable content is accepted.",
 "Paragraph":"Create a paragraph from plain text or an ordered sequence of Span, Link, Citation, and inline Equation nodes.",
-"Heading":"Create a heading at level 1 through 6. A stable id supports outline navigation and targeted updates.",
+"Heading":"Create a heading at level 1 through 6. A stable id supports scoped citations and targeted updates.",
 "Span":"Create inline text with explicit formatting flags and optional StyleParams.",
 "Link":"Create a safe HTTP(S), mailto, or fragment link; executable URL schemes are refused.",
 "List":"Create bullet or ordered items. Items are strings or sequences of typed blocks; ordered lists support an explicit starting number.",
@@ -212,13 +298,15 @@ _HELP = {
 "Reference":"Create an explicit reference with safe URL and caller-supplied content; bibliographic retrieval and numbering are not performed.",
 "Footnote":"Create a caller-labelled footnote. Use Citation to link it to prose.",
 "Disclosure":"Create an expandable native details section containing typed blocks; open controls its saved presentation state.",
-"Placeholder":"Create a labelled component slot. Does not embed or reimplement chart, table, or report engines.",
 "Image":"Embed a safe raster data URI or link an HTTPS image, with alternative text and caption. Linked images remain network-dependent.",
-"Update":"Return an isolated updated document. Actions: replace, before, after, remove, move. Replacement preserves target identity; move requires before.",
-"Inspect":"Return a detached document plus stable node identities. This reads retained Python state, not an independently open browser.",
-"Save":"Validate and write the structured TextEngine JSON document in UTF-8. Use browser Save to capture browser edits first.",
-"Open":"Read and validate a TextEngine JSON document; rejects duplicate keys and malformed structure.",
-"Export":"Write standalone editable HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.",
+"Update":"Return an isolated updated component; named Params replace whole component configurations. Actions: replace, before, after, remove, move. Replacement preserves target identity; move requires before.",
+"Inspect":"Return a detached component value plus stable node identities. This reads retained Python state, not an independently open browser.",
+"Save":"Validate and write the structured TextEngine JSON component in UTF-8. Use browser Save to capture browser edits first.",
+"Open":"Read and validate a TextEngine JSON component; rejects duplicate keys and malformed structure.",
+"Render":"Return embeddable HTML with component-scoped styles and independent editor instances.",
+"FontAxisParams":"One supplied four-character OpenType variation axis and finite value. The caller provides an installed or host-loaded variable font; no font is downloaded.",
+"AnimationParams":"Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.",
+"Export":"Write standalone component HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.",
 "Discover":"Return actual public signatures, optionally for one named operation. No source inspection is required."
 }
 for _name,_help in _HELP.items():globals()[_name].__doc__=_help

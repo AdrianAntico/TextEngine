@@ -1,24 +1,30 @@
-# Architecture
+# Component architecture
 
-The common TextEngine format/version 1 envelope contains identity/title,
-ThemeParams, TypographyParams, EditorParams and a native ProseMirror JSON doc.
-schema.json declares supported node attributes, nesting and mark shapes.
-R, Python and browser admission validate this contract.
+The version 2 envelope represents ONE text component: stable identity, accessible title, theme,
+typography, style, editor options, animation, and native ProseMirror JSON. Its internal doc is a
+rich-text schema root, not a report, page, or composition authority. schema.json is admitted by
+R, Python, and browser validators.
 
-Host constructors create typed nodes; Update returns an isolated value. The
-browser uses the same node/mark model. Tiptap owns text transactions, selection,
-undo/redo and editing reconciliation. Targeted operations use native
-transactions. Explicit Open installs fresh native EditorState in the existing
-editor/view and clears history. No second editing or synchronization engine.
+Matching Params names configure typed content. The native editor owns selection, transactions,
+clipboard, keyboard behavior, and history. Targeted Update dispatches native transactions.
+Open explicitly installs fresh EditorState in the same editor/view and clears history.
+Read-only means no direct typing, not no host updates.
 
-Save serializes structured content. Browser Save explicitly captures browser
-edits. Open validates before consumption. Export bundles runtime, style, fonts
-and structured JSON. Arbitrary HTML/JavaScript are not public content types.
+Each mount has scoped DOM IDs and its own handle. Authored content IDs survive persistence.
+Repeated authored identities in different mounts never share citation targets. Component CSS
+does not style host body, page dimensions, or global controls. The math node-view adapter carries
+native identity/style attributes and uses the extension's click hook for native selection;
+KaTeX remains the sole typesetter.
 
-Custom nodes are small schema extensions: metrics, caller-labelled citations,
-references, footnotes, native details, raster images and placeholders.
-Existing mathematics and lowlight extensions own typesetting and syntax tokens.
-Scientific values remain decimal text, never an estimation pipeline.
+Render emits embeddable HTML (htmltools HTML in R; repr-enabled HTML in Python).
+Export wraps one component in a minimal standalone carrier. Report generation, page layout,
+dashboards, charts, analytical tables, and scientific estimators remain outside TextEngine.
+Large hosts may load installed assets once and use TextEngineRuntime.mount(root,value).
+Handles expose native Tiptap editors and textengine:change events. Host callback code stays
+outside saved content.
 
-Shared runtime assets are copied byte-identically into R and Python packages.
-Neither package depends on a sibling local repository.
+Metrics are decimal strings. No rounding, estimation, confidence inference, code execution,
+arbitrary markup, or executable URL is accepted by content constructors. Save preserves content
+and presentation; browser Save captures browser edits. Open validates before installation.
+Native Web Animations always respects reduced motion and never modifies text. Fonts are host
+resources. No second editor, synchronization service, or component registry was added.

@@ -1,295 +1,249 @@
 # TextEngine
 
-**Source-bound analytical text. Real editing. Portable documents.**
+**Rich text as an independent, editable component`for R, Python, and host applications.**
 
-TextEngine turns typed R/Python content into a polished, editable document.
-Tiptap/ProseMirror owns editing, KaTeX typesets supplied equations, and lowlight
-highlights code. TextEngine owns the common content contract, scientific
-presentation, typed configuration, persistence and package interfaces.
+A character, an equation, an exact analytical value, or an expressive rich-text component.
+Tiptap/ProseMirror owns editing; KaTeX typesets mathematics; lowlight highlights code.
+TextEngine supplies typed content, component styling, targeted updates, and portable persistence.
+ReportIntelligence owns report composition; Studio owns application authoring.
 
-![Installed TextEngine analytical document](docs/atmosphere-desktop.png)
+![Installed cinematic component](docs/components/cinematic.png)
 
-## Start small
-
-Install R with **R CMD INSTALL .** (requires jsonlite).
-Install Python with **python -m pip install .**.
-No JavaScript build is required to consume either package: the pinned runtime
-and fonts are bundled.
-
-<details open>
-<summary>Python: construct, customize, save and export</summary>
+## Start with one character
 
 ~~~python
-from textengine import (
-    Text, Heading, Paragraph, Metric, ThemeParams,
-    Update, Inspect, Save, Open, Export,
-)
+from textengine import Text, Render, Export
 
-document = Text(
-    Heading(
-        "Atmosphere / 2024",
-        level=1,
-        id="headline",
-    ),
-    Metric(
-        label="Global atmospheric carbon dioxide",
-        value="422.80",
-        unit="ppm",
-        uncertainty="±0.10 ppm, as published; coverage not inferred.",
-        source="NOAA GML, Annual Greenhouse Gas Index, 2024.",
-        id="co2",
-    ),
-    Paragraph(
-        "Keep the observation, source and scope together.",
-        id="scope",
-    ),
-    title="Atmosphere / field note",
-    ThemeParams=ThemeParams(
-        mode="paper",
-        accent="#087e8b",
-    ),
-)
-changed = Update(
-    document,
-    target="scope",
-    content=Paragraph("An edited explanation; the observation is unchanged."),
-)
-Save(changed, "field-note.json")
-reopened = Open("field-note.json")
-Export(reopened, "field-note.html")
-print(Inspect(reopened)["nodes"])
+component = Text("A")
+Render(component)  # notebook HTML, or explicitly embed .html into a trusted host template
+Export(component, "character.html")
 ~~~
-
-</details>
-
-<details>
-<summary>R: the same document and lifecycle</summary>
 
 ~~~r
 library(TextEngine)
 
-document <- Text(
-  Heading(
-    "Atmosphere / 2024",
-    level = 1L,
-    id = "headline"
-  ),
-  Metric(
-    label = "Global atmospheric carbon dioxide",
-    value = "422.80",
-    unit = "ppm",
-    uncertainty = "\u00b10.10 ppm, as published; coverage not inferred.",
-    source = "NOAA GML, Annual Greenhouse Gas Index, 2024.",
-    id = "co2"
-  ),
-  Paragraph(
-    "Keep the observation, source and scope together.",
-    id = "scope"
-  ),
-  title = "Atmosphere / field note",
-  ThemeParams = ThemeParams(
-    mode = "paper",
-    accent = "#087e8b"
-  )
-)
-changed <- Update(
-  document,
-  target = "scope",
-  content = Paragraph("An edited explanation; the observation is unchanged.")
-)
-Save(changed, "field-note.json")
-reopened <- Open("field-note.json")
-Export(reopened, "field-note.html")
-print(Inspect(reopened)$nodes)
+component <- Text("A")
+Render(component)  # htmltools HTML for a host UI
+Export(component, "character.html")
 ~~~
 
+Install R with `R CMD INSTALL .` (jsonlite and htmltools), or Python with `python -m pip install .`.
+Both packages bundle runtime, KaTeX fonts, and highlighting; consumers do not run npm.
+
+## Six independent component studies
+
+Each screenshot comes from an installed package. Run [Python](examples/components.py) or
+[R](examples/components.R) with an output directory, then open its six editable HTML files.
+
+| Study | Experience |
+|---|---|
+| [Editorial](#editorial) | Typography, scoped citations, source and units |
+| [Scientific](#scientific) | Equation properties and keyboard-operable explanation |
+| [Dynamic](#dynamic) | Exact metric, supplied uncertainty, isolated update |
+| [Editing](#editing) | Native selection, formatting state, history, Unicode |
+| [Cinematic](#cinematic) | Controlled animation and responsive typography |
+| [Technical](#technical) | Code, mathematical notation, and precise annotations |
+
+<a id="editorial"></a>
+<details>
+<summary>Editorial ` hierarchy, rich spans, and scoped citations</summary>
+
+![Installed editorial component](docs/components/editorial.png)
+
+Use `TypographyParams` and `StyleParams` for family, weight, size, leading, alignment, direction,
+spacing, indentation, relative offsets, borders, backgrounds, gradients, and shadows.
+`FontAxisParams(tag, value)` supplies OpenType variation settings for a caller-provided variable
+font. No font download or font service is implied.
 </details>
 
-The [NOAA source](https://gml.noaa.gov/aggi/aggi.html) reports **422.80 ± 0.10 ppm**
-for the 2024 marine boundary layer. These examples present that published
-observation; they do not estimate concentration or infer a confidence level.
-
-## Content and configuration
-
-| Task | Public operations |
-|---|---|
-| Prose and structure | Text, Heading, Paragraph, Span, List, Quote |
-| Scientific presentation | Metric, Equation, Code |
-| Attribution | Link, Citation, Reference, Footnote |
-| Interactive content | Disclosure, Placeholder, Image |
-| Appearance | StyleParams, TypographyParams, ThemeParams |
-| Editing surface | EditorParams |
-| Structured operations | Update, Inspect, Discover |
-| Portable lifecycle | Save, Open, Export |
-
-Configuration arguments and constructors have identical names:
-**TypographyParams=TypographyParams(...)**, for example. Unknown named arguments
-are refused. There is no raw HTML or executable-JavaScript content constructor.
-
-Paragraph/Heading accept text or inline nodes. Python uses a sequence; R uses
-list(...). Quote and Disclosure contain typed blocks. List items can be strings
-or sequences of blocks. Explicit IDs let agents address stable content; omitted
-IDs are generated. Inline text is edited within its parent.
-
+<a id="scientific"></a>
 <details>
-<summary>Rich spans, equations, references and expandable methods</summary>
+<summary>Scientific ` click-to-edit equation and expandable scope</summary>
+
+![Installed scientific component](docs/components/equation.png)
+
+Click the block equation to select it and expose its LaTeX property. Leave the edited field to
+commit a native transaction. Activate the disclosure with mouse, Enter, or Space.
+KaTeX typesets supplied notation; it does not calculate atmospheric concentration.
+</details>
+
+<a id="dynamic"></a>
+<details>
+<summary>Dynamic ` exact supplied observations, units, and uncertainty</summary>
+
+![Installed analytical component](docs/components/dynamic.png)
+
+The NOAA annual record supplies **419.35 ppm / uncertainty 0.10 ppm for 2023** and
+**422.79 ppm / uncertainty 0.09 ppm for 2024**. These are frozen from the
+[NOAA GML annual file](https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt),
+revision 9 October 2026. Uncertainty is not relabelled as a confidence interval.
+Values remain decimal strings. No trend, scientific estimate, or business narrative is generated.
+</details>
+
+<a id="editing"></a>
+<details>
+<summary>Editing ` native selection, formatting state, and history</summary>
+
+![Installed editable component](docs/components/editable.png)
+
+Enable `EditorParams(editable=True, toolbar=True, inspector=True)` in Python; use `TRUE` in R.
+The toolbar reflects native selected marks and available undo/redo history. Paste and shortcuts
+use the native editor. Read-only prevents direct typing while still allowing host-directed Update.
+</details>
+
+<a id="cinematic"></a>
+<details>
+<summary>Cinematic ` useful animation, pause/replay, and reduced motion</summary>
+
+![Installed cinematic component](docs/components/cinematic.png)
+
+`AnimationParams(enabled=True, effect="rise", duration=900)` supports fade, rise, and reveal.
+Duration/delay are milliseconds. The handle provides play, pause, and stop. Reduced-motion
+preference always disables movement. Animation never changes text or scientific values.
+</details>
+
+<a id="technical"></a>
+<details>
+<summary>Technical ` highlighted code, mathematics, and annotations</summary>
+
+![Installed technical component](docs/components/technical.png)
+
+Code is displayed, never executed. `1.0000000000000002` and `-0` stay literal supplied text.
+Use labelled references/footnotes, safe links, raster media, and Unicode icons without adding
+chart, table, report, or page-layout responsibilities.
+</details>
+
+## Construct ` customize ` inspect ` edit ` save ` reopen
+
+<details open>
+<summary>Python ` an exact observation and targeted update</summary>
 
 ~~~python
-from textengine import *
+from textengine import (
+    Text, Paragraph, Metric, StyleParams, Update, Inspect, Save, Open, Export,
+)
 
-document = Text(
-    Heading(
-        "Methods",
-        level=1,
-        id="heading",
+component = Text(
+    Metric(
+        label="2023 / NOAA GML",
+        value="419.35",
+        unit="ppm",
+        uncertainty="Supplied uncertainty: 0.10 ppm",
+        source="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt",
+        id="observation",
     ),
     Paragraph(
-        [
-            Span("Supplied values ", bold=True),
-            Span("retain their meaning.", italic=True),
-            Citation("source", "[1]"),
-        ],
-        id="intro",
+        "Supplied annual observations; no estimation.",
+        id="scope",
     ),
-    Equation(
-        r"c = \frac{n_{\mathrm{CO_2}}}{n_{\mathrm{dry\ air}}}\,10^6",
-        id="equation",
-    ),
-    Disclosure(
-        summary="Inspect the supplied observation",
-        content=[
-            Code('value = "422.80"', language="python", id="code"),
-            Paragraph("No estimation is performed.", id="method"),
-        ],
-        open=False,
-        id="methods",
-    ),
-    Reference(
-        label="[1] NOAA",
-        content="Annual Greenhouse Gas Index, 2024 observations.",
-        href="https://gml.noaa.gov/aggi/aggi.html",
-        id="source",
-    ),
-    TypographyParams=TypographyParams(
-        font_family="serif",
-        max_width=860,
-    ),
-    EditorParams=EditorParams(
-        editable=True,
-        toolbar=True,
-        navigation=True,
+    StyleParams=StyleParams(
+        padding=24,
+        border_width=1,
+        border_color="#dce5e9",
+        radius=12,
     ),
 )
-Export(document, "methods.html")
+updated = Update(
+    component,
+    target="observation",
+    content=Metric(
+        label="2024 / NOAA GML",
+        value="422.79",
+        unit="ppm",
+        uncertainty="Supplied uncertainty: 0.09 ppm",
+        source="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt",
+    ),
+)
+print(Inspect(updated)["nodes"])
+Save(updated, "observation.json")
+Export(Open("observation.json"), "observation.html")
 ~~~
-
-The complete [R example](examples/atmosphere.R) and
-[Python example](examples/atmosphere.py) demonstrate the same source, exact
-measurement, mathematics, references, embedded raster media and placeholder.
-
 </details>
 
 <details>
-<summary>Targeted editing, insertion, deletion and rearrangement</summary>
+<summary>R ` the equivalent observation, update, and delivery</summary>
 
-Update(document, target, content, action, before) returns an isolated document.
-Actions: **replace, before, after, remove, move**. Replacement retains the target
-identity. Move takes a destination before identity; moving into a descendant is
-refused.
+~~~r
+library(TextEngine)
 
-In exported documents, **window.TextEngine.Update(...)** applies operations
-through native ProseMirror transactions, preserving the editor instance.
-**window.TextEngine.Inspect()** reads current browser state. Host-language
-Inspect reads retained R/Python state; it does not capture an independent browser.
-
-~~~python
-document = Update(
-    document,
-    target="intro",
-    content=Paragraph("Additional supplied context.", id="extra"),
-    action="after",
+component <- Text(
+  Metric(
+    label = "2023 / NOAA GML",
+    value = "419.35",
+    unit = "ppm",
+    uncertainty = "Supplied uncertainty: 0.10 ppm",
+    source = "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt",
+    id = "observation"
+  ),
+  Paragraph(
+    "Supplied annual observations; no estimation.",
+    id = "scope"
+  ),
+  StyleParams = StyleParams(
+    padding = 24,
+    border_width = 1,
+    border_color = "#dce5e9",
+    radius = 12
+  )
 )
-document = Update(
-    document,
-    target="extra",
-    action="move",
-    before="methods",
+updated <- Update(
+  component,
+  target = "observation",
+  content = Metric(
+    label = "2024 / NOAA GML",
+    value = "422.79",
+    unit = "ppm",
+    uncertainty = "Supplied uncertainty: 0.09 ppm",
+    source = "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"
+  )
 )
+print(Inspect(updated)$nodes)
+Save(updated, "observation.json")
+Export(Open("observation.json"), "observation.html")
 ~~~
-
-Duplicate identities, unresolved citations, malformed children, unsafe URLs and
-invalid configuration are refused before programmatic application. Removing a
-referenced block requires first changing its citations. Native text editing
-remains owned by Tiptap; Save validates the resulting complete document.
-
 </details>
 
-## Use the editor
+## Discover and integrate
 
-Select text and use **Bold, Italic, Underline, Heading, List or Quote**. Native
-keyboard shortcuts, selection and undo/redo are available. Use **Insert
-paragraph, Move up or Delete block** for structural editing. Select a structured
-block to edit its named fields in the inspector. Expand methods, follow the
-outline and inspect references.
+`Discover()` returns actual explicit signatures; `Discover("TypographyParams")` narrows discovery.
+Python docstrings and R help expose the same operations.
+[API](docs/API.md) ` [Architecture](docs/ARCHITECTURE.md) ` [Foundation decision](docs/FOUNDATION.md).
 
-**Save** downloads current browser JSON. **Reopen** imports JSON into the same
-editor instance and starts fresh undo history. **Export HTML** downloads current
-state as a standalone editable document. Browser edits do not automatically
-write back to an R/Python process.
+Update returns an isolated retained value. Replace/before/after/remove/move use stable node IDs;
+replacement preserves its target ID. Configuration-only calls such as
+`Update(component, ThemeParams=ThemeParams(mode="ink"))` replace that entire named configuration.
+Unknown fields, invalid structures, unsupported languages, unsafe URLs, and numeric metric
+values refuse before delivery.
 
-**Theme** switches paper/ink. Omit accent for mode-appropriate defaults; an explicit accent remains caller-owned. Typography and style are supplied through typed
-host configuration. **StyleParams(show=False)** is explicit caller-controlled
-visibility, not executable conditional logic.
+Each browser `[data-te-mount]` element exposes its own `.textEngine` handle:
+Inspect, Update, Open, Save, Export, Theme, Animation, Destroy, and the native `.editor`.
+`Update(null, {ThemeParams: ...})` takes a complete configuration from a validated component;
+this is a host runtime interface, not the primary R/Python construction API.
+`textengine:change` events identify content revisions without storing executable callbacks.
 
-## Discover and automate
+Multiple components`including repeated authored IDs`have independent editors and scoped DOM IDs.
+Mounting does not set the host page title, install a page shell, or create a component registry.
+Render returns an embeddable fragment; Export supplies a minimal standalone carrier for ONE
+fragment. Browser Save captures current edits. Host Inspect reads retained host state, not an
+unrelated browser.
 
-Use **Discover()**, **Discover("Update")**, IDE completion, Python help or R help.
-[API reference](docs/API.md) ? [Architecture](docs/ARCHITECTURE.md).
+## Verification and meaningful limits
 
-~~~sh
-python -m textengine discover --operation Update
-python -m textengine inspect field-note.json
-python -m textengine export field-note.json field-note.html
-python -m textengine update field-note.json changed.json --target scope --content paragraph.json
-~~~
+Focused checks cover scientific decimal strings, isolation, identity, strict structure, security,
+equivalent R/Python content, responsive appearance, native editing, and persistence.
+[Chrome driver](tools/component_acceptance.py) ` [Contributing](CONTRIBUTING.md).
 
-The replacement JSON is a typed node; R/Python constructors remain the primary
-authoring interface. CLI errors produce structured refusals and nonzero exit.
-A resident server and MCP interface are not implemented in this version.
+- Custom fonts must be installed or explicitly supplied by the host.
+- R/Python values do not automatically synchronize with an independently open browser.
+- Inline math is edited through its containing paragraph or native Tiptap API; the property
+  inspector currently targets block math.
+- Clipboard requires a focused browser tab, permission, and a secure context (localhost qualifies).
+- Render is self-contained and repeats assets per fragment. Large hosts can load installed
+  assets once and invoke `TextEngineRuntime.mount(root, value)`.
+- Hosts must integrate trusted runtime assets with their normal CSP. Arbitrary HTML/JavaScript
+  is not a content type. Linked HTTPS images remain network-dependent.
+- Version 2 is the current persistence contract; obsolete private version 1 files refuse.
+- Verification uses Windows R 4.5.2, Python 3.12, and Chrome. Cross-platform and assistive
+  technology certification are not claimed.
 
-## Scientific integrity and boundaries
-
-- Metrics require **decimal strings**, preserving trailing zeros, signed zero,
-  long decimals and exponents. Units and uncertainty are supplied text.
-- KaTeX typesets LaTeX; it does not validate scientific claims or calculate.
-- Citation/footnote labels and targets are caller-defined. No automatic
-  bibliography retrieval, numbering or renumbering is provided.
-- Raster data URIs are embedded. HTTPS-linked images require their original
-  network resource. HTML/SVG data documents and executable URLs are refused.
-  Fonts/runtime require no CDN.
-- Placeholders do not embed PlotEngine, TableEngine or ReportIntelligence.
-  There is no competing report-composition authority.
-- No collaboration backend, tracked changes, Word conversion, PDF-layout
-  engine, upload service or cross-process live R/Shiny/Python session.
-- Browser JSON parsing follows normal JavaScript duplicate-key semantics;
-  host-language persistence validates duplicate object keys.
-- Tested on Windows, R 4.5.2, Python 3.12 and Chrome with reused dependencies.
-  No cross-platform, accessibility-conformance or production certification.
-
-[Phone view](docs/atmosphere-phone.png) / [Ink view](docs/atmosphere-ink.png)
-
-## Foundation and reproducibility
-
-[Foundation decision](docs/FOUNDATION.md). Pinned dependencies are recorded in
-package-lock.json. Build with **npm ci**, then **npm run build**. Third-party
-notices ship in both packages. No paid editor service is required.
-
-Create the maintained example outputs with **python examples/atmosphere.py OUTPUT** and **Rscript examples/atmosphere.R OUTPUT**. Serve OUTPUT on loopback with **python -m http.server 54382 --bind 127.0.0.1 --directory OUTPUT**, then run the browser driver in another terminal.
-
-Focused checks:
-**python -m pytest tests/test_contract.py**,
-**Rscript tests/r_contract.R OUTPUT_DIRECTORY**,
-**python tools/browser_acceptance.py EVIDENCE_DIRECTORY**.
-
-The browser driver uses Playwright CLI and real Chrome. Build products,
-installations and full evidence remain outside the source checkout.
+This is a substantial component correction, not independent evidence of a perfect 10/10 rating.

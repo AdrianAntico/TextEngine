@@ -99,16 +99,6 @@
       },
       "content": "block"
     },
-    "placeholder": {
-      "attrs": {
-        "id": "id",
-        "style": "style",
-        "kind": "string",
-        "label": "string",
-        "reference": "string"
-      },
-      "content": "none"
-    },
     "image": {
       "attrs": {
         "id": "id",
@@ -167,15 +157,34 @@
     },
     "spanStyle": {
       "style": "style"
-    }
+    },
+    "superscript": {},
+    "subscript": {}
   },
   "style": {
     "show": "boolean",
-    "align": "align",
+    "align": "nullableAlign",
     "color": "nullableColor",
     "background": "nullableColor",
     "font_size": "nullableSize",
-    "tooltip": "nullableString"
+    "tooltip": "nullableString",
+    "font_family": "font",
+    "font_weight": "nullableWeight",
+    "letter_spacing": "nullableSpacing",
+    "line_height": "nullableLineheight",
+    "direction": "direction",
+    "text_indent": "spacing",
+    "padding": "space",
+    "border_width": "space",
+    "border_color": "nullableColor",
+    "radius": "space",
+    "shadow": "boolean",
+    "gradient_start": "nullableColor",
+    "gradient_end": "nullableColor",
+    "offset_x": "spacing",
+    "offset_y": "spacing",
+    "gradient_text": "boolean",
+    "text_shadow": "boolean"
   },
   "theme": {
     "mode": "mode",
@@ -185,11 +194,30 @@
     "font_family": "font",
     "font_size": "size",
     "line_height": "lineheight",
-    "max_width": "width"
+    "max_width": "width",
+    "font_weight": "weight",
+    "letter_spacing": "spacing",
+    "align": "align",
+    "direction": "direction",
+    "min_font_size": "size",
+    "fluid": "boolean",
+    "FontAxisParams": "fontAxes"
   },
   "editor": {
     "editable": "boolean",
     "toolbar": "boolean",
-    "navigation": "boolean"
+    "inspector": "boolean"
+  },
+  "animation": {
+    "enabled": "boolean",
+    "effect": "effect",
+    "duration": "duration",
+    "delay": "duration",
+    "iterations": "positive",
+    "on_update": "boolean"
+  },
+  "fontAxis": {
+    "tag": "axisTag",
+    "value": "axisValue"
   }
 }

@@ -2,7 +2,7 @@ library(TextEngine)
 root <- commandArgs(trailingOnly=TRUE)[1]
 dir.create(file.path(root,"man"),showWarnings=FALSE)
 descriptions <- list(
-  Text="Build a validated document from typed blocks and matching Params objects.",
+  Text="Build one embeddable text component from strings, rich inline content or typed blocks.",
   Paragraph="Create plain or rich inline prose.", Heading="Create a level-one through level-six heading with a stable identity.",
   Span="Create formatted inline text.", Link="Create a safe HTTP, HTTPS, mailto or fragment link.",
   List="Create bullet or ordered items from strings or sequences of blocks.", Quote="Create a block quotation.",
@@ -11,14 +11,17 @@ descriptions <- list(
   Metric="Present exact supplied decimal text, units, uncertainty text and source. Numeric values must be strings.",
   Citation="Link a caller-labelled citation to an existing stable content identity.",
   Reference="Create an explicit reference, safe URL and supplied text.", Footnote="Create a caller-labelled footnote.",
-  Disclosure="Create a native expandable section, preserving its open state.", Placeholder="Create a labelled slot; analytical engines are not embedded.",
+  Disclosure="Create a native expandable section, preserving its open state.",
   Image="Embed raster data URIs or linked HTTPS images. Linked images remain network-dependent.",
-  StyleParams="Configure visibility, alignment, colors, font size and tooltip.", TypographyParams="Configure document typography and reading width.",
-  EditorParams="Configure browser editing, toolbar and outline visibility.", ThemeParams="Configure paper or ink mode and accent color.",
-  Update="Return an isolated document with one replace, before, after, remove or move operation. Replacement preserves the target identity.",
+  StyleParams="Configure visibility, alignment, colors, font size and tooltip.", TypographyParams="Configure component typography, responsive sizing and variable-font axes.",
+  EditorParams="Configure direct editing, toolbar and local property-inspector visibility.", ThemeParams="Configure paper or ink mode and accent color.",
+  Render="Return embeddable HTML for a host application, including standard htmltools integration.",
+  AnimationParams="Configure native fade, rise or reveal animation. Reduced-motion preference is always respected.",
+  FontAxisParams="Supply one four-character OpenType axis tag and finite value. The host provides the variable font.",
+  Update="Return an isolated component with one replace, before, after, remove or move operation. Replacement preserves the target identity.",
   Inspect="Return retained structured content and node identities. Does not capture an open browser.",
   Discover="Return actual public signatures for humans and agents.", Save="Validate and save structured JSON. Capture browser edits with browser Save first.",
-  Open="Read and validate a current TextEngine JSON document.", Export="Write standalone editable HTML with bundled runtime, mathematics, highlighting and fonts."
+  Open="Read and validate a current TextEngine JSON component.", Export="Write standalone editable HTML with bundled runtime, mathematics, highlighting and fonts."
 )
 for(n in names(descriptions)) {
   fn <- getExportedValue("TextEngine",n)
@@ -36,12 +39,12 @@ for(n in names(descriptions)) {
     "TypographyParams"="A TypographyParams object.",
     "EditorParams"="An EditorParams object.",
     "ThemeParams"="A ThemeParams object.",
-    "document"="A validated TextEngine document.",
+    "component"="A validated TextEngine component.",
     "path"="Output or input file path.",
     "action"="One of replace, before, after, remove or move.",
     "before"="Destination identity for move.",
     "Named configuration or content value; see Discover() and the package README."),"}"),character(1)),collapse="\n")
-  text <- paste0("\\name{",n,"}\n\\alias{",n,"}\n\\title{",n,"}\n\\description{",descriptions[[n]],"}\n\\usage{",usage,"}\n\\arguments{",arguments,"}\n\\value{A typed content/configuration value, document, inspection result or file path, as described.}\n\\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and documented limits.}\n")
+  text <- paste0("\\name{",n,"}\n\\alias{",n,"}\n\\title{",n,"}\n\\description{",descriptions[[n]],"}\n\\usage{",usage,"}\n\\arguments{",arguments,"}\n\\value{A typed content/configuration value, component, inspection result or file path, as described.}\n\\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and componented limits.}\n")
   lines <- strsplit(text,"\n",fixed=TRUE)[[1]]
   lines <- sub("[[:blank:]]+$","",lines)
   while(length(lines) && !nzchar(tail(lines,1L))) lines <- head(lines,-1L)

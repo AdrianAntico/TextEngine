@@ -20,7 +20,7 @@ def test_exact_supplied_values_and_detached_update(tmp_path):
     assert updated['content']['content'][1]['attrs']['id']=='p'
     assert d['content']['content'][1]['content'][0]['text']=='Exact '
     assert updated['content']['content'][2:]==d['content']['content'][2:]
-    out=Inspect(d);out['document']['title']='Mutated';assert d['title']=='Untitled'
+    out=Inspect(d);out['document']['title']='Mutated';assert d['title']=='Text component'
     Export(updated,tmp_path/'doc.html');h=(tmp_path/'doc.html').read_text(encoding='utf-8')
     assert '1.0000000000000002' in h and '"-0"' in h and 'https://cdn' not in h
 
@@ -64,3 +64,33 @@ def test_explicit_discoverable_signatures_and_no_anonymous_config():
     with pytest.raises(ValueError):Metric('value',0.5)
     with pytest.raises(ValueError):Update(fixture(),'unknown',Paragraph('bad'))
     with pytest.raises(ValueError):Update(fixture(),'details',action='move',before='code')
+
+def test_character_empty_and_inline_components():
+    assert Text("A")['content']['content'][0]['content'][0]['text']=="A"
+    assert Text("")['content']['content'][0]['content']==[]
+    assert Text(Span("x"),Span("2",superscript=True))['content']['content'][0]['content'][1]['marks'][0]['type']=='superscript'
+    with pytest.raises(ValueError):Span("x",superscript=True,subscript=True)
+
+def test_typography_scientific_component_update(tmp_path):
+    d=fixture()
+    u=Update(d,TypographyParams=TypographyParams(font_family="Georgia,serif",font_size=36,min_font_size=18,fluid=True,FontAxisParams=(FontAxisParams("wght",650),)),StyleParams=StyleParams(gradient_start="#10232e",gradient_end="#184955",padding=20),AnimationParams=AnimationParams(enabled=True,effect="rise"))
+    assert u['content']==d['content'] and u['id']==d['id'] and u['typography']!=d['typography']
+    Save(u,tmp_path/'updated.json');assert Open(tmp_path/'updated.json')==u
+    assert 'data-te-mount' in str(Render(u)) and '<html' not in str(Render(u)).split('<script',1)[0]
+    assert u['typography']['FontAxisParams']==[{'tag':'wght','value':650}]
+
+@pytest.mark.parametrize('config',[
+    lambda:Text("A",TypographyParams=TypographyParams(font_family="x; color:red")),
+    lambda:Text("A",TypographyParams=TypographyParams(FontAxisParams=({"tag":"wght","value":650},))),
+    lambda:Text("A",TypographyParams=TypographyParams(FontAxisParams=(FontAxisParams("wght",1),FontAxisParams("wght",2)))),
+    lambda:Text("A",StyleParams=StyleParams(offset_x=float('nan'))),
+    lambda:Text("A",AnimationParams=AnimationParams(effect="execute")),
+    lambda:Update(Text("A"),content=Paragraph("x"),ThemeParams=ThemeParams(mode="ink")),
+])
+def test_strict_component_configuration(config):
+    with pytest.raises((ValueError,TypeError)):config()
+
+def test_no_page_composition_or_placeholder_exports():
+    import textengine
+    assert 'Placeholder' not in Discover() and not hasattr(textengine,'Placeholder')
+    assert set(['Render','FontAxisParams','AnimationParams']) <= set(Discover())

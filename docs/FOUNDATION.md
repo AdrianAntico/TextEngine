@@ -1,3 +1,5 @@
+> Historical 1.0 foundation decision and prototype evidence. Current component behavior is in README and ARCHITECTURE.md. Historical page screenshots are not the current product. The correction retains Tiptap/ProseMirror, KaTeX, and lowlight without repeating the comparison.
+
 # Foundation selection / 2026-11-08
 
 Selected **Tiptap 3.33.0 / ProseMirror**, **KaTeX 0.16.25** and **lowlight 3.3.0**.

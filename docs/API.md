@@ -1,14 +1,14 @@
-# Public API
+# Public component API
 
-Signatures and help below come from the installed Python package. R uses the same operation names; see its explicit help and Discover().
+Generated from the installed Python package. R exposes matching named operations; use Discover() and explicit R help.
 
 ## Text
 
 ~~~python
-Text(*content, title='Untitled', id=None, TypographyParams=None, EditorParams=None, ThemeParams=None)
+Text(*content, title='Text component', id=None, TypographyParams=None, EditorParams=None, ThemeParams=None, StyleParams=None, AnimationParams=None)
 ~~~
 
-Build a validated structured document from typed blocks. Configuration uses matching *Params objects; no HTML or executable content is accepted.
+Build one text component from strings, rich inline content or typed blocks. Configuration uses matching *Params objects; no HTML or executable content is accepted.
 
 ## Paragraph
 
@@ -24,12 +24,12 @@ Create a paragraph from plain text or an ordered sequence of Span, Link, Citatio
 Heading(content, level=2, id=None, StyleParams=None)
 ~~~
 
-Create a heading at level 1 through 6. A stable id supports outline navigation and targeted updates.
+Create a heading at level 1 through 6. A stable id supports scoped citations and targeted updates.
 
 ## Span
 
 ~~~python
-Span(text, bold=False, italic=False, underline=False, strike=False, code=False, StyleParams=None)
+Span(text, bold=False, italic=False, underline=False, strike=False, code=False, superscript=False, subscript=False, StyleParams=None)
 ~~~
 
 Create inline text with explicit formatting flags and optional StyleParams.
@@ -114,14 +114,6 @@ Disclosure(summary, content, open=False, id=None)
 
 Create an expandable native details section containing typed blocks; open controls its saved presentation state.
 
-## Placeholder
-
-~~~python
-Placeholder(kind, label, reference='', id=None)
-~~~
-
-Create a labelled component slot. Does not embed or reimplement chart, table, or report engines.
-
 ## Image
 
 ~~~python
@@ -133,26 +125,34 @@ Embed a safe raster data URI or link an HTTPS image, with alternative text and c
 ## StyleParams
 
 ~~~python
-StyleParams(show: 'bool' = True, align: 'str' = 'left', color: 'str | None' = None, background: 'str | None' = None, font_size: 'int | None' = None, tooltip: 'str | None' = None) -> None
+StyleParams(show: 'bool' = True, align: 'str | None' = None, color: 'str | None' = None, background: 'str | None' = None, font_size: 'int | None' = None, tooltip: 'str | None' = None, font_family: 'str' = 'inherit', font_weight: 'int | None' = None, letter_spacing: 'float | None' = None, line_height: 'float | None' = None, direction: 'str' = 'inherit', text_indent: 'float' = 0, padding: 'int' = 0, border_width: 'int' = 0, border_color: 'str | None' = None, radius: 'int' = 0, shadow: 'bool' = False, gradient_start: 'str | None' = None, gradient_end: 'str | None' = None, offset_x: 'float' = 0, offset_y: 'float' = 0, gradient_text: 'bool' = False, text_shadow: 'bool' = False) -> None
 ~~~
 
-StyleParams(show: 'bool' = True, align: 'str' = 'left', color: 'str | None' = None, background: 'str | None' = None, font_size: 'int | None' = None, tooltip: 'str | None' = None)
+StyleParams(show: 'bool' = True, align: 'str | None' = None, color: 'str | None' = None, background: 'str | None' = None, font_size: 'int | None' = None, tooltip: 'str | None' = None, font_family: 'str' = 'inherit', font_weight: 'int | None' = None, letter_spacing: 'float | None' = None, line_height: 'float | None' = None, direction: 'str' = 'inherit', text_indent: 'float' = 0, padding: 'int' = 0, border_width: 'int' = 0, border_color: 'str | None' = None, radius: 'int' = 0, shadow: 'bool' = False, gradient_start: 'str | None' = None, gradient_end: 'str | None' = None, offset_x: 'float' = 0, offset_y: 'float' = 0, gradient_text: 'bool' = False, text_shadow: 'bool' = False)
 
 ## TypographyParams
 
 ~~~python
-TypographyParams(font_family: 'str' = 'serif', font_size: 'int' = 18, line_height: 'float' = 1.75, max_width: 'int' = 860) -> None
+TypographyParams(font_family: 'str' = 'serif', font_size: 'int' = 18, line_height: 'float' = 1.75, max_width: 'int' = 860, font_weight: 'int' = 400, letter_spacing: 'float' = 0, align: 'str' = 'left', direction: 'str' = 'auto', min_font_size: 'int' = 16, fluid: 'bool' = False, FontAxisParams: 'tuple[FontAxisParams, ...]' = ()) -> None
 ~~~
 
-TypographyParams(font_family: 'str' = 'serif', font_size: 'int' = 18, line_height: 'float' = 1.75, max_width: 'int' = 860)
+TypographyParams(font_family: 'str' = 'serif', font_size: 'int' = 18, line_height: 'float' = 1.75, max_width: 'int' = 860, font_weight: 'int' = 400, letter_spacing: 'float' = 0, align: 'str' = 'left', direction: 'str' = 'auto', min_font_size: 'int' = 16, fluid: 'bool' = False, FontAxisParams: 'tuple[FontAxisParams, ...]' = ())
+
+## FontAxisParams
+
+~~~python
+FontAxisParams(tag: 'str', value: 'float') -> None
+~~~
+
+One supplied four-character OpenType variation axis and finite value. The caller provides an installed or host-loaded variable font; no font is downloaded.
 
 ## EditorParams
 
 ~~~python
-EditorParams(editable: 'bool' = True, toolbar: 'bool' = True, navigation: 'bool' = True) -> None
+EditorParams(editable: 'bool' = False, toolbar: 'bool' = False, inspector: 'bool' = False) -> None
 ~~~
 
-EditorParams(editable: 'bool' = True, toolbar: 'bool' = True, navigation: 'bool' = True)
+EditorParams(editable: 'bool' = False, toolbar: 'bool' = False, inspector: 'bool' = False)
 
 ## ThemeParams
 
@@ -162,13 +162,29 @@ ThemeParams(mode: 'str' = 'paper', accent: 'str | None' = None) -> None
 
 ThemeParams(mode: 'str' = 'paper', accent: 'str | None' = None)
 
+## AnimationParams
+
+~~~python
+AnimationParams(enabled: 'bool' = False, effect: 'str' = 'fade', duration: 'int' = 700, delay: 'int' = 0, iterations: 'int' = 1, on_update: 'bool' = False) -> None
+~~~
+
+Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.
+
+## Render
+
+~~~python
+Render(document)
+~~~
+
+Return embeddable HTML with component-scoped styles and independent editor instances.
+
 ## Update
 
 ~~~python
-Update(document, target, content=None, action='replace', before=None)
+Update(document, target=None, content=None, action='replace', before=None, TypographyParams=None, EditorParams=None, ThemeParams=None, StyleParams=None, AnimationParams=None)
 ~~~
 
-Return an isolated updated document. Actions: replace, before, after, remove, move. Replacement preserves target identity; move requires before.
+Return an isolated updated component; named Params replace whole component configurations. Actions: replace, before, after, remove, move. Replacement preserves target identity; move requires before.
 
 ## Inspect
 
@@ -176,7 +192,7 @@ Return an isolated updated document. Actions: replace, before, after, remove, mo
 Inspect(document)
 ~~~
 
-Return a detached document plus stable node identities. This reads retained Python state, not an independently open browser.
+Return a detached component value plus stable node identities. This reads retained Python state, not an independently open browser.
 
 ## Save
 
@@ -184,7 +200,7 @@ Return a detached document plus stable node identities. This reads retained Pyth
 Save(document, path)
 ~~~
 
-Validate and write the structured TextEngine JSON document in UTF-8. Use browser Save to capture browser edits first.
+Validate and write the structured TextEngine JSON component in UTF-8. Use browser Save to capture browser edits first.
 
 ## Open
 
@@ -192,7 +208,7 @@ Validate and write the structured TextEngine JSON document in UTF-8. Use browser
 Open(path)
 ~~~
 
-Read and validate a TextEngine JSON document; rejects duplicate keys and malformed structure.
+Read and validate a TextEngine JSON component; rejects duplicate keys and malformed structure.
 
 ## Export
 
@@ -200,4 +216,20 @@ Read and validate a TextEngine JSON document; rejects duplicate keys and malform
 Export(document, path)
 ~~~
 
-Write standalone editable HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.
+Write standalone component HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.
+
+## Discover
+
+~~~python
+Discover(operation=None)
+~~~
+
+Return actual public signatures, optionally for one named operation. No source inspection is required.
+
+## Configuration semantics
+
+TypographyParams configures the reading surface. StyleParams configures that surface or one node/span. Nullable typography inherits. FontAxisParams takes typed axis objects; fonts remain host-owned.
+
+Update without a target replaces the complete supplied Params record. Do not mix node actions and whole-component configuration. The browser takes the same validated record shape through its independent handle.
+
+See README for examples, limitations, and host integration.
