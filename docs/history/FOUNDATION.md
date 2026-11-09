@@ -1,4 +1,4 @@
-> Historical 1.0 foundation decision and prototype evidence. Current component behavior is in README and ARCHITECTURE.md. Historical page screenshots are not the current product. The correction retains Tiptap/ProseMirror, KaTeX, and lowlight without repeating the comparison.
+> Historical 1.0 foundation decision and prototype evidence. Current component behavior is in [README](../../README.md) and the [architecture guide](../guides/ARCHITECTURE.md). Historical page screenshots are not the current product. The correction retains Tiptap/ProseMirror, KaTeX, and lowlight without repeating the comparison.
 
 # Foundation selection / 2026-11-08
 
@@ -63,6 +63,6 @@ no mobile certification is claimed for the comparison. The selected production
 runtime implements explicit details/media/scientific nodes rather than relying
 on lossy generic HTML import.
 
-Reproduce with [the focused prototype sources](../tools/foundation-comparison/).
+Reproduce with [the focused prototype sources](../../tools/foundation-comparison/).
 
-Actual captures: [Tiptap](tiptap-comparison.png), [Lexical](lexical-comparison.png), [BlockNote](blocknote-comparison.png).
+Actual captures: [Tiptap](images/tiptap-comparison.png), [Lexical](images/lexical-comparison.png), [BlockNote](images/blocknote-comparison.png).

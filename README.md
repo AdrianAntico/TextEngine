@@ -9,6 +9,8 @@ ReportIntelligence owns report composition; Studio owns application authoring.
 
 ![Installed cinematic component](docs/components/cinematic.png)
 
+[Quick start](#start-with-one-character) | [API reference](docs/api/API.md) | [Examples and gallery](#six-independent-component-studies) | [Customization](#construct---customize---inspect---edit---save---reopen) | [Integration](docs/guides/INTEGRATION.md) | [Limitations](#verification-and-meaningful-limits) | [Documentation index](docs/README.md)
+
 ## Start with one character
 
 ~~~python
@@ -227,7 +229,7 @@ second <- Render(Text("Second"), assets = FALSE)
 
 `Discover()` returns actual explicit signatures; `Discover("TypographyParams")` narrows discovery.
 Python docstrings and R help expose the same operations.
-[API](docs/API.md) - [Coverage](docs/API-COVERAGE.md) - [Integration guide](docs/INTEGRATION.md) - [Architecture](docs/ARCHITECTURE.md) - [Foundation decision](docs/FOUNDATION.md).
+[API](docs/api/API.md) - [Coverage](docs/api/API-COVERAGE.md) - [Integration guide](docs/guides/INTEGRATION.md) - [Architecture](docs/guides/ARCHITECTURE.md) - [Foundation decision](docs/history/FOUNDATION.md).
 
 Update returns an isolated retained value. Replace/before/after/remove/move use stable node IDs;
 replacement preserves its target ID. Configuration-only calls such as
@@ -263,4 +265,4 @@ equivalent R/Python content, responsive appearance, native editing, and persiste
 - Verification uses Windows R 4.5.2, Python 3.12, and Chrome. Cross-platform and assistive
   technology certification are not claimed.
 
-See [qualification evidence](docs/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.
+See [qualification evidence](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.

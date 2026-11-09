@@ -88,4 +88,4 @@ These are evidence-based engineering judgments. They are not independent certifi
 Reproduce with installed packages and tools/component_acceptance.py. Browser checks require a
 headed Chrome session for real clipboard focus. Set TEXTENGINE_SESSION and TEXTENGINE_PWCLI
 as appropriate; TEXTENGINE_CASES selects focused cases without replaying unchanged work.
-See INTEGRATION.md for the stable ReportIntelligence-facing contract.
+See the [integration guide](../guides/INTEGRATION.md) for the stable ReportIntelligence-facing contract.
