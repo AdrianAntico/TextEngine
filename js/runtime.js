@@ -53,7 +53,8 @@ export function validate(d){
  if(n.type==='citation')targets.push(a.target);
  if(n.type==='text'){if(typeof n.text!=='string'||!n.text)fail('Empty text');}else if('text'in n)fail('Unexpected text');
  if(n.type==='metric'&&!(typeof a.value==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(a.value)))fail('Metric must contain supplied decimal text');
- for(const m of n.marks||[]){if(n.type!=='text'||!schema.marks[m.type]||Object.keys(m).some(k=>!['type','attrs'].includes(k)))fail('Invalid mark');record(m.attrs||{},schema.marks[m.type]);}
+ if(n.marks!==undefined&&!Array.isArray(n.marks))fail('Invalid text marks');
+ for(const m of n.marks||[]){if(n.type!=='text'||!m||typeof m.type!=='string'||!schema.marks[m.type]||Object.keys(m).some(k=>!['type','attrs'].includes(k)))fail('Invalid mark');record(m.attrs||{},schema.marks[m.type]);if(({link:['href'],spanStyle:['style']}[m.type]||[]).some(k=>!Object.hasOwn(m.attrs||{},k)))fail('Incomplete text mark');}
  const cs=n.content||[];if(!Array.isArray(cs)||(spec.content==='none'&&cs.length))fail('Invalid children');for(const c of cs)walk(c,spec.content);
  if(['block','listItem'].includes(spec.content)&&!cs.length)fail('Empty container');if(n.type==='listItem'&&cs[0]?.type!=='paragraph')fail('Invalid list item');
  }
@@ -153,6 +154,11 @@ export function mount(root,documentValue){
  for(const a of host.querySelectorAll('a[href^="#"]')){const target=a.getAttribute('href').slice(1);if(ids.has(target)){a.setAttribute('href','#'+scope+'--'+target);a.setAttribute('target','_self');}}
  }
  function selected(){let found=null;const sel=editor.state.selection;if(sel.node?.attrs.id)return {node:sel.node,pos:sel.from};for(let depth=sel.$from.depth;depth>0;depth--){const n=sel.$from.node(depth);if(n.attrs.id){found={node:n,pos:sel.$from.before(depth)};break;}}return found;}
+ function previousSibling(){
+ const hit=selected();if(!hit)return null;
+ const position=editor.state.doc.resolve(hit.pos),index=position.index();
+ return index>0?position.parent.child(index-1):null;
+ }
  function inspector(){
  sideBody.replaceChildren(element('p',{class:'eyebrow'},'BLOCK INSPECTOR'));const hit=selected();if(!hit){sideBody.append(element('p',{},'Select text or a structured block.'));return;}
  sideBody.append(element('h3',{},hit.node.type.name),element('code',{},hit.node.attrs.id));
@@ -173,6 +179,7 @@ export function mount(root,documentValue){
  const key=marks[b.textContent];if(key)b.setAttribute('aria-pressed',String(editor.isActive(key)));
  if(b.textContent==='Undo')b.disabled=!envelope.editor.editable||!editor.can().undo();
  if(b.textContent==='Redo')b.disabled=!envelope.editor.editable||!editor.can().redo();
+ if(b.textContent==='Move up')b.disabled=!envelope.editor.editable||!previousSibling()?.attrs.id;
  }
  }
  function applyAppearance(){
@@ -209,12 +216,16 @@ export function mount(root,documentValue){
  Inspect:()=>({revision,document:snapshot(),selection:{from:editor.state.selection.from,to:editor.state.selection.to},engine:'Tiptap 3.33.0'}),
  Update:(target,content=null,action='replace',before=null)=>{
  if(target===null){
+   if(action!=='replace'||before!==null)fail('Configuration cannot contain node actions');
    const next=clone(snapshot()),keys={TypographyParams:'typography',StyleParams:'style',ThemeParams:'theme',EditorParams:'editor',AnimationParams:'animation'};
    if(!content||!Object.keys(content).length)fail('Use named Params configuration');
    for(const [k,v] of Object.entries(content)){if(!keys[k])fail('Unknown configuration '+k);next[keys[k]]=clone(v);}
    validate(next);envelope=next;editor.setEditable(next.editor.editable,false);revision++;applyAppearance();toolbarState();animate();emit('configuration');return {status:'applied',revision};
  }
 
+ scalar(target,'id');if(!['replace','before','after','remove','move'].includes(action))fail('Unsupported action');
+ if(before!==null&&action!=='move')fail('before applies only to move');
+ if(content!==null&&['remove','move'].includes(action))fail('remove/move cannot contain replacement content');
  nextDocument(target,content,action,before);const hit=locate(target);let tr=editor.state.tr;
  if(action==='replace'){const n=clone(content);n.attrs={...n.attrs,id:target};tr=tr.replaceWith(hit.pos,hit.pos+hit.node.nodeSize,editor.schema.nodeFromJSON(n));}
  else if(action==='before'||action==='after')tr=tr.insert(hit.pos+(action==='after'?hit.node.nodeSize:0),editor.schema.nodeFromJSON(content));
@@ -237,7 +248,7 @@ export function mount(root,documentValue){
  Theme:(mode)=>{if(destroyed)fail('Component was destroyed');scalar(mode,'mode');envelope.theme.mode=mode;revision++;applyAppearance();toolbarState();emit('theme');say('Theme '+mode);},
  };
  const file=element('input',{type:'file',accept:'.json,application/json','aria-label':'Open document'});file.hidden=true;file.onchange=async()=>{try{api.Open(await file.files[0].text());}catch(e){say(e.message);}file.value='';};root.append(file);
- const actions=[['Bold',()=>editor.chain().focus().toggleBold().run()],['Italic',()=>editor.chain().focus().toggleItalic().run()],['Superscript',()=>editor.chain().focus().unsetMark('subscript').toggleMark('superscript').run()],['Subscript',()=>editor.chain().focus().unsetMark('superscript').toggleMark('subscript').run()],['Underline',()=>editor.chain().focus().toggleUnderline().run()],['Heading',()=>editor.chain().focus().toggleHeading({level:2}).run()],['List',()=>editor.chain().focus().toggleBulletList().run()],['Quote',()=>editor.chain().focus().toggleBlockquote().run()],['Undo',()=>editor.chain().focus().undo().run()],['Redo',()=>editor.chain().focus().redo().run()],['Insert paragraph',()=>editor.chain().focus().insertContent({type:'paragraph',content:[{type:'text',text:'New paragraph'}]}).run()],['Move up',()=>{const hit=selected();if(!hit)return;let prev;editor.state.doc.forEach((n,pos)=>{if(pos<hit.pos)prev=n;});if(prev)api.Update(hit.node.attrs.id,null,'move',prev.attrs.id);}],['Delete block',()=>{const hit=selected();if(hit)api.Update(hit.node.attrs.id,null,'remove');}],['Copy text',async()=>{await navigator.clipboard.writeText(editor.getText());say('Copied text');}],['Replay animation',()=>api.Animation()],['Pause animation',()=>api.Animation('pause')],['Theme',()=>api.Theme(envelope.theme.mode==='paper'?'ink':'paper')],['Save',()=>api.Save()],['Reopen',()=>file.click()],['Export HTML',()=>api.Export()]];
+ const actions=[['Bold',()=>editor.chain().focus().toggleBold().run()],['Italic',()=>editor.chain().focus().toggleItalic().run()],['Superscript',()=>editor.chain().focus().unsetMark('subscript').toggleMark('superscript').run()],['Subscript',()=>editor.chain().focus().unsetMark('superscript').toggleMark('subscript').run()],['Underline',()=>editor.chain().focus().toggleUnderline().run()],['Heading',()=>editor.chain().focus().toggleHeading({level:2}).run()],['List',()=>editor.chain().focus().toggleBulletList().run()],['Quote',()=>editor.chain().focus().toggleBlockquote().run()],['Undo',()=>editor.chain().focus().undo().run()],['Redo',()=>editor.chain().focus().redo().run()],['Insert paragraph',()=>editor.chain().focus().insertContent({type:'paragraph',content:[{type:'text',text:'New paragraph'}]}).run()],['Move up',()=>{const hit=selected(),previous=previousSibling();if(hit&&previous?.attrs.id)api.Update(hit.node.attrs.id,null,'move',previous.attrs.id);}],['Delete block',()=>{const hit=selected();if(hit)api.Update(hit.node.attrs.id,null,'remove');}],['Copy text',async()=>{await navigator.clipboard.writeText(editor.getText());say('Copied text');}],['Replay animation',()=>api.Animation()],['Pause animation',()=>api.Animation('pause')],['Theme',()=>api.Theme(envelope.theme.mode==='paper'?'ink':'paper')],['Save',()=>api.Save()],['Reopen',()=>file.click()],['Export HTML',()=>api.Export()]];
  for(const [label,fn]of actions){const b=element('button',{type:'button','aria-label':label,title:label},label);b.onmousedown=e=>{synchronizeSelection();e.preventDefault();};b.onclick=()=>Promise.resolve().then(fn).catch(e=>say(e.message));if(!envelope.editor.editable&&!['Copy text','Theme','Save','Reopen','Export HTML','Replay animation','Pause animation'].includes(label))b.disabled=true;toolbar.append(b);}
  // Summary activation commits one native attribute transaction; no DOM-observer race.
  function toggleDisclosure(e){

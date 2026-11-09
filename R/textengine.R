@@ -1,6 +1,13 @@
 .te_fail <- function(message) stop(paste0("TEXTENGINE: ", message), call. = FALSE)
 .te_id <- function(id = NULL) { if (is.null(id)) id <- basename(tempfile("n-")); .te_scalar(id, "id"); id }
-.te_schema <- function() jsonlite::fromJSON(system.file("assets/schema.json", package = "TextEngine", mustWork = TRUE), simplifyVector = FALSE)
+# Installed package assets are immutable; parse once per namespace, not per node field.
+.te_schema <- local({
+  value <- NULL
+  function() {
+    if(is.null(value)) value <<- jsonlite::fromJSON(system.file("assets/schema.json", package = "TextEngine", mustWork = TRUE), simplifyVector = FALSE)
+    value
+  }
+})
 StyleParams <- function(show = TRUE, align = NULL, color = NULL, background = NULL, font_size = NULL, tooltip = NULL, font_family = "inherit", font_weight = NULL, letter_spacing = NULL, line_height = NULL, direction = "inherit", text_indent = 0, padding = 0L, border_width = 0L, border_color = NULL, radius = 0L, shadow = FALSE, gradient_start = NULL, gradient_end = NULL, offset_x = 0, offset_y = 0, gradient_text = FALSE, text_shadow = FALSE) structure(list(show = show, align = align, color = color, background = background, font_size = font_size, tooltip = tooltip, font_family = font_family, font_weight = font_weight, letter_spacing = letter_spacing, line_height = line_height, direction = direction, text_indent = text_indent, padding = padding, border_width = border_width, border_color = border_color, radius = radius, shadow = shadow, gradient_start = gradient_start, gradient_end = gradient_end, offset_x = offset_x, offset_y = offset_y, gradient_text = gradient_text, text_shadow = text_shadow), class = c("StyleParams", "list"))
 FontAxisParams <- function(tag, value) structure(list(tag=tag,value=value),class=c("FontAxisParams","list"))
 TypographyParams <- function(font_family = "serif", font_size = 18L, line_height = 1.75, max_width = 860L, font_weight = 400L, letter_spacing = 0, align = "left", direction = "auto", min_font_size = 16L, fluid = FALSE, FontAxisParams = list()) structure(list(font_family = font_family, font_size = font_size, line_height = line_height, max_width = max_width, font_weight = font_weight, letter_spacing = letter_spacing, align = align, direction = direction, min_font_size = min_font_size, fluid = fluid, FontAxisParams = lapply(FontAxisParams,function(a) .te_config(a,"FontAxisParams"))), class = c("TypographyParams", "list"))
@@ -22,17 +29,17 @@ ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mod
   scalar <- length(v) == 1L && !is.na(v) && !is.list(v)
   ok <- FALSE
   if (type == "string") ok <- scalar && is.character(v)
-  else if (type == "id") ok <- scalar && is.character(v) && grepl("^[A-Za-z][A-Za-z0-9_-]{0,95}$", v)
+  else if (type == "id") ok <- scalar && is.character(v) && grepl("^[A-Za-z][A-Za-z0-9_-]{0,95}\\z", v, perl=TRUE)
   else if (type == "imageUrl" && scalar && is.character(v) && grepl("^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$",v)) ok <- TRUE
   else if (type %in% c("url", "imageUrl")) ok <- scalar && is.character(v) && grepl("^(https?://[^[:space:]<>\"[:cntrl:]]+|mailto:[^[:space:]<>\"[:cntrl:]]+|#[A-Za-z][A-Za-z0-9_-]*)$", v, ignore.case = TRUE) && (type != "imageUrl" || startsWith(v, "https://"))
-  else if (type == "color") ok <- scalar && is.character(v) && grepl("^#[0-9a-fA-F]{6}$", v)
+  else if (type == "color") ok <- scalar && is.character(v) && grepl("^#[0-9a-fA-F]{6}\\z", v, perl=TRUE)
   else if (type == "boolean") ok <- scalar && is.logical(v)
   else if (type %in% c("level", "size", "positive", "width", "lineheight")) {
     bounds <- switch(type, level = c(1, 6), size = c(1, 240), positive = c(1, 1000000), width = c(1, 4000), lineheight = c(0.8, 4))
     ok <- scalar && is.numeric(v) && is.finite(v) && v >= bounds[1] && v <= bounds[2] && (type == "lineheight" || v == trunc(v))
   } else if (type == "align") ok <- scalar && v %in% c("left", "center", "right", "justify")
   else if (type == "mode") ok <- scalar && v %in% c("paper", "ink")
-  else if (type == "font") ok <- scalar && is.character(v) && grepl("^[A-Za-z0-9 ,_\\x27-]{1,120}$", v)
+  else if (type == "font") ok <- scalar && is.character(v) && grepl("^[A-Za-z0-9 ,_'-]{1,120}\\z", v, perl=TRUE)
   else if(type == "fontAxes") {
     if(!is.list(v)) .te_fail("Use FontAxisParams sequence")
     for(a in v) { .te_record(a,.te_schema()$fontAxis); if(!setequal(names(a),c("tag","value"))) .te_fail("Incomplete font axis") }
@@ -91,7 +98,7 @@ Equation <- function(latex, inline = FALSE, id = NULL, StyleParams = NULL) {
 Code <- function(text, language = "plaintext", id = NULL, StyleParams = NULL) .te_node("codeBlock",.te_inline(text),id,if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams,attrs=list(language=language))
 
 Metric <- function(label, value, unit = "", uncertainty = "", source = "", id = NULL, StyleParams = NULL) {
-  if (!is.character(value) || length(value) != 1L || is.na(value) || !grepl("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$", value, perl = TRUE)) .te_fail("Metric value must be exact decimal text")
+  if (!is.character(value) || length(value) != 1L || is.na(value) || !grepl("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\z", value, perl = TRUE)) .te_fail("Metric value must be exact decimal text")
   .te_node("metric", id = id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label, value = value, unit = unit, uncertainty = uncertainty, source = source))
 }
 Citation <- function(target, label) list(type = "citation", attrs = list(target = target, label = label))
@@ -121,12 +128,18 @@ Image <- function(src, alt, caption = "", id = NULL, StyleParams = NULL) .te_nod
     if ("id" %in% names(spec$attrs)) { .te_scalar(attrs$id, "id"); if(attrs$id %in% ids) .te_fail("Duplicate identity"); ids <<- c(ids, attrs$id) }
     if (kind == "citation") targets <<- c(targets, attrs$target)
     if (kind == "text") { .te_scalar(n$text, "string"); if(!nzchar(n$text)) .te_fail("Empty text") } else if(!is.null(n$text)) .te_fail("Unexpected text")
-    for(m in n$marks) { if(kind != "text" || is.null(schema$marks[[m$type]]) || length(setdiff(names(m), c("type","attrs")))) .te_fail("Invalid mark"); .te_record(if(is.null(m$attrs)) list() else m$attrs, schema$marks[[m$type]]) }
+    if(!is.null(n$marks) && !is.list(n$marks)) .te_fail("Invalid text marks")
+    for(m in n$marks) {
+      if(kind != "text" || !is.list(m) || !is.character(m$type) || length(m$type)!=1L || is.null(schema$marks[[m$type]]) || length(setdiff(names(m), c("type","attrs")))) .te_fail("Invalid mark")
+      .te_record(if(is.null(m$attrs)) list() else m$attrs, schema$marks[[m$type]])
+      required <- switch(m$type,link="href",spanStyle="style",character())
+      if(length(setdiff(required,names(m$attrs)))) .te_fail("Incomplete text mark")
+    }
     cs <- if(is.null(n$content)) list() else n$content
     if (!is.list(cs) || (spec$content == "none" && length(cs))) .te_fail("Invalid children")
     if (spec$content %in% c("block","listItem") && !length(cs)) .te_fail("Empty container")
     if (kind == "listItem" && !identical(cs[[1]]$type, "paragraph")) .te_fail("Invalid list item")
-    if (kind == "metric" && (!is.character(attrs$value) || length(attrs$value)!=1L || !grepl("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",attrs$value,perl=TRUE))) .te_fail("Invalid metric")
+    if (kind == "metric" && (!is.character(attrs$value) || length(attrs$value)!=1L || !grepl("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\z",attrs$value,perl=TRUE))) .te_fail("Invalid metric")
     for(c in cs) walk(c, spec$content)
   }
   if (!is.list(d$content) || !setequal(names(d$content), c("type","content")) || !identical(d$content$type,"doc") || !is.list(d$content$content) || !length(d$content$content)) .te_fail("Document requires blocks")
@@ -170,6 +183,10 @@ Update <- function(document, target = NULL, content = NULL, action = "replace", 
     return(.te_validate(d))
   }
   if(length(present)) .te_fail("Configure component separately from a node operation")
+  .te_scalar(target,"id"); .te_scalar(action,"string")
+  if(!action %in% c("replace","before","after","remove","move")) .te_fail("Unsupported action")
+  if(!is.null(before) && action!="move") .te_fail("before applies only to move")
+  if(!is.null(content) && action %in% c("remove","move")) .te_fail("remove/move cannot contain replacement content")
   found <- FALSE; moved <- NULL
   # R copy-on-modify keeps the caller's document isolated.
   walk <- function(n) {

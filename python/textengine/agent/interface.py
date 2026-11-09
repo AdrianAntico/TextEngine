@@ -91,6 +91,8 @@ def explain_error(message):
         ("STALE", "Reinspect the file and pass its current state_digest; no change was written."),
         ("PATH", "Use a simple .json or .html filename inside the configured workspace. Links and traversal refuse."),
         ("EXISTS", "Use a new filename, or inspect the existing component before a guarded update."),
+        ("Unresolved citation", "Keep the referenced node while a citation points to it. If removal is intended, first replace the referencing paragraph to remove the citation."),
+        ("Incomplete text mark", "Use Link for a link with its URL, or Span with typed StyleParams; do not omit semantic attributes."),
         ("Unknown target", "Inspect node ids and pass an existing stable target to Update."),
         ("Unknown operation", "Call Discover() or get_parameters for a supported operation."),
         ("decimal", "Metric.value must be exact supplied decimal text, including -0; do not estimate or round."),
@@ -186,10 +188,11 @@ class Workspace:
         if not isinstance(document,dict) or document.get("format")!="TextEngine":raise AgentError("CONSTRUCTOR", "create_component requires Text.")
         return self.write(filename,document)
 
-    def inspect(self, filename, target=None, query=None, limit=20):
+    def inspect(self, filename, target=None, query=None, limit=20, include_document=False):
         if type(limit) is not int or not 1<=limit<=100:raise AgentError("QUERY", "Inspection limit is 1 to 100.")
         if target is not None and (not isinstance(target,str) or not target):raise AgentError("QUERY", "target must be a nonempty stable id.")
         if query is not None and (not isinstance(query,str) or len(query)>1000):raise AgentError("QUERY", "query must be text of at most 1000 characters.")
+        if type(include_document) is not bool:raise AgentError("QUERY", "include_document must be boolean.")
         document,digest=self.read(filename);info=self.summary(document,filename,digest);nodes=[]
         def walk(node):
             ident=node.get("attrs",{}).get("id")
@@ -202,6 +205,7 @@ class Workspace:
         info["nodes_total"]=info["node_count"];info["nodes"]=te.Inspect(document)["nodes"][:limit]
         info["matches"]=[deepcopy(n) if target else {"id":n["attrs"]["id"],"type":n["type"]} for n in nodes[:limit]]
         info["truncated"]=len(nodes)>limit or info["nodes_total"]>limit
+        if include_document:info["document"]=deepcopy(document)
         return info
 
     def update(self, filename, expected_digest, target=None, content=None, action="replace", before=None, configuration=None):

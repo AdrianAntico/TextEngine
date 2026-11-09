@@ -84,3 +84,13 @@ It neither installs nor modifies TableEngine. ReportIntelligence and PlotEngine 
 untouched. The host scaffold is an example, not a new TextEngine composition API.
 
 The R integration example intentionally restores the state created by the Python integration example. Run integration.py first; the six ordinary component examples remain independently runnable in each language.
+
+## Admission consistency
+
+Metric decimals use ASCII numeric syntax while ordinary prose remains Unicode.
+Malformed native marks refuse: a link requires href and spanStyle requires its
+complete style record. Node Update rejects irrelevant content/before arguments;
+configuration updates reject node actions. These refusals preserve the current
+component and revision. Supported font-family strings use ASCII family names,
+spaces, commas, underscores, apostrophes and hyphens; a host may give other font
+resources an ordinary ASCII CSS family alias.

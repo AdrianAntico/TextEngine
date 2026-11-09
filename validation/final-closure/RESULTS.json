@@ -1,0 +1,44 @@
+{
+  "api": {
+    "checks": {
+      "identities": true,
+      "unrelated_exact": true,
+      "targeted_formatting": true,
+      "exact_science": true,
+      "presentation": true,
+      "observed_insertion": true,
+      "observed_move": true,
+      "actual_citation_refusal": true,
+      "native_export": true
+    },
+    "passed": true,
+    "api_calls": 31,
+    "api_errors": 1,
+    "MCP_calls": 0,
+    "MCP_errors": 0,
+    "replay_seconds": 0.06430989969521761,
+    "tokens": "not observed",
+    "authoring_seconds": "not observed"
+  },
+  "combined": {
+    "checks": {
+      "identities": true,
+      "unrelated_exact": true,
+      "targeted_formatting": true,
+      "exact_science": true,
+      "presentation": true,
+      "observed_insertion": true,
+      "observed_move": true,
+      "actual_citation_refusal": true,
+      "native_export": true
+    },
+    "passed": true,
+    "api_calls": 0,
+    "api_errors": 0,
+    "MCP_calls": 37,
+    "MCP_errors": 1,
+    "replay_seconds": 2.822869500145316,
+    "tokens": "not observed",
+    "authoring_seconds": "not observed"
+  }
+}

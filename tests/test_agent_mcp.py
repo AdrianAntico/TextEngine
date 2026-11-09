@@ -22,6 +22,8 @@ def test_real_mcp_tools_and_errors(tmp_path):
             assert payload(await c.call_tool("discover_capabilities",{"task":"supplied metric uncertainty"}))["matches"][0]["id"]=="scientific"
             first=payload(await c.call_tool("create_component",{"filename":"study.json","spec":example("scientific")}))
             bad=await c.call_tool("update_component",{"filename":"study.json","expected_digest":"stale",**example("edit")});assert bad.is_error
+            readback=payload(await c.call_tool("inspect_component",{"filename":"study.json","include_document":True}))
+            payload(await c.call_tool("save_component",{"filename":"copy.json","document":readback["document"]}))
             edited=payload(await c.call_tool("update_component",{"filename":"study.json","expected_digest":first["state_digest"],**example("edit")}))
             node=payload(await c.call_tool("inspect_component",{"filename":"study.json","target":"metric"}))
             assert node["matches"][0]["attrs"]["value"]=="1.0000000000000002"

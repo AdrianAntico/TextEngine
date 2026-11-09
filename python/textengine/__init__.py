@@ -95,7 +95,7 @@ def _scalar(v,t):
         ok=type(v) in (int,float) and math.isfinite(v) and bounds[0]<=v<=bounds[1] and (t=='lineheight' or v==int(v))
     elif t=='align':ok=v in ('left','center','right','justify')
     elif t=='mode':ok=v in ('paper','ink')
-    elif t=='font':ok=isinstance(v,str) and bool(re.fullmatch(r"[A-Za-z0-9 ,_'\\-]{1,120}",v))
+    elif t=='font':ok=isinstance(v,str) and bool(re.fullmatch(r"[A-Za-z0-9 ,_'-]{1,120}",v))
     elif t=='fontAxes':
         if not isinstance(v,list):_fail("FontAxisParams must be a sequence")
         for a in v:
@@ -164,7 +164,7 @@ def Equation(latex,inline=False,id=None,StyleParams=None):
 def Code(text,language='plaintext',id=None,StyleParams=None):return _node('codeBlock',_inline(text),id,StyleParams,language=language)
 def Metric(label,value,unit='',uncertainty='',source='',id=None,StyleParams=None):
     # Decimal text is the scientific authority; never coerce it through a float.
-    if not isinstance(value,str) or not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?',value):_fail('Metric value must be exact decimal text')
+    if not isinstance(value,str) or not re.fullmatch(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?',value):_fail('Metric value must be exact decimal text')
     return _node('metric',id=id,style=StyleParams,label=label,value=value,unit=unit,uncertainty=uncertainty,source=source)
 def Citation(target,label):return {'type':'citation','attrs':{'target':target,'label':label}}
 def Reference(label,content,href,id=None,StyleParams=None):return _node('reference',_inline(content),id,StyleParams,label=label,href=href)
@@ -176,11 +176,11 @@ def _validate(doc):
     if doc['format']!='TextEngine' or type(doc['version']) is not int or doc['version']!=3:_fail('Unsupported format/version')
     _scalar(doc['id'],'id');_scalar(doc['title'],'string')
     for key in ('theme','typography','editor','style','animation'):
-        if set(doc[key])!=set(_SCHEMA[key]):_fail('Incomplete '+key)
         _record(doc[key],_SCHEMA[key])
+        if set(doc[key])!=set(_SCHEMA[key]):_fail('Incomplete '+key)
     ids=set();targets=[]
     def walk(n,role='block'):
-        if not isinstance(n,dict) or n.get('type') not in _SCHEMA['nodes'] or set(n)-{'type','attrs','content','marks','text'}:_fail('Invalid node')
+        if not isinstance(n,dict) or not isinstance(n.get('type'),str) or n.get('type') not in _SCHEMA['nodes'] or set(n)-{'type','attrs','content','marks','text'}:_fail('Invalid node')
         k=n['type'];spec=_SCHEMA['nodes'][k]
         if role=='text' and k!='text' or role=='inline' and not spec.get('inline') or role=='block' and (spec.get('inline') or k=='listItem') or role=='listItem' and k!='listItem':_fail('Invalid child '+k+' in '+role)
         attrs=n.get('attrs',{});_record(attrs,spec['attrs'])
@@ -193,13 +193,16 @@ def _validate(doc):
         if k=='text':
             if not isinstance(n.get('text'),str) or not n['text']:_fail('Empty or malformed text')
         elif 'text' in n:_fail('Unexpected text field')
+        if not isinstance(n.get('marks',[]),list):_fail('Invalid text marks')
         for mark in n.get('marks',[]):
-            if k!='text' or not isinstance(mark,dict) or set(mark)-{'type','attrs'} or mark.get('type') not in _SCHEMA['marks']:_fail('Invalid text mark')
+            if k!='text' or not isinstance(mark,dict) or set(mark)-{'type','attrs'} or not isinstance(mark.get('type'),str) or mark.get('type') not in _SCHEMA['marks']:_fail('Invalid text mark')
             _record(mark.get('attrs',{}),_SCHEMA['marks'][mark['type']])
+            required={'link':{'href'},'spanStyle':{'style'}}.get(mark['type'],set())
+            if not required<=set(mark.get('attrs',{})):_fail('Incomplete text mark')
         mode=spec['content'];children=n.get('content',[])
         if not isinstance(children,list):_fail('Invalid node children')
         if mode=='none' and children:_fail('Leaf node cannot contain children')
-        if k=='metric' and not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?',attrs.get('value','')):_fail('Invalid supplied metric')
+        if k=='metric' and not re.fullmatch(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?',attrs.get('value','')):_fail('Invalid supplied metric')
         for c in children:walk(c,mode)
         if k=='listItem' and (not children or children[0]['type']!='paragraph'):_fail('List items start with a paragraph')
         if mode in ('block','listItem') and not children:_fail('Container must not be empty')
@@ -239,6 +242,10 @@ def Update(document,target=None,content=None,action='replace',before=None,Typogr
         for key,kind,value in supplied:d[key]=_obj(value,globals()[kind])
         return _validate(d)
     if supplied:_fail("Configure the component separately from a node operation")
+    _scalar(target,'id')
+    if action not in ('replace','before','after','remove','move'):_fail('Unsupported action')
+    if before is not None and action!='move':_fail('before applies only to move')
+    if content is not None and action in ('remove','move'):_fail('remove/move cannot contain replacement content')
     def locate(n,ident):
         for i,c in enumerate(n.get('content',[])):
             if c.get('attrs',{}).get('id')==ident:return n['content'],i

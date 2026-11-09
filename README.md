@@ -248,7 +248,7 @@ Inspect, Update, Open, Save, Export, Theme, Animation, Destroy, and the native `
 this is a host runtime interface, not the primary R/Python construction API.
 `textengine:change` events identify content revisions without storing executable callbacks.
 
-Multiple components`including repeated authored IDs`have independent editors and scoped DOM IDs.
+Multiple components (including repeated authored IDs) have independent editors and scoped DOM IDs.
 Mounting does not set the host page title, install a page shell, or create a component registry.
 Render returns an embeddable fragment; Export supplies a minimal standalone carrier for ONE
 fragment. Browser Save captures current edits. Host Inspect reads retained host state, not an
@@ -270,4 +270,4 @@ equivalent R/Python content, responsive appearance, native editing, and persiste
 - Verification uses Windows R 4.5.2, Python 3.12, and Chrome. Cross-platform and assistive
   technology certification are not claimed.
 
-See [qualification evidence](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.
+See [final closure evidence](docs/qualification/FINAL-CLOSURE.md) and [earlier qualification](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.

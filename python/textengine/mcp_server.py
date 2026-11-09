@@ -52,9 +52,9 @@ def build_server(workspace=None):
         return call(store.create,filename,spec.model_dump())
 
     @server.tool(annotations=read)
-    def inspect_component(filename: str, target: str | None = None, query: str | None = None, limit: int = 20) -> dict:
-        """Open a native file, list/find stable nodes and digest. target returns that exact node. Default summaries are bounded; this is retained file inspection, not live DOM."""
-        return call(store.inspect,filename,target,query,limit)
+    def inspect_component(filename: str, target: str | None = None, query: str | None = None, limit: int = 20, include_document: bool = False) -> dict:
+        """Open a native file, list/find stable nodes and digest. target returns that exact node. Default summaries are bounded. include_document returns explicit full native readback for Save-as/host exchange; retained files are not live DOM."""
+        return call(store.inspect,filename,target,query,limit,include_document)
 
     @server.tool(annotations=write)
     def update_component(filename: str, expected_digest: str, target: str | None = None, content: ConstructorCall | None = None, action: Literal["replace","before","after","remove","move"] = "replace", before: str | None = None, configuration: list[ConstructorCall] | None = None) -> dict:

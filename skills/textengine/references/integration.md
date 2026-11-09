@@ -18,3 +18,8 @@ The Python MCP adapter does not execute R. R agents use Discover(), public nativ
 constructors, Update, Inspect and Save/Open/Export. Portable files support exchange;
 this is not automatic live synchronization. See docs/guides/INTEGRATION.md in the
 repository for the complete existing host contract.
+
+For MCP Save-as, inspect_component(include_document=True) returns the validated
+native document explicitly. Pass that document unchanged to save_component with
+a new filename. Do not reconstruct the original component or invent a new format.
+The default inspection remains compact. This retained readback is not live DOM.

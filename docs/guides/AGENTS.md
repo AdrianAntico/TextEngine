@@ -52,7 +52,10 @@ Only simple json/html filenames in the configured workspace are accepted. No
 traversal, links, device names, unrestricted reads or code evaluation are exposed.
 Agent inputs/files are bounded to 2 MB, constructor calls to 1000 records/depth 30,
 and inspection returns 20 node summaries by default, up to 100 when requested.
-Exact native nodes are returned only for an explicitly requested target.
+Exact native nodes are returned for an explicitly requested target. Set
+`include_document=True` on inspect_component to request the complete validated
+native component for Save-as or host exchange; pass it unchanged to save_component.
+Default inspection stays compact. Unresolved citations refuse before any write.
 
 ## R and live browser boundaries
 
