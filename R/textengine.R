@@ -11,6 +11,11 @@ ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mod
 .te_record <- function(value, spec) {
   if (!is.list(value) || anyDuplicated(names(value)) || length(setdiff(names(value), names(spec)))) .te_fail("Unknown or malformed configuration")
   for (key in names(value)) .te_scalar(value[[key]], spec[[key]])
+  if(identical(spec,.te_schema()$style)) {
+    if(xor(!is.null(value$gradient_start),!is.null(value$gradient_end))) .te_fail("Supply both gradient colors")
+    if(isTRUE(value$gradient_text) && is.null(value$gradient_start)) .te_fail("Text gradient requires both colors")
+  }
+  if(identical(spec,.te_schema()$typography) && isTRUE(value$fluid) && value$min_font_size>value$font_size) .te_fail("Minimum font size exceeds maximum")
 }
 .te_scalar <- function(v, type) {
   if (startsWith(type, "nullable")) { if (is.null(v)) return(invisible(TRUE)); type <- switch(type, nullableColor = "color", nullableString = "string", nullableSize = "size", nullableAlign="align", nullableWeight="weight", nullableSpacing="spacing", nullableLineheight="lineheight") }
@@ -45,7 +50,7 @@ ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mod
   else if (type == "listType") ok <- is.null(v) || (scalar && v %in% c("1","a","A","i","I"))
   else if (type == "target") ok <- is.null(v) || (scalar && v %in% c("_blank", "_self"))
   else if (type == "language") ok <- is.null(v) || (scalar && v %in% c("plaintext", "python", "r", "javascript", "json", "sql", "bash"))
-  else if (type == "style") { .te_record(v, .te_schema()$style); return(invisible(TRUE)) }
+  else if (type == "style") { .te_record(v, .te_schema()$style); if(!setequal(names(v),names(.te_schema()$style))) .te_fail("Incomplete StyleParams"); return(invisible(TRUE)) }
   if (!isTRUE(ok)) .te_fail(paste("Invalid", type, "value"))
   invisible(TRUE)
 }
@@ -67,28 +72,33 @@ Span <- function(text, bold = FALSE, italic = FALSE, underline = FALSE, strike =
   node <- list(type = "text", text = text); if (length(marks)) node$marks <- marks
   node
 }
-Link <- function(text, href) { .te_scalar(href, "url"); n <- Span(text); n$marks <- list(list(type = "link", attrs = list(href = href, target = "_blank", rel = "noopener noreferrer"))); n }
+Link <- function(text, href, StyleParams = NULL) { .te_scalar(href, "url"); n <- Span(text,StyleParams=StyleParams); n$marks <- append(n$marks,list(list(type = "link", attrs = list(href = href, target = if(startsWith(href,"#")) "_self" else "_blank", rel = "noopener noreferrer")))); n }
 Paragraph <- function(content = "", id = NULL, StyleParams = NULL) .te_node("paragraph", .te_inline(content), id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams)
+Break <- function() list(type="hardBreak")
+Rule <- function(id = NULL, StyleParams = NULL) .te_node("horizontalRule",id=id,style=if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams)
 Heading <- function(content, level = 2L, id = NULL, StyleParams = NULL) .te_node("heading", .te_inline(content), id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, list(level = level))
 Quote <- function(content, id = NULL, StyleParams = NULL) .te_node("blockquote", content, id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams)
-List <- function(items, ordered = FALSE, start = 1L, id = NULL, StyleParams = NULL) {
+List <- function(items, ordered = FALSE, start = 1L, type = NULL, id = NULL, StyleParams = NULL) {
   .te_scalar(ordered, "boolean")
+  if(!ordered && (!is.null(type) || start!=1L)) .te_fail("Numbering requires an ordered list")
+  .te_scalar(type,"listType")
   children <- lapply(items, function(x) .te_node("listItem", if(is.character(x)) list(Paragraph(x)) else x))
-  .te_node(if(ordered) "orderedList" else "bulletList", children, id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, if(ordered) list(start = start, type = NULL) else list())
+  .te_node(if(ordered) "orderedList" else "bulletList", children, id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, if(ordered) list(start = start, type = type) else list())
 }
-Equation <- function(latex, inline = FALSE, id = NULL) {
-  .te_scalar(inline, "boolean"); if(inline) list(type = "inlineMath", attrs = list(latex = latex)) else .te_node("blockMath", id = id, attrs = list(latex = latex))
+Equation <- function(latex, inline = FALSE, id = NULL, StyleParams = NULL) {
+  .te_scalar(inline,"boolean"); .te_node(if(inline) "inlineMath" else "blockMath",id=id,style=if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams,attrs=list(latex=latex))
 }
-Code <- function(text, language = "plaintext", id = NULL) .te_node("codeBlock", .te_inline(text), id, attrs = list(language = language))
+Code <- function(text, language = "plaintext", id = NULL, StyleParams = NULL) .te_node("codeBlock",.te_inline(text),id,if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams,attrs=list(language=language))
+
 Metric <- function(label, value, unit = "", uncertainty = "", source = "", id = NULL, StyleParams = NULL) {
   if (!is.character(value) || length(value) != 1L || is.na(value) || !grepl("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$", value, perl = TRUE)) .te_fail("Metric value must be exact decimal text")
   .te_node("metric", id = id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label, value = value, unit = unit, uncertainty = uncertainty, source = source))
 }
 Citation <- function(target, label) list(type = "citation", attrs = list(target = target, label = label))
-Reference <- function(label, content, href, id = NULL) .te_node("reference", .te_inline(content), id, attrs = list(label = label, href = href))
-Footnote <- function(label, content, id = NULL) .te_node("footnote", .te_inline(content), id, attrs = list(label = label))
-Disclosure <- function(summary, content, open = FALSE, id = NULL) .te_node("disclosure", content, id, attrs = list(summary = summary, open = open))
-Image <- function(src, alt, caption = "", id = NULL) .te_node("image", id = id, attrs = list(src = src, alt = alt, caption = caption))
+Reference <- function(label, content, href, id = NULL, StyleParams = NULL) .te_node("reference", .te_inline(content), id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label, href = href))
+Footnote <- function(label, content, id = NULL, StyleParams = NULL) .te_node("footnote", .te_inline(content), id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label))
+Disclosure <- function(summary, content, open = FALSE, id = NULL, StyleParams = NULL) .te_node("disclosure", content, id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(summary = summary, open = open))
+Image <- function(src, alt, caption = "", id = NULL, StyleParams = NULL) .te_node("image", id = id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(src = src, alt = alt, caption = caption))
 .te_no_duplicates <- function(x) {
   if(is.list(x)) { if(anyDuplicated(names(x))) .te_fail("Duplicate object key"); for(v in x) .te_no_duplicates(v) }
   invisible(TRUE)
@@ -96,7 +106,7 @@ Image <- function(src, alt, caption = "", id = NULL) .te_node("image", id = id, 
 .te_validate <- function(d) {
   .te_no_duplicates(d)
   expected <- c("format", "version", "id", "title", "theme", "typography", "editor", "style", "animation", "content")
-  if (!is.list(d) || anyDuplicated(names(d)) || !setequal(names(d), expected) || !identical(d$format, "TextEngine") || (!is.numeric(d$version) || length(d$version)!=1L || !identical(as.numeric(d$version), 2))) .te_fail("Invalid document envelope")
+  if (!is.list(d) || anyDuplicated(names(d)) || !setequal(names(d), expected) || !identical(d$format, "TextEngine") || (!is.numeric(d$version) || length(d$version)!=1L || !identical(as.numeric(d$version), 3))) .te_fail("Invalid document envelope")
   .te_scalar(d$id, "id"); .te_scalar(d$title, "string"); schema <- .te_schema()
   for (key in c("theme", "typography", "editor", "style", "animation")) { .te_record(d[[key]], schema[[key]]); if(!setequal(names(d[[key]]), names(schema[[key]]))) .te_fail("Incomplete configuration") }
   ids <- character(); targets <- character()
@@ -134,7 +144,7 @@ Text <- function(..., title = "Text component", id = NULL, TypographyParams = NU
     else { flush(); blocks <- append(blocks,list(item)) }
   }
   flush(); if(!length(blocks)) blocks <- list(Paragraph(""))
-  .te_validate(list(format="TextEngine",version=2L,id=.te_id(id),title=title,
+  .te_validate(list(format="TextEngine",version=3L,id=.te_id(id),title=title,
     theme=.te_config(if(is.null(ThemeParams)) TextEngine::ThemeParams() else ThemeParams,"ThemeParams"),
     typography=.te_config(if(is.null(TypographyParams)) TextEngine::TypographyParams() else TypographyParams,"TypographyParams"),
     editor=.te_config(if(is.null(EditorParams)) TextEngine::EditorParams() else EditorParams,"EditorParams"),
@@ -187,14 +197,19 @@ Update <- function(document, target = NULL, content = NULL, action = "replace", 
 }
 .te_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = TRUE))
 Save <- function(document, path) { d <- .te_validate(document); writeLines(enc2utf8(.te_json(d)),path,useBytes=TRUE); invisible(path) }
-Open <- function(path) { value <- jsonlite::fromJSON(path,simplifyVector=FALSE); .te_validate(value) }
-Render <- function(document) {
-  d <- .te_validate(document)
+Open <- function(source) { if(is.list(source)) return(.te_validate(source)); value <- jsonlite::fromJSON(source,simplifyVector=FALSE); .te_validate(value) }
+Assets <- function() {
   read <- function(name) paste(readLines(system.file("assets",name,package="TextEngine",mustWork=TRUE),encoding="UTF-8",warn=FALSE),collapse="\n")
-  payload <- gsub("<",paste0(intToUtf8(92),"u003c"),.te_json(d),fixed=TRUE)
   runtime <- gsub("</script","<\\\\/script",read("runtime.js"),fixed=TRUE)
-  htmltools::HTML(paste0('<div class="te-embed"><style>',read("style.css"),'</style><div data-te-mount></div><script type="application/json" data-te-value>',payload,'</script><script>',runtime,'</script></div>'))
+  htmltools::HTML(paste0('<style data-textengine-assets="style">',read("style.css"),'</style><script data-textengine-assets="runtime">',runtime,'</script>'))
 }
+Render <- function(document, assets = TRUE) {
+  .te_scalar(assets,"boolean"); d <- .te_validate(document)
+  payload <- gsub("<",paste0(intToUtf8(92),"u003c"),.te_json(d),fixed=TRUE)
+  bootstrap <- "(()=>{const w=document.currentScript.closest('.textengine-embed');if(!globalThis.TextEngineRuntime)throw Error('TEXTENGINE: Load Assets() once before shared fragments');TextEngineRuntime.mount(w.querySelector('[data-te-mount]'),TextEngineRuntime.parseJSON(w.querySelector('[data-te-value]').textContent));})();"
+  htmltools::HTML(paste0('<div class="textengine-embed">',if(assets) Assets() else "",'<div data-te-mount></div><script type="application/json" data-te-value>',payload,'</script><script>',bootstrap,'</script></div>'))
+}
+
 Export <- function(document, path) {
   d <- .te_validate(document)
   title <- htmltools::htmlEscape(d$title)
@@ -203,7 +218,7 @@ Export <- function(document, path) {
 }
 
 Discover <- function(operation = NULL) {
-  names <- c("Text","Paragraph","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","Render","Update","Inspect","Save","Open","Export")
+  names <- c("Text","Paragraph","Break","Rule","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","Assets","Render","Update","Inspect","Save","Open","Export")
   if(!is.null(operation) && !operation %in% names) .te_fail("Unknown operation")
   out <- lapply(if(is.null(operation)) names else operation,function(n) paste(deparse(args(getExportedValue("TextEngine",n))),collapse=" "))
   stats::setNames(out,if(is.null(operation)) names else operation)

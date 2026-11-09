@@ -9,3 +9,4 @@
 ^tests/test_contract[.]py$
 ^tests/__pycache__$
 ^[.]pytest_cache$
+^[.]playwright-cli$

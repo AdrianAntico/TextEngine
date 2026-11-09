@@ -94,3 +94,36 @@ def test_no_page_composition_or_placeholder_exports():
     import textengine
     assert 'Placeholder' not in Discover() and not hasattr(textengine,'Placeholder')
     assert set(['Render','FontAxisParams','AnimationParams']) <= set(Discover())
+
+def test_public_styling_equation_identity_and_shared_assets():
+    style=StyleParams(color="#087e8b",tooltip="Scope")
+    equation=Equation("x",inline=True,id="inline",StyleParams=style)
+    d=Text(Paragraph([Span("A"),equation],id="p"))
+    assert equation['attrs']['id']=='inline'
+    assert Update(d,'inline',Equation("y",inline=True))['content']['content'][0]['content'][1]['attrs']['id']=='inline'
+    for node in [Code("x",StyleParams=style),Image("https://example.org/i.png","alt",StyleParams=style),
+                 Footnote("1","scope",StyleParams=style),Reference("1","source","https://example.org",StyleParams=style),
+                 Disclosure("scope",[Paragraph("text")],StyleParams=style)]:
+        assert node['attrs']['style']['tooltip']=="Scope"
+        Inspect(Text(node))
+    assert len(Link("source","https://example.org",StyleParams=style)['marks'])==2
+    html=str(Render(d,assets=False))
+    assert 'data-textengine-assets="runtime"' not in html and len(html)<5000
+    assert 'data-textengine-assets="runtime"' in str(Assets())
+    opened=Open(d);opened['title']="changed";assert d['title']!="changed"
+    assert List(["a"],ordered=True,type="A")['attrs']['type']=="A"
+    with pytest.raises(ValueError):List(["a"],type="A")
+
+@pytest.mark.parametrize("configuration",[
+    lambda:Text("x",StyleParams=StyleParams(gradient_start="#123456")),
+    lambda:Text("x",StyleParams=StyleParams(gradient_text=True)),
+    lambda:Text("x",TypographyParams=TypographyParams(fluid=True,min_font_size=40,font_size=18)),
+])
+def test_ineffective_presentation_refused(configuration):
+    with pytest.raises(ValueError):configuration()
+
+def test_native_break_and_rule_are_public_content():
+    d=Text(Paragraph([Span("First"),Break(),Span("Second")]),Rule(id="rule"))
+    assert d['content']['content'][0]['content'][1]['type']=='hardBreak'
+    assert d['content']['content'][1]['type']=='horizontalRule'
+    assert Update(d,'rule',Rule())['content']['content'][1]['attrs']['id']=='rule'

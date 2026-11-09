@@ -113,11 +113,18 @@ def _scalar(v,t):
     elif t=='listType':ok=v in (None,'1','a','A','i','I')
     elif t=='target':ok=v in (None,'_blank','_self')
     elif t=='language':ok=v in (None,'plaintext','python','r','javascript','json','sql','bash')
-    elif t=='style':_record(v,_SCHEMA['style']);return
+    elif t=='style':
+        _record(v,_SCHEMA['style'])
+        if set(v)!=set(_SCHEMA['style']):_fail('Incomplete StyleParams')
+        return
     if not ok:_fail('Invalid '+t+' value: '+repr(v))
 def _record(v,definition):
     if not isinstance(v,dict) or set(v)-set(definition):_fail('Unknown or malformed configuration')
     for k,x in v.items():_scalar(x,definition[k])
+    if definition is _SCHEMA['style']:
+        if bool(v.get('gradient_start'))!=bool(v.get('gradient_end')):_fail('Supply both gradient colors')
+        if v.get('gradient_text') and not v.get('gradient_start'):_fail('Text gradient requires both colors')
+    if definition is _SCHEMA['typography'] and v.get('fluid') and v.get('min_font_size',0)>v.get('font_size',0):_fail('Minimum font size exceeds maximum')
 def _inline(content):
     if isinstance(content,str):return [{'type':'text','text':content}] if content else []
     if not isinstance(content,(list,tuple)):_fail('Content must be text or typed inline nodes')
@@ -136,31 +143,37 @@ def Span(text,bold=False,italic=False,underline=False,strike=False,code=False,su
         if value:marks.append({'type':key})
     if StyleParams is not None:marks.append({'type':'spanStyle','attrs':{'style':_obj(StyleParams,globals()['StyleParams'])}})
     return {'type':'text','text':text,**({'marks':marks} if marks else {})}
-def Link(text,href):
-    _scalar(href,'url');n=Span(text);n['marks']=[{'type':'link','attrs':{'href':href,'target':'_blank','rel':'noopener noreferrer'}}];return n
+def Link(text,href,StyleParams=None):
+    _scalar(href,'url');n=Span(text,StyleParams=StyleParams);n.setdefault('marks',[]).append({'type':'link','attrs':{'href':href,'target':'_self' if href.startswith('#') else '_blank','rel':'noopener noreferrer'}});return n
 def Paragraph(content='',id=None,StyleParams=None):return _node('paragraph',_inline(content),id,StyleParams)
+def Break():return {'type':'hardBreak'}
+
+def Rule(id=None,StyleParams=None):return _node('horizontalRule',id=id,style=StyleParams)
+
 def Heading(content,level=2,id=None,StyleParams=None):return _node('heading',_inline(content),id,StyleParams,level=level)
 def Quote(content,id=None,StyleParams=None):return _node('blockquote',list(content),id,StyleParams)
-def List(items,ordered=False,start=1,id=None,StyleParams=None):
-    if type(ordered) is not bool:_fail('ordered must be boolean')
+def List(items,ordered=False,start=1,type=None,id=None,StyleParams=None):
+    _scalar(ordered,'boolean')
+    if not ordered and (type is not None or start!=1):_fail('Numbering requires an ordered list')
+    _scalar(type,'listType')
     children=[_node('listItem',[Paragraph(x)] if isinstance(x,str) else list(x)) for x in items]
-    return _node('orderedList' if ordered else 'bulletList',children,id,StyleParams,**({'start':start,'type':None} if ordered else {}))
-def Equation(latex,inline=False,id=None):
-    if inline:return {'type':'inlineMath','attrs':{'latex':latex}}
-    return _node('blockMath',id=id,latex=latex)
-def Code(text,language='plaintext',id=None):return _node('codeBlock',_inline(text),id,language=language)
+    return _node('orderedList' if ordered else 'bulletList',children,id,StyleParams,**({'start':start,'type':type} if ordered else {}))
+def Equation(latex,inline=False,id=None,StyleParams=None):
+    _scalar(inline,'boolean')
+    return _node('inlineMath' if inline else 'blockMath',id=id,style=StyleParams,latex=latex)
+def Code(text,language='plaintext',id=None,StyleParams=None):return _node('codeBlock',_inline(text),id,StyleParams,language=language)
 def Metric(label,value,unit='',uncertainty='',source='',id=None,StyleParams=None):
     # Decimal text is the scientific authority; never coerce it through a float.
     if not isinstance(value,str) or not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?',value):_fail('Metric value must be exact decimal text')
     return _node('metric',id=id,style=StyleParams,label=label,value=value,unit=unit,uncertainty=uncertainty,source=source)
 def Citation(target,label):return {'type':'citation','attrs':{'target':target,'label':label}}
-def Reference(label,content,href,id=None):return _node('reference',_inline(content),id,label=label,href=href)
-def Footnote(label,content,id=None):return _node('footnote',_inline(content),id,label=label)
-def Disclosure(summary,content,open=False,id=None):return _node('disclosure',list(content),id,summary=summary,open=open)
-def Image(src,alt,caption='',id=None):return _node('image',id=id,src=src,alt=alt,caption=caption)
+def Reference(label,content,href,id=None,StyleParams=None):return _node('reference',_inline(content),id,StyleParams,label=label,href=href)
+def Footnote(label,content,id=None,StyleParams=None):return _node('footnote',_inline(content),id,StyleParams,label=label)
+def Disclosure(summary,content,open=False,id=None,StyleParams=None):return _node('disclosure',list(content),id,StyleParams,summary=summary,open=open)
+def Image(src,alt,caption='',id=None,StyleParams=None):return _node('image',id=id,style=StyleParams,src=src,alt=alt,caption=caption)
 def _validate(doc):
     if not isinstance(doc,dict) or set(doc)!=set(['format','version','id','title','theme','typography','editor','style','animation','content']):_fail('Invalid document envelope')
-    if doc['format']!='TextEngine' or type(doc['version']) is not int or doc['version']!=2:_fail('Unsupported format/version')
+    if doc['format']!='TextEngine' or type(doc['version']) is not int or doc['version']!=3:_fail('Unsupported format/version')
     _scalar(doc['id'],'id');_scalar(doc['title'],'string')
     for key in ('theme','typography','editor','style','animation'):
         if set(doc[key])!=set(_SCHEMA[key]):_fail('Incomplete '+key)
@@ -205,7 +218,7 @@ def Text(*content,title='Text component',id=None,TypographyParams=None,EditorPar
         else:flush();blocks.append(item)
     flush()
     if not blocks:blocks=[Paragraph("")]
-    d={'format':'TextEngine','version':2,'id':_id(id),'title':title,'content':{'type':'doc','content':deepcopy(blocks)}}
+    d={'format':'TextEngine','version':3,'id':_id(id),'title':title,'content':{'type':'doc','content':deepcopy(blocks)}}
     for key,kind,value in [('typography','TypographyParams',TypographyParams),('editor','EditorParams',EditorParams),('theme','ThemeParams',ThemeParams),('style','StyleParams',StyleParams),('animation','AnimationParams',AnimationParams)]:
         d[key]=_obj(value or globals()[kind](),globals()[kind])
     return _validate(d)
@@ -250,26 +263,33 @@ def Update(document,target=None,content=None,action='replace',before=None,Typogr
     return _validate(d)
 def Save(document,path):
     d=_validate(deepcopy(document));Path(path).write_text(json.dumps(d,ensure_ascii=False,allow_nan=False,indent=2)+'\n',encoding='utf-8');return str(path)
-def Open(path):
+def Open(source):
+    if isinstance(source,dict):return _validate(deepcopy(source))
     def pairs(items):
         out={}
         for k,v in items:
             if k in out:_fail('Duplicate JSON key')
             out[k]=v
         return out
-    return _validate(json.loads(Path(path).read_text(encoding='utf-8'),object_pairs_hook=pairs,parse_constant=lambda x:_fail('Nonfinite JSON')))
+    return _validate(json.loads(Path(source).read_text(encoding='utf-8'),object_pairs_hook=pairs,parse_constant=lambda x:_fail('Nonfinite JSON')))
 class ComponentHTML:
     """Embeddable HTML. Host templates must explicitly render this trusted library output."""
     def __init__(self,html):self.html=html
     def __str__(self):return self.html
     def _repr_html_(self):return self.html
 
-def Render(document):
-    d=_validate(deepcopy(document));assets=files(__package__).joinpath('assets')
-    payload=json.dumps(d,ensure_ascii=True,allow_nan=False).replace('<',chr(92)+'u003c').replace('>',chr(92)+'u003e').replace('&',chr(92)+'u0026')
-    runtime=assets.joinpath('runtime.js').read_text(encoding='utf-8').replace('</script','<\\\\/script')
+_BOOTSTRAP = """(()=>{const w=document.currentScript.closest('.textengine-embed');if(!globalThis.TextEngineRuntime)throw Error('TEXTENGINE: Load Assets() once before shared fragments');TextEngineRuntime.mount(w.querySelector('[data-te-mount]'),TextEngineRuntime.parseJSON(w.querySelector('[data-te-value]').textContent));})();"""
+
+def Assets():
+    assets=files(__package__).joinpath('assets')
     css=assets.joinpath('style.css').read_text(encoding='utf-8')
-    return ComponentHTML('<div class="te-embed"><style>'+css+'</style><div data-te-mount></div><script type="application/json" data-te-value>'+payload+'</script><script>'+runtime+'</script></div>')
+    runtime=assets.joinpath('runtime.js').read_text(encoding='utf-8').replace('</script','<\\\\/script')
+    return ComponentHTML('<style data-textengine-assets="style">'+css+'</style><script data-textengine-assets="runtime">'+runtime+'</script>')
+
+def Render(document,assets=True):
+    _scalar(assets,'boolean');d=_validate(deepcopy(document))
+    payload=json.dumps(d,ensure_ascii=True,allow_nan=False).replace('<',chr(92)+'u003c').replace('>',chr(92)+'u003e').replace('&',chr(92)+'u0026')
+    return ComponentHTML('<div class="textengine-embed">'+(str(Assets()) if assets else '')+'<div data-te-mount></div><script type="application/json" data-te-value>'+payload+'</script><script>'+_BOOTSTRAP+'</script></div>')
 
 def Export(document,path):
     d=_validate(deepcopy(document))
@@ -277,21 +297,27 @@ def Export(document,path):
     Path(path).write_text(body,encoding='utf-8');return str(path)
 
 def Discover(operation=None):
-    names=['Text','Paragraph','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','Render','Update','Inspect','Save','Open','Export']
+    names=['Text','Paragraph','Break','Rule','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','Assets','Render','Update','Inspect','Save','Open','Export']
     if operation is not None and operation not in names:_fail('Unknown operation')
     return {n:str(inspect.signature(globals()[n])) for n in names if operation is None or n==operation}
 __all__=list(Discover())+['Discover']
 
 # Public help describes semantics as well as signatures.
 _HELP = {
+"StyleParams":"Node/container presentation. show controls visibility; nullable typography inherits. Explicit component StyleParams overrides TypographyParams defaults, and node/span settings win locally. Supply both gradient colors; metric font settings affect its displayed value.",
+"TypographyParams":"Component typography defaults. fluid enables responsive sizing between min_font_size and font_size. FontAxisParams is a typed sequence; custom fonts remain host resources. Explicit StyleParams typography wins over these defaults.",
+"EditorParams":"Control direct editing, toolbar, and local property inspector. Read-only still permits host updates. Inline and block math share click/keyboard editing when the inspector is enabled.",
+"ThemeParams":"Select paper or ink and an optional six-digit hex accent; no global theme registration is performed.",
 "Text":"Build one text component from strings, rich inline content or typed blocks. Configuration uses matching *Params objects; no HTML or executable content is accepted.",
 "Paragraph":"Create a paragraph from plain text or an ordered sequence of Span, Link, Citation, and inline Equation nodes.",
+"Break":"Create one native inline hard break, without inventing another paragraph.",
+"Rule":"Create a native horizontal rule with stable identity and optional StyleParams.",
 "Heading":"Create a heading at level 1 through 6. A stable id supports scoped citations and targeted updates.",
 "Span":"Create inline text with explicit formatting flags and optional StyleParams.",
 "Link":"Create a safe HTTP(S), mailto, or fragment link; executable URL schemes are refused.",
-"List":"Create bullet or ordered items. Items are strings or sequences of typed blocks; ordered lists support an explicit starting number.",
+"List":"Create bullet or ordered items. Items are strings or sequences of typed blocks; ordered lists support start and native type (1, a, A, i, I); numbering on a bullet list refuses.",
 "Quote":"Create a quotation containing typed blocks, without inferring or fetching an attribution.",
-"Equation":"Create a KaTeX expression, block by default or inline=True. Typesets supplied LaTeX without analytical computation.",
+"Equation":"Create a stable, styled KaTeX expression, block by default or inline=True. Both support native click-to-edit properties. Typesets supplied LaTeX without analytical computation.",
 "Code":"Create a highlighted code block. Supported language identifiers are plaintext, python, r, javascript, json, sql, and bash.",
 "Metric":"Present exact supplied decimal text with unit, uncertainty text and source. Values must be strings; no rounding or estimation is performed.",
 "Citation":"Link a caller-labelled inline citation to an existing stable Reference or Footnote identity.",
@@ -302,7 +328,8 @@ _HELP = {
 "Update":"Return an isolated updated component; named Params replace whole component configurations. Actions: replace, before, after, remove, move. Replacement preserves target identity; move requires before.",
 "Inspect":"Return a detached component value plus stable node identities. This reads retained Python state, not an independently open browser.",
 "Save":"Validate and write the structured TextEngine JSON component in UTF-8. Use browser Save to capture browser edits first.",
-"Open":"Read and validate a TextEngine JSON component; rejects duplicate keys and malformed structure.",
+"Open":"Restore a validated, detached component from a file path or decoded browser snapshot. Files reject duplicate keys and malformed structure.",
+"Assets":"Return bundled CSS/runtime HTML once per host. Render(component, assets=False) emits lightweight fragments; load Assets before mounting them.",
 "Render":"Return embeddable HTML with component-scoped styles and independent editor instances.",
 "FontAxisParams":"One supplied four-character OpenType variation axis and finite value. The caller provides an installed or host-loaded variable font; no font is downloaded.",
 "AnimationParams":"Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.",

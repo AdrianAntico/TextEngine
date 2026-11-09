@@ -46,8 +46,8 @@ def build(output):
     for name,value in components().items():
         Save(value,output/(name+".json"));Export(Open(output/(name+".json")),output/(name+".html"))
     # Plain host for independent components; no document/report generator.
-    embeds=''.join('<section><h2>'+n+'</h2>'+str(Render(v))+'</section>' for n,v in components().items())
-    (output/"gallery.html").write_text('<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Independent TextEngine components</title><body><h1>TextEngine / component studies</h1>'+embeds+'</body></html>',encoding="utf-8")
+    embeds=''.join('<section><h2>'+n+'</h2>'+str(Render(v,assets=False))+'</section>' for n,v in components().items())
+    (output/"gallery.html").write_text('<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Independent TextEngine components</title><body><h1>TextEngine / component studies</h1>'+str(Assets())+embeds+'</body></html>',encoding="utf-8")
     Export(Text("A",id="single"),output/"single.html")
 if __name__=="__main__":
     import sys

@@ -18,6 +18,22 @@ Paragraph(content='', id=None, StyleParams=None)
 
 Create a paragraph from plain text or an ordered sequence of Span, Link, Citation, and inline Equation nodes.
 
+## Break
+
+~~~python
+Break()
+~~~
+
+Create one native inline hard break, without inventing another paragraph.
+
+## Rule
+
+~~~python
+Rule(id=None, StyleParams=None)
+~~~
+
+Create a native horizontal rule with stable identity and optional StyleParams.
+
 ## Heading
 
 ~~~python
@@ -37,7 +53,7 @@ Create inline text with explicit formatting flags and optional StyleParams.
 ## Link
 
 ~~~python
-Link(text, href)
+Link(text, href, StyleParams=None)
 ~~~
 
 Create a safe HTTP(S), mailto, or fragment link; executable URL schemes are refused.
@@ -45,10 +61,10 @@ Create a safe HTTP(S), mailto, or fragment link; executable URL schemes are refu
 ## List
 
 ~~~python
-List(items, ordered=False, start=1, id=None, StyleParams=None)
+List(items, ordered=False, start=1, type=None, id=None, StyleParams=None)
 ~~~
 
-Create bullet or ordered items. Items are strings or sequences of typed blocks; ordered lists support an explicit starting number.
+Create bullet or ordered items. Items are strings or sequences of typed blocks; ordered lists support start and native type (1, a, A, i, I); numbering on a bullet list refuses.
 
 ## Quote
 
@@ -61,15 +77,15 @@ Create a quotation containing typed blocks, without inferring or fetching an att
 ## Equation
 
 ~~~python
-Equation(latex, inline=False, id=None)
+Equation(latex, inline=False, id=None, StyleParams=None)
 ~~~
 
-Create a KaTeX expression, block by default or inline=True. Typesets supplied LaTeX without analytical computation.
+Create a stable, styled KaTeX expression, block by default or inline=True. Both support native click-to-edit properties. Typesets supplied LaTeX without analytical computation.
 
 ## Code
 
 ~~~python
-Code(text, language='plaintext', id=None)
+Code(text, language='plaintext', id=None, StyleParams=None)
 ~~~
 
 Create a highlighted code block. Supported language identifiers are plaintext, python, r, javascript, json, sql, and bash.
@@ -93,7 +109,7 @@ Link a caller-labelled inline citation to an existing stable Reference or Footno
 ## Reference
 
 ~~~python
-Reference(label, content, href, id=None)
+Reference(label, content, href, id=None, StyleParams=None)
 ~~~
 
 Create an explicit reference with safe URL and caller-supplied content; bibliographic retrieval and numbering are not performed.
@@ -101,7 +117,7 @@ Create an explicit reference with safe URL and caller-supplied content; bibliogr
 ## Footnote
 
 ~~~python
-Footnote(label, content, id=None)
+Footnote(label, content, id=None, StyleParams=None)
 ~~~
 
 Create a caller-labelled footnote. Use Citation to link it to prose.
@@ -109,7 +125,7 @@ Create a caller-labelled footnote. Use Citation to link it to prose.
 ## Disclosure
 
 ~~~python
-Disclosure(summary, content, open=False, id=None)
+Disclosure(summary, content, open=False, id=None, StyleParams=None)
 ~~~
 
 Create an expandable native details section containing typed blocks; open controls its saved presentation state.
@@ -117,7 +133,7 @@ Create an expandable native details section containing typed blocks; open contro
 ## Image
 
 ~~~python
-Image(src, alt, caption='', id=None)
+Image(src, alt, caption='', id=None, StyleParams=None)
 ~~~
 
 Embed a safe raster data URI or link an HTTPS image, with alternative text and caption. Linked images remain network-dependent.
@@ -128,7 +144,7 @@ Embed a safe raster data URI or link an HTTPS image, with alternative text and c
 StyleParams(show: 'bool' = True, align: 'str | None' = None, color: 'str | None' = None, background: 'str | None' = None, font_size: 'int | None' = None, tooltip: 'str | None' = None, font_family: 'str' = 'inherit', font_weight: 'int | None' = None, letter_spacing: 'float | None' = None, line_height: 'float | None' = None, direction: 'str' = 'inherit', text_indent: 'float' = 0, padding: 'int' = 0, border_width: 'int' = 0, border_color: 'str | None' = None, radius: 'int' = 0, shadow: 'bool' = False, gradient_start: 'str | None' = None, gradient_end: 'str | None' = None, offset_x: 'float' = 0, offset_y: 'float' = 0, gradient_text: 'bool' = False, text_shadow: 'bool' = False) -> None
 ~~~
 
-StyleParams(show: 'bool' = True, align: 'str | None' = None, color: 'str | None' = None, background: 'str | None' = None, font_size: 'int | None' = None, tooltip: 'str | None' = None, font_family: 'str' = 'inherit', font_weight: 'int | None' = None, letter_spacing: 'float | None' = None, line_height: 'float | None' = None, direction: 'str' = 'inherit', text_indent: 'float' = 0, padding: 'int' = 0, border_width: 'int' = 0, border_color: 'str | None' = None, radius: 'int' = 0, shadow: 'bool' = False, gradient_start: 'str | None' = None, gradient_end: 'str | None' = None, offset_x: 'float' = 0, offset_y: 'float' = 0, gradient_text: 'bool' = False, text_shadow: 'bool' = False)
+Node/container presentation. show controls visibility; nullable typography inherits. Explicit component StyleParams overrides TypographyParams defaults, and node/span settings win locally. Supply both gradient colors; metric font settings affect its displayed value.
 
 ## TypographyParams
 
@@ -136,7 +152,7 @@ StyleParams(show: 'bool' = True, align: 'str | None' = None, color: 'str | None'
 TypographyParams(font_family: 'str' = 'serif', font_size: 'int' = 18, line_height: 'float' = 1.75, max_width: 'int' = 860, font_weight: 'int' = 400, letter_spacing: 'float' = 0, align: 'str' = 'left', direction: 'str' = 'auto', min_font_size: 'int' = 16, fluid: 'bool' = False, FontAxisParams: 'tuple[FontAxisParams, ...]' = ()) -> None
 ~~~
 
-TypographyParams(font_family: 'str' = 'serif', font_size: 'int' = 18, line_height: 'float' = 1.75, max_width: 'int' = 860, font_weight: 'int' = 400, letter_spacing: 'float' = 0, align: 'str' = 'left', direction: 'str' = 'auto', min_font_size: 'int' = 16, fluid: 'bool' = False, FontAxisParams: 'tuple[FontAxisParams, ...]' = ())
+Component typography defaults. fluid enables responsive sizing between min_font_size and font_size. FontAxisParams is a typed sequence; custom fonts remain host resources. Explicit StyleParams typography wins over these defaults.
 
 ## FontAxisParams
 
@@ -152,7 +168,7 @@ One supplied four-character OpenType variation axis and finite value. The caller
 EditorParams(editable: 'bool' = False, toolbar: 'bool' = False, inspector: 'bool' = False) -> None
 ~~~
 
-EditorParams(editable: 'bool' = False, toolbar: 'bool' = False, inspector: 'bool' = False)
+Control direct editing, toolbar, and local property inspector. Read-only still permits host updates. Inline and block math share click/keyboard editing when the inspector is enabled.
 
 ## ThemeParams
 
@@ -160,7 +176,7 @@ EditorParams(editable: 'bool' = False, toolbar: 'bool' = False, inspector: 'bool
 ThemeParams(mode: 'str' = 'paper', accent: 'str | None' = None) -> None
 ~~~
 
-ThemeParams(mode: 'str' = 'paper', accent: 'str | None' = None)
+Select paper or ink and an optional six-digit hex accent; no global theme registration is performed.
 
 ## AnimationParams
 
@@ -170,10 +186,18 @@ AnimationParams(enabled: 'bool' = False, effect: 'str' = 'fade', duration: 'int'
 
 Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.
 
+## Assets
+
+~~~python
+Assets()
+~~~
+
+Return bundled CSS/runtime HTML once per host. Render(component, assets=False) emits lightweight fragments; load Assets before mounting them.
+
 ## Render
 
 ~~~python
-Render(document)
+Render(document, assets=True)
 ~~~
 
 Return embeddable HTML with component-scoped styles and independent editor instances.
@@ -205,10 +229,10 @@ Validate and write the structured TextEngine JSON component in UTF-8. Use browse
 ## Open
 
 ~~~python
-Open(path)
+Open(source)
 ~~~
 
-Read and validate a TextEngine JSON component; rejects duplicate keys and malformed structure.
+Restore a validated, detached component from a file path or decoded browser snapshot. Files reject duplicate keys and malformed structure.
 
 ## Export
 

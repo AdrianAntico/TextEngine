@@ -119,6 +119,8 @@
     },
     "inlineMath": {
       "attrs": {
+        "id": "id",
+        "style": "style",
         "latex": "string"
       },
       "content": "none",

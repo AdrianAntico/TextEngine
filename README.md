@@ -1,6 +1,6 @@
 # TextEngine
 
-**Rich text as an independent, editable component`for R, Python, and host applications.**
+**Rich text as an independent, editable component for R, Python, and host applications.**
 
 A character, an equation, an exact analytical value, or an expressive rich-text component.
 Tiptap/ProseMirror owns editing; KaTeX typesets mathematics; lowlight highlights code.
@@ -46,7 +46,7 @@ Each screenshot comes from an installed package. Run [Python](examples/component
 
 <a id="editorial"></a>
 <details>
-<summary>Editorial ` hierarchy, rich spans, and scoped citations</summary>
+<summary>Editorial - hierarchy, rich spans, and scoped citations</summary>
 
 ![Installed editorial component](docs/components/editorial.png)
 
@@ -58,18 +58,18 @@ font. No font download or font service is implied.
 
 <a id="scientific"></a>
 <details>
-<summary>Scientific ` click-to-edit equation and expandable scope</summary>
+<summary>Scientific - click-to-edit equation and expandable scope</summary>
 
 ![Installed scientific component](docs/components/equation.png)
 
-Click the block equation to select it and expose its LaTeX property. Leave the edited field to
-commit a native transaction. Activate the disclosure with mouse, Enter, or Space.
+Click an inline or block equation, or focus it and press Enter, to expose its LaTeX property. Leave the edited field to
+commit a native transaction (Ctrl/Cmd+Enter also commits). Activate the disclosure with mouse, Enter, or Space.
 KaTeX typesets supplied notation; it does not calculate atmospheric concentration.
 </details>
 
 <a id="dynamic"></a>
 <details>
-<summary>Dynamic ` exact supplied observations, units, and uncertainty</summary>
+<summary>Dynamic - exact supplied observations, units, and uncertainty</summary>
 
 ![Installed analytical component](docs/components/dynamic.png)
 
@@ -82,7 +82,7 @@ Values remain decimal strings. No trend, scientific estimate, or business narrat
 
 <a id="editing"></a>
 <details>
-<summary>Editing ` native selection, formatting state, and history</summary>
+<summary>Editing - native selection, formatting state, and history</summary>
 
 ![Installed editable component](docs/components/editable.png)
 
@@ -93,7 +93,7 @@ use the native editor. Read-only prevents direct typing while still allowing hos
 
 <a id="cinematic"></a>
 <details>
-<summary>Cinematic ` useful animation, pause/replay, and reduced motion</summary>
+<summary>Cinematic - useful animation, pause/replay, and reduced motion</summary>
 
 ![Installed cinematic component](docs/components/cinematic.png)
 
@@ -104,7 +104,7 @@ preference always disables movement. Animation never changes text or scientific 
 
 <a id="technical"></a>
 <details>
-<summary>Technical ` highlighted code, mathematics, and annotations</summary>
+<summary>Technical - highlighted code, mathematics, and annotations</summary>
 
 ![Installed technical component](docs/components/technical.png)
 
@@ -113,10 +113,10 @@ Use labelled references/footnotes, safe links, raster media, and Unicode icons w
 chart, table, report, or page-layout responsibilities.
 </details>
 
-## Construct ` customize ` inspect ` edit ` save ` reopen
+## Construct - customize - inspect - edit - save - reopen
 
 <details open>
-<summary>Python ` an exact observation and targeted update</summary>
+<summary>Python - an exact observation and targeted update</summary>
 
 ~~~python
 from textengine import (
@@ -161,7 +161,7 @@ Export(Open("observation.json"), "observation.html")
 </details>
 
 <details>
-<summary>R ` the equivalent observation, update, and delivery</summary>
+<summary>R - the equivalent observation, update, and delivery</summary>
 
 ~~~r
 library(TextEngine)
@@ -203,11 +203,31 @@ Export(Open("observation.json"), "observation.html")
 ~~~
 </details>
 
+## Shared host assets
+
+~~~python
+from textengine import Assets, Render, Text
+
+host_assets = str(Assets())  # include once before mounting the fragments
+first = str(Render(Text("First"), assets=False))
+second = str(Render(Text("Second"), assets=False))
+# Your host owns placement; TextEngine owns only its component DOM.
+~~~
+
+~~~r
+library(TextEngine)
+
+host_assets <- Assets()
+first <- Render(Text("First"), assets = FALSE)
+second <- Render(Text("Second"), assets = FALSE)
+# Pass these trusted HTML values to your host UI.
+~~~
+
 ## Discover and integrate
 
 `Discover()` returns actual explicit signatures; `Discover("TypographyParams")` narrows discovery.
 Python docstrings and R help expose the same operations.
-[API](docs/API.md) ` [Architecture](docs/ARCHITECTURE.md) ` [Foundation decision](docs/FOUNDATION.md).
+[API](docs/API.md) - [Coverage](docs/API-COVERAGE.md) - [Integration guide](docs/INTEGRATION.md) - [Architecture](docs/ARCHITECTURE.md) - [Foundation decision](docs/FOUNDATION.md).
 
 Update returns an isolated retained value. Replace/before/after/remove/move use stable node IDs;
 replacement preserves its target ID. Configuration-only calls such as
@@ -225,25 +245,22 @@ Multiple components`including repeated authored IDs`have independent editors and
 Mounting does not set the host page title, install a page shell, or create a component registry.
 Render returns an embeddable fragment; Export supplies a minimal standalone carrier for ONE
 fragment. Browser Save captures current edits. Host Inspect reads retained host state, not an
-unrelated browser.
+unrelated browser. Pass decoded browser readback to `Open(state)` to validate and restore it.
 
 ## Verification and meaningful limits
 
 Focused checks cover scientific decimal strings, isolation, identity, strict structure, security,
 equivalent R/Python content, responsive appearance, native editing, and persistence.
-[Chrome driver](tools/component_acceptance.py) ` [Contributing](CONTRIBUTING.md).
+[Chrome driver](tools/component_acceptance.py) - [Contributing](CONTRIBUTING.md).
 
 - Custom fonts must be installed or explicitly supplied by the host.
 - R/Python values do not automatically synchronize with an independently open browser.
-- Inline math is edited through its containing paragraph or native Tiptap API; the property
-  inspector currently targets block math.
 - Clipboard requires a focused browser tab, permission, and a secure context (localhost qualifies).
-- Render is self-contained and repeats assets per fragment. Large hosts can load installed
-  assets once and invoke `TextEngineRuntime.mount(root, value)`.
+- Render is self-contained by default. Load `Assets()` once and use `Render(component, assets=False)` (R: `FALSE`) to share the runtime and fonts.
 - Hosts must integrate trusted runtime assets with their normal CSP. Arbitrary HTML/JavaScript
   is not a content type. Linked HTTPS images remain network-dependent.
-- Version 2 is the current persistence contract; obsolete private version 1 files refuse.
+- Version 3 is the current persistence contract; obsolete private version 1/2 files refuse.
 - Verification uses Windows R 4.5.2, Python 3.12, and Chrome. Cross-platform and assistive
   technology certification are not claimed.
 
-This is a substantial component correction, not independent evidence of a perfect 10/10 rating.
+See [qualification evidence](docs/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.

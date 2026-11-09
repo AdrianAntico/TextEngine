@@ -1,6 +1,6 @@
 # Component architecture
 
-The version 2 envelope represents ONE text component: stable identity, accessible title, theme,
+The version 3 envelope represents ONE text component: stable identity, accessible title, theme,
 typography, style, editor options, animation, and native ProseMirror JSON. Its internal doc is a
 rich-text schema root, not a report, page, or composition authority. schema.json is admitted by
 R, Python, and browser validators.
@@ -16,11 +16,11 @@ does not style host body, page dimensions, or global controls. The math node-vie
 native identity/style attributes and uses the extension's click hook for native selection;
 KaTeX remains the sole typesetter.
 
-Render emits embeddable HTML (htmltools HTML in R; repr-enabled HTML in Python).
+Assets emits shared trusted runtime/style once. Render with assets FALSE emits lightweight component fragments; default Render emits embeddable HTML (htmltools HTML in R; repr-enabled HTML in Python).
 Export wraps one component in a minimal standalone carrier. Report generation, page layout,
 dashboards, charts, analytical tables, and scientific estimators remain outside TextEngine.
 Large hosts may load installed assets once and use TextEngineRuntime.mount(root,value).
-Handles expose native Tiptap editors and textengine:change events. Host callback code stays
+Handles expose native Tiptap editors and textengine:change events. Both inline and block math use the same native click/keyboard property editing. Host callback code stays
 outside saved content.
 
 Metrics are decimal strings. No rounding, estimation, confidence inference, code execution,

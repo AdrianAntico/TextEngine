@@ -17,4 +17,9 @@ def test_current_component_docs_assets_and_signatures():
         assert name+str(inspect.signature(getattr(textengine,name))) in api,name
     assert "Placeholder(" not in readme+api
     assert "navigation=" not in readme+api
-    assert 'version 2' in (ROOT/"docs/ARCHITECTURE.md").read_text(encoding="utf-8").lower()
+    in_code=False
+    for line in readme.splitlines():
+        if line.startswith("~~~"):in_code=not in_code
+        if not in_code:assert line.count(chr(96))%2==0,line
+    assert "Assets(" in readme and (ROOT/"docs/INTEGRATION.md").is_file()
+    assert 'version 3' in (ROOT/"docs/ARCHITECTURE.md").read_text(encoding="utf-8").lower()

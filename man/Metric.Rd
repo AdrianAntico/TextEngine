@@ -7,7 +7,7 @@
 \item{value}{Exact supplied decimal text; never a numeric estimate.}
 \item{unit}{Named configuration or content value; see Discover() and the package README.}
 \item{uncertainty}{Named configuration or content value; see Discover() and the package README.}
-\item{source}{Named configuration or content value; see Discover() and the package README.}
+\item{source}{A JSON file path or decoded current component value.}
 \item{id}{Stable content identity, generated when omitted.}
 \item{StyleParams}{A StyleParams object.}}
 \value{A typed content/configuration value, component, inspection result or file path, as described.}
