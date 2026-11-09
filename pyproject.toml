@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "textengine"
+version = "1.0.0"
+description = "Structured scientific text, editing and standalone presentation"
+requires-python = ">=3.10"
+[tool.setuptools]
+package-dir = {"" = "python"}
+[tool.setuptools.package-data]
+textengine = ["assets/*"]

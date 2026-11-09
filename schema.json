@@ -1,0 +1,195 @@
+{
+  "nodes": {
+    "paragraph": {
+      "attrs": {
+        "id": "id",
+        "style": "style"
+      },
+      "content": "inline"
+    },
+    "heading": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "level": "level"
+      },
+      "content": "inline"
+    },
+    "blockquote": {
+      "attrs": {
+        "id": "id",
+        "style": "style"
+      },
+      "content": "block"
+    },
+    "bulletList": {
+      "attrs": {
+        "id": "id",
+        "style": "style"
+      },
+      "content": "listItem"
+    },
+    "orderedList": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "start": "positive",
+        "type": "listType"
+      },
+      "content": "listItem"
+    },
+    "listItem": {
+      "attrs": {
+        "id": "id",
+        "style": "style"
+      },
+      "content": "block"
+    },
+    "codeBlock": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "language": "language"
+      },
+      "content": "text"
+    },
+    "blockMath": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "latex": "string"
+      },
+      "content": "none"
+    },
+    "metric": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "label": "string",
+        "value": "string",
+        "unit": "string",
+        "uncertainty": "string",
+        "source": "string"
+      },
+      "content": "none"
+    },
+    "reference": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "label": "string",
+        "href": "url"
+      },
+      "content": "inline"
+    },
+    "footnote": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "label": "string"
+      },
+      "content": "inline"
+    },
+    "disclosure": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "summary": "string",
+        "open": "boolean"
+      },
+      "content": "block"
+    },
+    "placeholder": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "kind": "string",
+        "label": "string",
+        "reference": "string"
+      },
+      "content": "none"
+    },
+    "image": {
+      "attrs": {
+        "id": "id",
+        "style": "style",
+        "src": "imageUrl",
+        "alt": "string",
+        "caption": "string"
+      },
+      "content": "none"
+    },
+    "citation": {
+      "attrs": {
+        "target": "id",
+        "label": "string"
+      },
+      "content": "none",
+      "inline": true
+    },
+    "inlineMath": {
+      "attrs": {
+        "latex": "string"
+      },
+      "content": "none",
+      "inline": true
+    },
+    "hardBreak": {
+      "attrs": {},
+      "content": "none",
+      "inline": true
+    },
+    "horizontalRule": {
+      "attrs": {
+        "id": "id",
+        "style": "style"
+      },
+      "content": "none"
+    },
+    "text": {
+      "attrs": {},
+      "content": "none",
+      "inline": true
+    }
+  },
+  "marks": {
+    "bold": {},
+    "italic": {},
+    "underline": {},
+    "strike": {},
+    "code": {},
+    "link": {
+      "href": "url",
+      "target": "target",
+      "rel": "string",
+      "class": "nullableString",
+      "title": "nullableString"
+    },
+    "spanStyle": {
+      "style": "style"
+    }
+  },
+  "style": {
+    "show": "boolean",
+    "align": "align",
+    "color": "nullableColor",
+    "background": "nullableColor",
+    "font_size": "nullableSize",
+    "tooltip": "nullableString"
+  },
+  "theme": {
+    "mode": "mode",
+    "accent": "nullableColor"
+  },
+  "typography": {
+    "font_family": "font",
+    "font_size": "size",
+    "line_height": "lineheight",
+    "max_width": "width"
+  },
+  "editor": {
+    "editable": "boolean",
+    "toolbar": "boolean",
+    "navigation": "boolean"
+  }
+}

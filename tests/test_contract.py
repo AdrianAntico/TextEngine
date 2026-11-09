@@ -1,0 +1,66 @@
+from pathlib import Path
+from copy import deepcopy
+import tempfile, json
+import pytest
+from textengine import *
+
+def fixture():
+    return Text(
+        Heading("Observation",level=1,id="h"),
+        Paragraph([Span("Exact ",bold=True),Link("source","https://example.org"),Citation("ref","[1]")],id="p"),
+        Metric("Supply","1.0000000000000002",unit="m",id="m"),
+        Metric("Signed zero","-0",id="z"),
+        Equation(r"\frac{x}{y}",id="eq"),
+        Disclosure("Methods",[Code('x = "1.0000000000000002"',language="python",id="code")],id="details"),
+        Reference("[1]","Source statement","https://example.org",id="ref"),id="doc")
+
+def test_exact_supplied_values_and_detached_update(tmp_path):
+    d=fixture();Save(d,tmp_path/'doc.json');assert Open(tmp_path/'doc.json')==d
+    updated=Update(d,'p',Paragraph('Edited'))
+    assert updated['content']['content'][1]['attrs']['id']=='p'
+    assert d['content']['content'][1]['content'][0]['text']=='Exact '
+    assert updated['content']['content'][2:]==d['content']['content'][2:]
+    out=Inspect(d);out['document']['title']='Mutated';assert d['title']=='Untitled'
+    Export(updated,tmp_path/'doc.html');h=(tmp_path/'doc.html').read_text(encoding='utf-8')
+    assert '1.0000000000000002' in h and '"-0"' in h and 'https://cdn' not in h
+
+def test_insert_move_remove_and_native_structure():
+    d=fixture()
+    d=Update(d,'p',Paragraph('Inserted',id='new'),'after')
+    d=Update(d,'new',action='move',before='h')
+    assert d['content']['content'][0]['attrs']['id']=='new'
+    d=Update(d,'new',action='remove')
+    assert d==fixture_by_ids(d)  # validates a detached identity graph
+def fixture_by_ids(d):return Inspect(d)['document']
+
+@pytest.mark.parametrize('bad',[
+    lambda d: d.update(unknown=True),
+    lambda d: d['theme'].update(accent='red;url(javascript:x)'),
+    lambda d: d['content']['content'][2]['attrs'].update(value=1.0000000000000002),
+    lambda d: d['content']['content'][1]['content'][1]['marks'][0]['attrs'].update(href='javascript:alert(1)'),
+    lambda d: d['content']['content'][1]['content'].append(Citation('missing','[?]')),
+    lambda d: d['content']['content'][2]['attrs'].pop('label'),
+    lambda d: d['content']['content'].append(deepcopy(d['content']['content'][0])),
+    lambda d: d['editor'].update(editable='true'),
+])
+def test_malformed_document_refused_before_save(tmp_path,bad):
+    d=fixture();bad(d)
+    with pytest.raises((ValueError,TypeError)):Save(d,tmp_path/'bad.json')
+    assert not (tmp_path/'bad.json').exists()
+
+def test_document_script_escape_and_duplicate_key(tmp_path):
+    d=Text(Paragraph('</script><script>window.evil=1</script>',id='p'),title='</title><script>evil()</script>',id='doc')
+    Export(d,tmp_path/'escape.html')
+    h=(tmp_path/'escape.html').read_text(encoding='utf-8')
+    assert '</script><script>window.evil=1' not in h
+    (tmp_path/'dup.json').write_text('{"format":"bad","format":"TextEngine"}',encoding='utf-8')
+    with pytest.raises(ValueError,match='Duplicate'):Open(tmp_path/'dup.json')
+
+def test_explicit_discoverable_signatures_and_no_anonymous_config():
+    assert 'font_family' in Discover('TypographyParams')['TypographyParams']
+    assert 'before' in Discover('Update')['Update']
+    with pytest.raises(ValueError):Text(Paragraph('x'),ThemeParams={'mode':'paper'})
+    with pytest.raises(TypeError):ThemeParams(unknown=True)
+    with pytest.raises(ValueError):Metric('value',0.5)
+    with pytest.raises(ValueError):Update(fixture(),'unknown',Paragraph('bad'))
+    with pytest.raises(ValueError):Update(fixture(),'details',action='move',before='code')

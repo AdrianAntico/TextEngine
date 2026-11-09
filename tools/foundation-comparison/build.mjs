@@ -1,0 +1,1 @@
+import {build} from 'esbuild'; await build({entryPoints:['compare.js'],bundle:true,format:'esm',outfile:'public/compare.js',loader:{'.woff2':'dataurl','.woff':'dataurl','.ttf':'dataurl'},minify:true});

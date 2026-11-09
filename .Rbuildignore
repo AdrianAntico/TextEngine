@@ -1,0 +1,11 @@
+^node_modules$
+^build$
+^dist$
+^python$
+^js$
+^tools$
+^pyproject[.]toml$
+^package(-lock)?[.]json$
+^tests/test_contract[.]py$
+^tests/__pycache__$
+^[.]pytest_cache$
