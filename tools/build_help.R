@@ -16,14 +16,15 @@ descriptions <- list(
   Image="Embed raster data URIs or linked HTTPS images. Linked images remain network-dependent.",
   StyleParams="Configure visibility, alignment, colors, font size and tooltip.", TypographyParams="Configure component typography, responsive sizing and variable-font axes.",
   EditorParams="Configure direct editing, toolbar and local property-inspector visibility.", ThemeParams="Configure paper or ink mode and accent color.",
-  Assets="Return trusted bundled runtime and CSS once per host; use Render with assets FALSE for lightweight fragments.",
-  Render="Return embeddable HTML for a host application, including standard htmltools integration.",
+  AssetParams="Choose full, document, or none for bundled font files, and all or woff2 for font formats.",
+  Assets="Return trusted runtime and stylesheet HTML. AssetParams selects the font files a host loads.",
+  Render="Return embeddable HTML for a host application. The default includes every bundled font.",
   AnimationParams="Configure native fade, rise or reveal animation. Reduced-motion preference is always respected.",
   FontAxisParams="Supply one four-character OpenType axis tag and finite value. The host provides the variable font.",
   Update="Return an isolated component with one replace, before, after, remove or move operation. Replacement preserves the target identity.",
   Inspect="Return retained structured content and node identities. Does not capture an open browser.",
   Discover="Return actual public signatures for humans and agents.", Save="Validate and save structured JSON. Capture browser edits with browser Save first.",
-  Open="Restore a validated component from a file path or decoded browser state.", Export="Write standalone editable HTML with bundled runtime, mathematics, highlighting and fonts."
+  Open="Restore a validated component from a file path or decoded browser state.", Export="Write standalone editable HTML. Pass AssetParams to embed only the fonts that component needs."
 )
 for(n in names(descriptions)) {
   fn <- getExportedValue("TextEngine",n)
@@ -45,6 +46,10 @@ for(n in names(descriptions)) {
     "path"="Output or input file path.",
     "source"="A JSON file path or decoded current component value.",
     "assets"="TRUE includes self-contained assets; FALSE uses Assets already loaded by the host.",
+    "document"="A validated TextEngine component.",
+    "AssetParams"="An AssetParams record. The default loads every bundled font and format.",
+    "fonts"="full, document, or none.",
+    "formats"="all keeps woff2, woff, and truetype; woff2 keeps the modern file only.",
     "type"="Ordered-list marker: NULL, 1, a, A, i or I. Bullet lists refuse numbering.",
     "action"="One of replace, before, after, remove or move.",
     "before"="Destination identity for move.",

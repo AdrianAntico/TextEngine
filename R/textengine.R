@@ -14,6 +14,7 @@ TypographyParams <- function(font_family = "serif", font_size = 18L, line_height
 EditorParams <- function(editable = FALSE, toolbar = FALSE, inspector = FALSE) structure(list(editable = editable, toolbar = toolbar, inspector = inspector), class = c("EditorParams", "list"))
 AnimationParams <- function(enabled = FALSE, effect = "fade", duration = 700L, delay = 0L, iterations = 1L, on_update = FALSE) structure(list(enabled = enabled, effect = effect, duration = duration, delay = delay, iterations = iterations, on_update = on_update), class = c("AnimationParams", "list"))
 ThemeParams <- function(mode = "paper", accent = NULL) structure(list(mode = mode, accent = accent), class = c("ThemeParams", "list"))
+AssetParams <- function(fonts = "full", formats = "all") structure(list(fonts = fonts, formats = formats), class = c("AssetParams", "list"))
 .te_config <- function(value, kind) { if (!inherits(value, kind)) .te_fail(paste("Use", kind, "with named arguments")); unclass(value) }
 .te_record <- function(value, spec) {
   if (!is.list(value) || anyDuplicated(names(value)) || length(setdiff(names(value), names(spec)))) .te_fail("Unknown or malformed configuration")
@@ -215,27 +216,180 @@ Update <- function(document, target = NULL, content = NULL, action = "replace", 
 .te_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = TRUE))
 Save <- function(document, path) { d <- .te_validate(document); writeLines(enc2utf8(.te_json(d)),path,useBytes=TRUE); invisible(path) }
 Open <- function(source) { if(is.list(source)) return(.te_validate(source)); value <- jsonlite::fromJSON(source,simplifyVector=FALSE); .te_validate(value) }
-Assets <- function() {
-  read <- function(name) paste(readLines(system.file("assets",name,package="TextEngine",mustWork=TRUE),encoding="UTF-8",warn=FALSE),collapse="\n")
-  runtime <- gsub("</script","<\\\\/script",read("runtime.js"),fixed=TRUE)
-  htmltools::HTML(paste0('<style data-textengine-assets="style">',read("style.css"),'</style><script data-textengine-assets="runtime">',runtime,'</script>'))
+.te_assets <- local({
+  value <- NULL
+  function() {
+    if (is.null(value)) {
+      read <- function(name) {
+        path <- system.file("assets", name, package = "TextEngine", mustWork = TRUE)
+        text <- paste(readLines(path, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+        # readLines drops a terminating newline. Keep it so R and Python embed the same bytes.
+        size <- file.info(path)$size
+        if (is.finite(size) && size > 0) {
+          handle <- file(path, "rb")
+          on.exit(close(handle), add = TRUE)
+          seek(handle, where = size - 1, origin = "start")
+          last <- readBin(handle, "raw", 1L)
+          if (length(last) == 1L && last == as.raw(10L)) text <- paste0(text, "\n")
+        }
+        text
+      }
+      css <- read("style.css")
+      marker <- ".textengine-component{--accent:"
+      index <- regexpr(marker, css, fixed = TRUE)
+      if (index < 1L) .te_fail("Bundled stylesheet is missing component rules")
+      value <<- list(css = css, katex = substr(css, 1L, index - 1L), component = substr(css, index, nchar(css)), runtime = read("runtime.js"), math = jsonlite::fromJSON(system.file("assets", "math-fonts.json", package = "TextEngine", mustWork = TRUE), simplifyVector = FALSE))
+    }
+    value
+  }
+})
+.te_asset_params <- function(value) {
+  if (is.null(value)) return(list(fonts = "full", formats = "all"))
+  if (!inherits(value, "AssetParams") || !is.list(value) || !setequal(names(value), c("fonts", "formats"))) .te_fail("Use AssetParams with named arguments")
+  if (!is.character(value$fonts) || length(value$fonts) != 1L || !value$fonts %in% c("full", "document", "none")) .te_fail("AssetParams fonts must be full, document, or none")
+  if (!is.character(value$formats) || length(value$formats) != 1L || !value$formats %in% c("all", "woff2")) .te_fail("AssetParams formats must be all or woff2")
+  list(fonts = value$fonts, formats = value$formats)
 }
-Render <- function(document, assets = TRUE) {
-  .te_scalar(assets,"boolean"); d <- .te_validate(document)
-  payload <- gsub("<",paste0(intToUtf8(92),"u003c"),.te_json(d),fixed=TRUE)
+.te_strings <- function(items) vapply(items, as.character, character(1))
+.te_math_latex <- function(node) {
+  out <- character()
+  if (is.list(node) && !is.null(node$type) && node$type %in% c("inlineMath", "blockMath")) out <- c(out, as.character(node$attrs$latex))
+  if (is.list(node) && !is.null(node$content)) for (child in node$content) out <- c(out, .te_math_latex(child))
+  out
+}
+.te_expand_math <- function(latex, macros) {
+  used <- character()
+  for (step in seq_len(40L)) {
+    changed <- FALSE
+    out <- ""
+    chars <- strsplit(latex, "", fixed = TRUE)[[1]]
+    if (!length(chars)) return("")
+    index <- 1L
+    while (index <= length(chars)) {
+      if (chars[[index]] == "\\") {
+        rest <- paste(chars[index:length(chars)], collapse = "")
+        name <- sub("^\\\\([A-Za-z@]+).*", "\\1", rest, perl = TRUE)
+        if (nzchar(name) && name != rest && !is.null(macros[[name]]) && !name %in% used) {
+          used <- c(used, name); out <- paste0(out, macros[[name]]); changed <- TRUE; index <- index + 1L + nchar(name)
+        } else if (nzchar(name) && name != rest) {
+          out <- paste0(out, "\\", name); index <- index + 1L + nchar(name)
+        } else if (index < length(chars) && !is.null(macros[[chars[[index + 1L]]]]) && !chars[[index + 1L]] %in% used) {
+          key <- chars[[index + 1L]]; used <- c(used, key); out <- paste0(out, macros[[key]]); changed <- TRUE; index <- index + 2L
+        } else { out <- paste0(out, "\\"); index <- index + 1L }
+      } else {
+        key <- chars[[index]]
+        if (utf8ToInt(key) > 127L && !is.null(macros[[key]]) && !key %in% used) {
+          used <- c(used, key); out <- paste0(out, macros[[key]]); changed <- TRUE
+        } else out <- paste0(out, key)
+        index <- index + 1L
+      }
+    }
+    latex <- out
+    if (!changed) return(latex)
+  }
+  NULL
+}
+.te_required_families <- function(document) {
+  table <- .te_assets()$math
+  latexes <- .te_math_latex(document$content)
+  if (!length(latexes)) return(character())
+  base <- .te_strings(table$baseCommands); sizes <- .te_strings(table$sizeCommands); ams <- .te_strings(table$amsCommands)
+  math <- .te_strings(table$mathFamilies); all <- .te_strings(table$families); size_fonts <- .te_strings(table$sizeFamilies)
+  unicode_base <- .te_strings(table$unicodeBase)
+  chosen <- math; need_size <- FALSE
+  for (raw in latexes) {
+    latex <- .te_expand_math(raw, table$macros)
+    if (is.null(latex)) return(all)
+    chars <- strsplit(latex, "", fixed = TRUE)[[1]]
+    for (char in chars) {
+      if (!nzchar(char) || utf8ToInt(char) < 128L) next
+      if (!is.null(table$unicodeFonts[[char]])) chosen <- union(chosen, .te_strings(table$unicodeFonts[[char]]))
+      else if (char %in% unicode_base || !is.null(table$macros[[char]])) next
+      else return(all)
+    }
+    matches <- gregexpr("\\\\[A-Za-z@]+", latex, perl = TRUE)[[1]]
+    if (matches[[1]] > 0L) {
+      names <- substring(latex, matches + 1L, matches + attr(matches, "match.length") - 1L)
+      for (name in names) {
+        if (!is.null(table$fontCommands[[name]])) chosen <- union(chosen, .te_strings(table$fontCommands[[name]]))
+        else if (name %in% ams) chosen <- union(chosen, "KaTeX_AMS")
+        else if (name %in% base || !is.null(table$macros[[name]]) || name %in% sizes) { }
+        else return(all)
+        if (name %in% sizes) need_size <- TRUE
+      }
+    }
+  }
+  if (need_size) chosen <- union(chosen, size_fonts)
+  all[all %in% chosen]
+}
+.te_filter_katex <- function(katex, families, formats) {
+  matches <- gregexpr("@font-face\\{.*?\\}", katex, perl = TRUE)[[1]]
+  if (matches[[1]] < 1L) return(katex)
+  lens <- attr(matches, "match.length")
+  pieces <- character(); pos <- 1L
+  for (i in seq_along(matches)) {
+    start <- matches[[i]]; len <- lens[[i]]
+    pieces <- c(pieces, substr(katex, pos, start - 1L))
+    block <- substr(katex, start, start + len - 1L)
+    fam <- sub(".*font-family:([^;}]+).*", "\\1", block)
+    fam <- gsub('^[" ]+|[" ]+$', "", fam)
+    if (fam %in% families) {
+      srcs <- gregexpr('url\\(data:font/[^)]+\\) format\\("(woff2|woff|truetype)"\\)', block, perl = TRUE)[[1]]
+      if (srcs[[1]] > 0L) {
+        sl <- attr(srcs, "match.length")
+        blocks <- substring(block, srcs, srcs + sl - 1L)
+        fmts <- sub('.*format\\("(woff2|woff|truetype)"\\)$', "\\1", blocks)
+        selected <- blocks[fmts %in% formats]
+        if (length(selected)) {
+          head <- substr(block, 1L, regexpr("src:", block, fixed = TRUE) - 1L)
+          pieces <- c(pieces, paste0(head, "src:", paste(selected, collapse = ","), "}"))
+        }
+      }
+    }
+    pos <- start + len
+  }
+  paste0(paste(pieces, collapse = ""), substr(katex, pos, nchar(katex)))
+}
+.te_select_style <- function(document, params) {
+  parts <- .te_assets()
+  if (params$fonts == "full" && params$formats == "all") return(list(css = parts$css, families = "full", formats = "all"))
+  if (params$fonts == "none") return(list(css = parts$component, families = "none", formats = "none"))
+  if (params$fonts == "full") families <- .te_strings(parts$math$families) else families <- .te_required_families(document)
+  if (!length(families)) return(list(css = parts$component, families = "none", formats = "none"))
+  label <- if (params$fonts == "full") "full" else paste(families, collapse = " ")
+  formats <- if (params$formats == "all") c("woff2", "woff", "truetype") else "woff2"
+  list(css = paste0(.te_filter_katex(parts$katex, families, formats), parts$component), families = label, formats = params$formats)
+}
+.te_asset_html <- function(document, params) {
+  selected <- .te_select_style(document, params)
+  runtime <- gsub("</script", "<\\\\/script", .te_assets()$runtime, fixed = TRUE)
+  paste0('<style data-textengine-assets="style" data-textengine-font-families="', selected$families, '" data-textengine-font-formats="', selected$formats, '">', selected$css, '</style><script data-textengine-assets="runtime">', runtime, "</script>")
+}
+Assets <- function(document = NULL, AssetParams = NULL) {
+  params <- .te_asset_params(AssetParams)
+  if (!is.null(document)) document <- .te_validate(document)
+  if (params$fonts == "document" && is.null(document)) .te_fail("fonts='document' requires the component whose assets are required")
+  if (params$fonts == "none" && length(.te_math_latex(if (is.null(document)) NULL else document$content))) .te_fail("fonts=none omits mathematical fonts required by this component")
+  htmltools::HTML(.te_asset_html(document, params))
+}
+Render <- function(document, assets = TRUE, AssetParams = NULL) {
+  .te_scalar(assets, "boolean")
+  if (!is.null(AssetParams) && !isTRUE(assets)) .te_fail("AssetParams applies when assets are included")
+  d <- .te_validate(document)
+  payload <- gsub("<", paste0(intToUtf8(92), "u003c"), .te_json(d), fixed = TRUE)
   bootstrap <- "(()=>{const w=document.currentScript.closest('.textengine-embed');if(!globalThis.TextEngineRuntime)throw Error('TEXTENGINE: Load Assets() once before shared fragments');TextEngineRuntime.mount(w.querySelector('[data-te-mount]'),TextEngineRuntime.parseJSON(w.querySelector('[data-te-value]').textContent));})();"
-  htmltools::HTML(paste0('<div class="textengine-embed">',if(assets) Assets() else "",'<div data-te-mount></div><script type="application/json" data-te-value>',payload,'</script><script>',bootstrap,'</script></div>'))
+  htmltools::HTML(paste0('<div class="textengine-embed">', if (assets) .te_asset_html(d, .te_asset_params(AssetParams)) else "", '<div data-te-mount></div><script type="application/json" data-te-value>', payload, "</script><script>", bootstrap, "</script></div>"))
 }
 
-Export <- function(document, path) {
+Export <- function(document, path, AssetParams = NULL) {
   d <- .te_validate(document)
   title <- htmltools::htmlEscape(d$title)
-  text <- paste0('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>',title,'</title><body>',Render(d),'</body></html>')
-  writeLines(enc2utf8(text),path,useBytes=TRUE); invisible(path)
+  text <- paste0('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>', title, "</title><body>", Render(d, AssetParams = AssetParams), "</body></html>")
+  writeLines(enc2utf8(text), path, useBytes = TRUE); invisible(path)
 }
 
 Discover <- function(operation = NULL) {
-  names <- c("Text","Paragraph","Break","Rule","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","Assets","Render","Update","Inspect","Save","Open","Export")
+  names <- c("Text","Paragraph","Break","Rule","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","AssetParams","Assets","Render","Update","Inspect","Save","Open","Export")
   if(!is.null(operation) && !operation %in% names) .te_fail("Unknown operation")
   out <- lapply(if(is.null(operation)) names else operation,function(n) paste(deparse(args(getExportedValue("TextEngine",n))),collapse=" "))
   stats::setNames(out,if(is.null(operation)) names else operation)

@@ -12,10 +12,44 @@ constructors with actual signatures in Discover() and help.
 
 Load Assets() once per host. Render(component, assets=False) emits a lightweight fragment
 with validated JSON and a small native mount bootstrap (R: assets=FALSE).
-Default Render remains self-contained for single-component delivery.
-Both languages emit the same runtime/style/schema. Custom fonts are ordinary host CSS or
-FontFace resources; TypographyParams selects the family and FontAxisParams sets supplied
-OpenType axes. TextEngine does not download fonts or create a font manager.
+Default Render remains self-contained for single-component delivery and embeds every
+bundled font format. Both languages emit the same runtime, stylesheet, and schema.
+
+`AssetParams(fonts, formats)` selects stylesheet bytes:
+
+| `fonts` | What is embedded |
+|---|---|
+| `full` (default) | Every KaTeX family. Safe for a host page that later mounts any component. |
+| `document` | Only the families required by the supplied component. Requires that component. A component with no equation omits the KaTeX layout rules and every font file. |
+| `none` | Component presentation and code highlighting only. Refuses when the component contains an equation. |
+
+`formats` is `all` (woff2, woff, and truetype) or `woff2`. The style tag records the choice in
+`data-textengine-font-families` and `data-textengine-font-formats`. `Assets()` with no arguments
+remains the complete stylesheet, byte for byte. Pass the same `AssetParams` to `Render` and
+`Export` when a standalone file should carry only those fonts. A family that was not embedded
+is not added if a later edit introduces new notation; load `fonts="full"` for an editor that
+must accept every bundled alphabet. The editor, mathematics engine, and highlighting runtime
+stay in the one script either way. On this package the runtime is 899,771 bytes in every
+payload. A scientific note that needs only KaTeX Main and Math, in woff2, carries 182,111
+bytes of stylesheet instead of the complete 1,463,735. Measured cold and warm times are in
+[asset and readiness measurements](../qualification/ASSET-READINESS.md).
+
+```python
+from textengine import AssetParams, Assets, Render, Text, Equation
+note = Text(Equation(r"C_{CO_2}=422.79", id="eq"), id="note")
+shared = Assets(note, AssetParams=AssetParams(fonts="document", formats="woff2"))
+fragment = Render(note, assets=False)
+```
+
+```r
+note <- Text(Equation("C_{CO_2}=422.79", id = "eq"), id = "note")
+shared <- Assets(note, AssetParams = AssetParams(fonts = "document", formats = "woff2"))
+fragment <- Render(note, assets = FALSE)
+```
+
+Custom fonts are ordinary host CSS or FontFace resources. TypographyParams selects the family
+and FontAxisParams sets supplied OpenType axes. TextEngine does not download fonts or create a
+font manager.
 
 A host can instead load the installed runtime.js/style.css once and call
 TextEngineRuntime.mount(emptyElement, componentValue). Each mount returns an independent
@@ -24,6 +58,32 @@ in the DOM; ordinary links to host anchors stay host-owned. Host classes/attribu
 mount and Destroy. Do not place unrelated children inside the mount root.
 
 ## Live updates and edits
+
+## Editor readiness
+
+Do not display or focus an editable control until the public ready signal says the view can
+accept input. `TextEngineRuntime.whenReady(element, options)` returns a promise for the live
+handle. It may be called before `mount`. The promise resolves on a microtask after a live
+editor is ready, so a destroy followed by another mount in the same turn resolves to the
+replacement, not the destroyed handle.
+
+```javascript
+const root = document.querySelector('[data-te-mount]');
+const handle = await TextEngineRuntime.whenReady(root, {acceptsInput: true});
+handle.focus();
+// The next keystroke is stored. focus() is synchronous.
+```
+
+`handle.ready` is true once the view is mounted. `handle.acceptsInput` is true only when that
+view is editable. A read-only mount resolves `whenReady(root)` with `acceptsInput === false`;
+keystrokes are ignored there. `whenReady(root, {acceptsInput: true})` stays pending until an
+`EditorParams` update enables editing, then resolves. The same transition dispatches
+`textengine:ready` on the root. Its `detail` is `{id, revision, ready, acceptsInput}`.
+
+After `Open` or a remount, call `focus()` again before typing. `ready` stays true across
+`Open` on the same view. `Destroy` sets `ready` and `acceptsInput` to false and dispatches
+`textengine:destroy`. The handle method `whenReady(options)` refuses after `Destroy`; the
+static `TextEngineRuntime.whenReady(element, options)` is the call that can outlive one mount.
 
 The returned handle is also available as root.textEngine.
 - Inspect() returns revision, document (the current validated component value), selection,

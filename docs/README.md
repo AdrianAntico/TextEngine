@@ -15,6 +15,7 @@
 
 - [Contributing](../CONTRIBUTING.md), [tests](../tests/), and [build/documentation tools](../tools/).
 - [Final product closure and measured limitations](qualification/FINAL-CLOSURE.md).
+- [Asset selection and editor readiness](qualification/ASSET-READINESS.md).
 - [Completed 2.1 engineering qualification](qualification/QUALIFICATION.md).
 - [Historical foundation selection](history/FOUNDATION.md), including the preserved comparison images.
 

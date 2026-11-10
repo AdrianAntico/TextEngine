@@ -16,7 +16,7 @@ does not style host body, page dimensions, or global controls. The math node-vie
 native identity/style attributes and uses the extension's click hook for native selection;
 KaTeX remains the sole typesetter.
 
-Assets emits shared trusted runtime/style once. Render with assets FALSE emits lightweight component fragments; default Render emits embeddable HTML (htmltools HTML in R; repr-enabled HTML in Python).
+Assets emits shared trusted runtime and style once. AssetParams can limit that style to the KaTeX families and font formats the supplied component uses; the default remains the complete stylesheet. Render with assets FALSE emits lightweight component fragments; default Render emits embeddable HTML (htmltools HTML in R; repr-enabled HTML in Python). A mounted editor exposes ready and acceptsInput, and TextEngineRuntime.whenReady resolves when that view can take the host's next focus and keystroke.
 Export wraps one component in a minimal standalone carrier. Report generation, page layout,
 dashboards, charts, analytical tables, and scientific estimators remain outside TextEngine.
 Large hosts may load installed assets once and use TextEngineRuntime.mount(root,value).

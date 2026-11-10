@@ -85,7 +85,7 @@ def build_server(workspace=None):
     @server.resource("textengine://contract")
     def contract() -> str:
         """Stable agent and scientific boundaries."""
-        return json.dumps({"wire":"constructor/arguments are calls to public constructors, not a persistence format","files":"native TextEngine version 3","workspace":"host configured; simple filenames only; no links or traversal","scientific":"exact supplied strings, units and uncertainty; no estimation","updates":"public Update; file digest guard is not a native browser revision","integration":"Assets once + Render(assets=False); browser handles/events remain host-owned","language":"MCP executes Python; installed R public API and portable files verified separately"})
+        return json.dumps({"wire":"constructor/arguments are calls to public constructors, not a persistence format","files":"native TextEngine version 3","workspace":"host configured; simple filenames only; no links or traversal","scientific":"exact supplied strings, units and uncertainty; no estimation","updates":"public Update; file digest guard is not a native browser revision","integration":"Assets once, or AssetParams for the fonts a document uses; Render(assets=False). Await TextEngineRuntime.whenReady before focusing an editor. Browser handles and events remain host-owned","language":"MCP executes Python; installed R public API and portable files verified separately"})
 
     @server.prompt()
     def edit_existing_component() -> str:

@@ -1,0 +1,1943 @@
+{
+  "source": "KaTeX 0.16.25 symbol, function, and string-macro tables. Any equation needs KaTeX_Main and KaTeX_Math. Size families are added for large operators and delimiters. An unrecognized command or non-ASCII character selects every family so a glyph is not omitted.",
+  "families": [
+    "KaTeX_AMS",
+    "KaTeX_Caligraphic",
+    "KaTeX_Fraktur",
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_SansSerif",
+    "KaTeX_Script",
+    "KaTeX_Size1",
+    "KaTeX_Size2",
+    "KaTeX_Size3",
+    "KaTeX_Size4",
+    "KaTeX_Typewriter"
+  ],
+  "mathFamilies": [
+    "KaTeX_Main",
+    "KaTeX_Math"
+  ],
+  "sizeFamilies": [
+    "KaTeX_Size1",
+    "KaTeX_Size2",
+    "KaTeX_Size3",
+    "KaTeX_Size4"
+  ],
+  "baseCommands": [
+    " ",
+    "#",
+    "$",
+    "%",
+    "&",
+    "(",
+    ")",
+    ".",
+    "=",
+    "@binrel",
+    "@cdots",
+    "@char",
+    "@firstoftwo",
+    "@ifnextchar",
+    "@imath",
+    "@jmath",
+    "@not",
+    "@secondoftwo",
+    "AE",
+    "And",
+    "Big",
+    "Bigg",
+    "Biggl",
+    "Biggm",
+    "Biggr",
+    "Bigl",
+    "Bigm",
+    "Bigr",
+    "Delta",
+    "Downarrow",
+    "Gamma",
+    "H",
+    "Im",
+    "Join",
+    "Lambda",
+    "Leftarrow",
+    "Leftrightarrow",
+    "Longleftarrow",
+    "Longleftrightarrow",
+    "Longrightarrow",
+    "O",
+    "OE",
+    "Omega",
+    "Overrightarrow",
+    "P",
+    "Phi",
+    "Pi",
+    "Pr",
+    "Psi",
+    "Re",
+    "Rightarrow",
+    "S",
+    "Sigma",
+    "TextOrMath",
+    "Theta",
+    "Uparrow",
+    "Updownarrow",
+    "Upsilon",
+    "Vert",
+    "Xi",
+    "\\",
+    "\\abovefrac",
+    "\\atopfrac",
+    "\\bracefrac",
+    "\\brackfrac",
+    "\\cdleftarrow",
+    "\\cdlongequal",
+    "\\cdrightarrow",
+    "\\globalfuture",
+    "\\globallet",
+    "\\globallong",
+    "]",
+    "^",
+    "_",
+    "`",
+    "above",
+    "acute",
+    "ae",
+    "aleph",
+    "allowbreak",
+    "alpha",
+    "amalg",
+    "angl",
+    "angle",
+    "approx",
+    "arccos",
+    "arcctg",
+    "arcsin",
+    "arctan",
+    "arctg",
+    "arg",
+    "ast",
+    "asymp",
+    "atop",
+    "backslash",
+    "bar",
+    "bcancel",
+    "begin",
+    "beta",
+    "bf",
+    "big",
+    "bigcap",
+    "bigcirc",
+    "bigcup",
+    "bigg",
+    "biggl",
+    "biggm",
+    "biggr",
+    "bigl",
+    "bigm",
+    "bigodot",
+    "bigoplus",
+    "bigotimes",
+    "bigr",
+    "bigsqcup",
+    "bigtriangledown",
+    "bigtriangleup",
+    "biguplus",
+    "bigvee",
+    "bigwedge",
+    "binom",
+    "bm",
+    "bold",
+    "boldsymbol",
+    "bot",
+    "bowtie",
+    "brace",
+    "brack",
+    "breve",
+    "bullet",
+    "c",
+    "cancel",
+    "cap",
+    "cdot",
+    "cdotp",
+    "cdots",
+    "cfrac",
+    "ch",
+    "char",
+    "check",
+    "chi",
+    "choose",
+    "circ",
+    "clubsuit",
+    "color",
+    "colorbox",
+    "cong",
+    "coprod",
+    "cos",
+    "cosec",
+    "cosh",
+    "cot",
+    "cotg",
+    "coth",
+    "csc",
+    "ctg",
+    "cth",
+    "cup",
+    "dag",
+    "dagger",
+    "dashv",
+    "dbinom",
+    "ddag",
+    "ddagger",
+    "ddot",
+    "ddots",
+    "def",
+    "deg",
+    "degree",
+    "delta",
+    "det",
+    "dfrac",
+    "diamond",
+    "diamondsuit",
+    "dim",
+    "displaystyle",
+    "div",
+    "dot",
+    "doteq",
+    "dots",
+    "dotsc",
+    "dotso",
+    "downarrow",
+    "edef",
+    "ell",
+    "emph",
+    "emptyset",
+    "end",
+    "epsilon",
+    "equiv",
+    "eta",
+    "exists",
+    "exp",
+    "expandafter",
+    "fbox",
+    "fcolorbox",
+    "flat",
+    "forall",
+    "frac",
+    "frown",
+    "futurelet",
+    "gamma",
+    "gcd",
+    "gdef",
+    "ge",
+    "genfrac",
+    "geq",
+    "gets",
+    "gg",
+    "global",
+    "grave",
+    "gt",
+    "hat",
+    "hbar",
+    "hbox",
+    "heartsuit",
+    "hom",
+    "hookleftarrow",
+    "hookrightarrow",
+    "hphantom",
+    "href",
+    "hskip",
+    "html@mathml",
+    "htmlClass",
+    "htmlData",
+    "htmlId",
+    "htmlStyle",
+    "i",
+    "iiint",
+    "iint",
+    "imageof",
+    "in",
+    "includegraphics",
+    "inf",
+    "infty",
+    "int",
+    "intop",
+    "iota",
+    "it",
+    "j",
+    "kappa",
+    "ker",
+    "kern",
+    "lVert",
+    "lambda",
+    "land",
+    "langle",
+    "lbrace",
+    "lbrack",
+    "lceil",
+    "ldotp",
+    "ldots",
+    "le",
+    "left",
+    "leftarrow",
+    "leftharpoondown",
+    "leftharpoonup",
+    "leftrightarrow",
+    "leq",
+    "let",
+    "lfloor",
+    "lg",
+    "lgroup",
+    "lim",
+    "ll",
+    "lmoustache",
+    "ln",
+    "lnot",
+    "log",
+    "long",
+    "longleftarrow",
+    "longleftrightarrow",
+    "longmapsto",
+    "longrightarrow",
+    "lor",
+    "lparen",
+    "lt",
+    "lvert",
+    "mapsto",
+    "mathbf",
+    "mathbin",
+    "mathchoice",
+    "mathclap",
+    "mathclose",
+    "mathellipsis",
+    "mathinner",
+    "mathit",
+    "mathllap",
+    "mathnormal",
+    "mathop",
+    "mathopen",
+    "mathord",
+    "mathpunct",
+    "mathrel",
+    "mathring",
+    "mathrlap",
+    "mathrm",
+    "mathsterling",
+    "max",
+    "mid",
+    "middle",
+    "min",
+    "mkern",
+    "models",
+    "mp",
+    "mskip",
+    "mu",
+    "nabla",
+    "natural",
+    "nearrow",
+    "neg",
+    "ni",
+    "nobreak",
+    "nobreakspace",
+    "noexpand",
+    "nu",
+    "nwarrow",
+    "o",
+    "odot",
+    "oe",
+    "oiiint",
+    "oiint",
+    "oint",
+    "omega",
+    "omicron",
+    "ominus",
+    "operatorname@",
+    "operatornamewithlimits",
+    "oplus",
+    "origof",
+    "oslash",
+    "otimes",
+    "over",
+    "overbrace",
+    "overgroup",
+    "overleftarrow",
+    "overleftharpoon",
+    "overleftrightarrow",
+    "overline",
+    "overlinesegment",
+    "overrightarrow",
+    "overrightharpoon",
+    "overset",
+    "owns",
+    "parallel",
+    "partial",
+    "perp",
+    "phantom",
+    "phase",
+    "phi",
+    "pi",
+    "pm",
+    "pmb",
+    "pounds",
+    "prec",
+    "preceq",
+    "prime",
+    "prod",
+    "propto",
+    "psi",
+    "r",
+    "rVert",
+    "raisebox",
+    "rangle",
+    "rbrace",
+    "rbrack",
+    "rceil",
+    "relax",
+    "rfloor",
+    "rgroup",
+    "rho",
+    "right",
+    "rightarrow",
+    "rightharpoondown",
+    "rightharpoonup",
+    "rightleftharpoons",
+    "rm",
+    "rmoustache",
+    "rparen",
+    "rule",
+    "rvert",
+    "scriptscriptstyle",
+    "scriptstyle",
+    "searrow",
+    "sec",
+    "setminus",
+    "sh",
+    "sharp",
+    "sigma",
+    "sim",
+    "simeq",
+    "sin",
+    "sinh",
+    "smallint",
+    "smash",
+    "smile",
+    "sout",
+    "space",
+    "spadesuit",
+    "sqcap",
+    "sqcup",
+    "sqrt",
+    "sqsubseteq",
+    "sqsupseteq",
+    "ss",
+    "stackrel",
+    "star",
+    "subset",
+    "subseteq",
+    "succ",
+    "succeq",
+    "sum",
+    "sup",
+    "supset",
+    "supseteq",
+    "surd",
+    "swarrow",
+    "tan",
+    "tanh",
+    "tau",
+    "tbinom",
+    "text",
+    "textasciicircum",
+    "textasciitilde",
+    "textbackslash",
+    "textbar",
+    "textbardbl",
+    "textbf",
+    "textbraceleft",
+    "textbraceright",
+    "textcircled",
+    "textcolor",
+    "textdagger",
+    "textdaggerdbl",
+    "textdegree",
+    "textdollar",
+    "textellipsis",
+    "textemdash",
+    "textendash",
+    "textgreater",
+    "textit",
+    "textless",
+    "textmd",
+    "textnormal",
+    "textquotedblleft",
+    "textquotedblright",
+    "textquoteleft",
+    "textquoteright",
+    "textrm",
+    "textsterling",
+    "textstyle",
+    "textunderscore",
+    "textup",
+    "tfrac",
+    "tg",
+    "th",
+    "theta",
+    "tilde",
+    "times",
+    "to",
+    "top",
+    "triangle",
+    "triangleleft",
+    "triangleright",
+    "u",
+    "underbrace",
+    "undergroup",
+    "underleftarrow",
+    "underleftrightarrow",
+    "underline",
+    "underlinesegment",
+    "underrightarrow",
+    "underset",
+    "uparrow",
+    "updownarrow",
+    "uplus",
+    "upsilon",
+    "url",
+    "utilde",
+    "v",
+    "varepsilon",
+    "varphi",
+    "varpi",
+    "varrho",
+    "varsigma",
+    "vartheta",
+    "varvdots",
+    "vcenter",
+    "vdash",
+    "vec",
+    "vee",
+    "vert",
+    "vphantom",
+    "wedge",
+    "widecheck",
+    "widehat",
+    "widetilde",
+    "wp",
+    "wr",
+    "xLeftarrow",
+    "xLeftrightarrow",
+    "xRightarrow",
+    "xcancel",
+    "xdef",
+    "xhookleftarrow",
+    "xhookrightarrow",
+    "xi",
+    "xleftarrow",
+    "xleftequilibrium",
+    "xleftharpoondown",
+    "xleftharpoonup",
+    "xleftrightarrow",
+    "xleftrightharpoons",
+    "xlongequal",
+    "xmapsto",
+    "xrightarrow",
+    "xrightequilibrium",
+    "xrightharpoondown",
+    "xrightharpoonup",
+    "xrightleftarrows",
+    "xrightleftharpoons",
+    "xtofrom",
+    "xtwoheadleftarrow",
+    "xtwoheadrightarrow",
+    "zeta",
+    "{",
+    "|",
+    "}",
+    "~"
+  ],
+  "sizeCommands": [
+    "Big",
+    "Bigg",
+    "Biggl",
+    "Biggm",
+    "Biggr",
+    "Bigl",
+    "Bigm",
+    "Bigr",
+    "Pr",
+    "arccos",
+    "arcctg",
+    "arcsin",
+    "arctan",
+    "arctg",
+    "arg",
+    "big",
+    "bigcap",
+    "bigcup",
+    "bigg",
+    "biggl",
+    "biggm",
+    "biggr",
+    "bigl",
+    "bigm",
+    "bigodot",
+    "bigoplus",
+    "bigotimes",
+    "bigr",
+    "bigsqcup",
+    "biguplus",
+    "bigvee",
+    "bigwedge",
+    "ch",
+    "coprod",
+    "cos",
+    "cosec",
+    "cosh",
+    "cot",
+    "cotg",
+    "coth",
+    "csc",
+    "ctg",
+    "cth",
+    "deg",
+    "det",
+    "dim",
+    "exp",
+    "gcd",
+    "hom",
+    "iiint",
+    "iint",
+    "inf",
+    "int",
+    "intop",
+    "ker",
+    "left",
+    "lg",
+    "lim",
+    "ln",
+    "log",
+    "mathop",
+    "max",
+    "middle",
+    "min",
+    "oiiint",
+    "oiint",
+    "oint",
+    "prod",
+    "right",
+    "sec",
+    "sh",
+    "sin",
+    "sinh",
+    "smallint",
+    "sum",
+    "sup",
+    "tan",
+    "tanh",
+    "tg",
+    "th",
+    "underline"
+  ],
+  "amsCommands": [
+    "@gvertneqq",
+    "@llcorner",
+    "@lrcorner",
+    "@lvertneqq",
+    "@ngeqq",
+    "@ngeqslant",
+    "@nleqq",
+    "@nleqslant",
+    "@nshortmid",
+    "@nshortparallel",
+    "@nsubseteqq",
+    "@nsupseteqq",
+    "@ulcorner",
+    "@urcorner",
+    "@varsubsetneq",
+    "@varsubsetneqq",
+    "@varsupsetneq",
+    "@varsupsetneqq",
+    "Box",
+    "Bumpeq",
+    "Cap",
+    "Cup",
+    "Diamond",
+    "Doteq",
+    "Finv",
+    "Game",
+    "Lleftarrow",
+    "Lsh",
+    "Rrightarrow",
+    "Rsh",
+    "Subset",
+    "Supset",
+    "Vdash",
+    "Vvdash",
+    "approxeq",
+    "backepsilon",
+    "backprime",
+    "backsim",
+    "backsimeq",
+    "barwedge",
+    "because",
+    "beth",
+    "between",
+    "bigstar",
+    "blacklozenge",
+    "blacksquare",
+    "blacktriangle",
+    "blacktriangledown",
+    "blacktriangleleft",
+    "blacktriangleright",
+    "boxdot",
+    "boxminus",
+    "boxplus",
+    "boxtimes",
+    "bumpeq",
+    "centerdot",
+    "checkmark",
+    "circeq",
+    "circlearrowleft",
+    "circlearrowright",
+    "circledR",
+    "circledS",
+    "circledast",
+    "circledcirc",
+    "circleddash",
+    "complement",
+    "curlyeqprec",
+    "curlyeqsucc",
+    "curlyvee",
+    "curlywedge",
+    "curvearrowleft",
+    "curvearrowright",
+    "daleth",
+    "dashleftarrow",
+    "dashrightarrow",
+    "diagdown",
+    "diagup",
+    "digamma",
+    "divideontimes",
+    "doteqdot",
+    "dotplus",
+    "doublebarwedge",
+    "doublecap",
+    "doublecup",
+    "downdownarrows",
+    "downharpoonleft",
+    "downharpoonright",
+    "eqcirc",
+    "eqsim",
+    "eqslantgtr",
+    "eqslantless",
+    "eth",
+    "fallingdotseq",
+    "geqq",
+    "geqslant",
+    "ggg",
+    "gggtr",
+    "gimel",
+    "gnapprox",
+    "gneq",
+    "gneqq",
+    "gnsim",
+    "gtrapprox",
+    "gtrdot",
+    "gtreqless",
+    "gtreqqless",
+    "gtrless",
+    "gtrsim",
+    "hslash",
+    "intercal",
+    "leadsto",
+    "leftarrowtail",
+    "leftleftarrows",
+    "leftrightarrows",
+    "leftrightharpoons",
+    "leftrightsquigarrow",
+    "leftthreetimes",
+    "leqq",
+    "leqslant",
+    "lessapprox",
+    "lessdot",
+    "lesseqgtr",
+    "lesseqqgtr",
+    "lessgtr",
+    "lesssim",
+    "lhd",
+    "lll",
+    "llless",
+    "lnapprox",
+    "lneq",
+    "lneqq",
+    "lnsim",
+    "looparrowleft",
+    "looparrowright",
+    "lozenge",
+    "ltimes",
+    "maltese",
+    "measuredangle",
+    "mho",
+    "multimap",
+    "nLeftarrow",
+    "nLeftrightarrow",
+    "nRightarrow",
+    "nVDash",
+    "nVdash",
+    "ncong",
+    "nexists",
+    "ngeq",
+    "ngtr",
+    "nleftarrow",
+    "nleftrightarrow",
+    "nleq",
+    "nless",
+    "nmid",
+    "nparallel",
+    "nprec",
+    "npreceq",
+    "nrightarrow",
+    "nsim",
+    "nsubseteq",
+    "nsucc",
+    "nsucceq",
+    "nsupseteq",
+    "ntriangleleft",
+    "ntrianglelefteq",
+    "ntriangleright",
+    "ntrianglerighteq",
+    "nvDash",
+    "nvdash",
+    "pitchfork",
+    "precapprox",
+    "preccurlyeq",
+    "precnapprox",
+    "precneqq",
+    "precnsim",
+    "precsim",
+    "restriction",
+    "rhd",
+    "rightarrowtail",
+    "rightleftarrows",
+    "rightrightarrows",
+    "rightsquigarrow",
+    "rightthreetimes",
+    "risingdotseq",
+    "rtimes",
+    "shortmid",
+    "shortparallel",
+    "smallfrown",
+    "smallsetminus",
+    "smallsmile",
+    "sphericalangle",
+    "sqsubset",
+    "sqsupset",
+    "square",
+    "subseteqq",
+    "subsetneq",
+    "subsetneqq",
+    "succapprox",
+    "succcurlyeq",
+    "succnapprox",
+    "succneqq",
+    "succnsim",
+    "succsim",
+    "supseteqq",
+    "supsetneq",
+    "supsetneqq",
+    "therefore",
+    "thickapprox",
+    "thicksim",
+    "triangledown",
+    "trianglelefteq",
+    "triangleq",
+    "trianglerighteq",
+    "twoheadleftarrow",
+    "twoheadrightarrow",
+    "unlhd",
+    "unrhd",
+    "upharpoonleft",
+    "upharpoonright",
+    "upuparrows",
+    "vDash",
+    "varkappa",
+    "varnothing",
+    "varpropto",
+    "vartriangle",
+    "vartriangleleft",
+    "vartriangleright",
+    "veebar",
+    "yen"
+  ],
+  "fontCommands": {
+    "Bbb": [
+      "KaTeX_AMS"
+    ],
+    "cal": [
+      "KaTeX_Caligraphic"
+    ],
+    "frak": [
+      "KaTeX_Fraktur"
+    ],
+    "mathbb": [
+      "KaTeX_AMS"
+    ],
+    "mathboldfrak": [
+      "KaTeX_Fraktur"
+    ],
+    "mathboldsf": [
+      "KaTeX_SansSerif"
+    ],
+    "mathcal": [
+      "KaTeX_Caligraphic"
+    ],
+    "mathfrak": [
+      "KaTeX_Fraktur"
+    ],
+    "mathitsf": [
+      "KaTeX_SansSerif"
+    ],
+    "mathscr": [
+      "KaTeX_Script"
+    ],
+    "mathsf": [
+      "KaTeX_SansSerif"
+    ],
+    "mathsfit": [
+      "KaTeX_SansSerif"
+    ],
+    "mathtt": [
+      "KaTeX_Typewriter"
+    ],
+    "sf": [
+      "KaTeX_SansSerif"
+    ],
+    "textbb": [
+      "KaTeX_AMS"
+    ],
+    "textboldfrak": [
+      "KaTeX_Fraktur"
+    ],
+    "textboldsf": [
+      "KaTeX_SansSerif"
+    ],
+    "textfrak": [
+      "KaTeX_Fraktur"
+    ],
+    "textitsf": [
+      "KaTeX_SansSerif"
+    ],
+    "textscr": [
+      "KaTeX_Script"
+    ],
+    "textsf": [
+      "KaTeX_SansSerif"
+    ],
+    "texttt": [
+      "KaTeX_Typewriter"
+    ],
+    "tt": [
+      "KaTeX_Typewriter"
+    ],
+    "verb": [
+      "KaTeX_Typewriter"
+    ]
+  },
+  "macros": {
+    "!": "\\tmspace-{3mu}{.1667em}",
+    ",": "\\tmspace+{3mu}{.1667em}",
+    ":": "\\tmspace+{4mu}{.2222em}",
+    ";": "\\tmspace+{5mu}{.2777em}",
+    ">": "\\mskip{4mu}",
+    "@hspace": "\\hskip #1\\relax",
+    "@hspacer": "\\rule{0pt}{0pt}\\hskip #1\\relax",
+    "@ifstar": "\\@ifnextchar *{\\@firstoftwo{#1}}",
+    "AA": "\\r A",
+    "Alpha": "\\mathrm{A}",
+    "Bbbk": "\\Bbb{k}",
+    "Beta": "\\mathrm{B}",
+    "Bra": "\\left\\langle#1\\right|",
+    "Braket": "\\bra@ket{\\left\\langle}{\\,\\middle\\vert\\,}{\\,\\middle\\vert\\,}{\\right\\rangle}",
+    "Chi": "\\mathrm{X}",
+    "Colonapprox": "\\html@mathml{\\mathrel{\\dblcolon\\mathrel{\\mkern-1.2mu}\\approx}}{\\mathop{\\char\"2237\\char\"2248}}",
+    "Coloneq": "\\html@mathml{\\mathrel{\\dblcolon\\mathrel{\\mkern-1.2mu}\\mathrel{-}}}{\\mathop{\\char\"2237\\char\"2212}}",
+    "Coloneqq": "\\html@mathml{\\mathrel{\\dblcolon\\mathrel{\\mkern-1.2mu}=}}{\\mathop{\\char\"2237\\char\"3d}}",
+    "Colonsim": "\\html@mathml{\\mathrel{\\dblcolon\\mathrel{\\mkern-1.2mu}\\sim}}{\\mathop{\\char\"2237\\char\"223c}}",
+    "Complex": "\\mathbb{C}",
+    "DOTSB": "\\relax",
+    "DOTSI": "\\relax",
+    "DOTSX": "\\relax",
+    "Dagger": "\\ddagger",
+    "Darr": "\\Downarrow",
+    "Epsilon": "\\mathrm{E}",
+    "Eqcolon": "\\html@mathml{\\mathrel{\\mathrel{-}\\mathrel{\\mkern-1.2mu}\\dblcolon}}{\\mathop{\\char\"2212\\char\"2237}}",
+    "Eqqcolon": "\\html@mathml{\\mathrel{=\\mathrel{\\mkern-1.2mu}\\dblcolon}}{\\mathop{\\char\"3d\\char\"2237}}",
+    "Eta": "\\mathrm{H}",
+    "Harr": "\\Leftrightarrow",
+    "Iota": "\\mathrm{I}",
+    "KaTeX": "\\textrm{\\html@mathml{",
+    "Kappa": "\\mathrm{K}",
+    "Ket": "\\left|#1\\right\\rangle",
+    "LaTeX": "\\textrm{\\html@mathml{",
+    "Larr": "\\Leftarrow",
+    "Lrarr": "\\Leftrightarrow",
+    "Mu": "\\mathrm{M}",
+    "N": "\\mathbb{N}",
+    "Nu": "\\mathrm{N}",
+    "Omicron": "\\mathrm{O}",
+    "R": "\\mathbb{R}",
+    "Rarr": "\\Rightarrow",
+    "Reals": "\\mathbb{R}",
+    "Rho": "\\mathrm{P}",
+    "Set": "\\bra@set{\\left\\{\\:}{\\;\\middle\\vert\\;}{\\;\\middle\\Vert\\;}{\\:\\right\\}}",
+    "Tau": "\\mathrm{T}",
+    "TeX": "\\textrm{\\html@mathml{T\\kern-.1667em\\raisebox{-.5ex}{E}\\kern-.125emX}{TeX}}",
+    "Uarr": "\\Uparrow",
+    "Z": "\\mathbb{Z}",
+    "Zeta": "\\mathrm{Z}",
+    "aa": "\\r a",
+    "alef": "\\aleph",
+    "alefsym": "\\aleph",
+    "angln": "{\\angl n}",
+    "approxcolon": "\\mathrel{\\approx\\mathrel{\\mkern-1.2mu}\\vcentcolon}",
+    "approxcoloncolon": "\\mathrel{\\approx\\mathrel{\\mkern-1.2mu}\\dblcolon}",
+    "argmax": "\\DOTSB\\operatorname*{arg\\,max}",
+    "argmin": "\\DOTSB\\operatorname*{arg\\,min}",
+    "bgroup": "{",
+    "blue": "\\textcolor{##6495ed}{#1}",
+    "blueA": "\\textcolor{##ccfaff}{#1}",
+    "blueB": "\\textcolor{##80f6ff}{#1}",
+    "blueC": "\\textcolor{##63d9ea}{#1}",
+    "blueD": "\\textcolor{##11accd}{#1}",
+    "blueE": "\\textcolor{##0c7f99}{#1}",
+    "bmod": "\\mathchoice{\\mskip1mu}{\\mskip1mu}{\\mskip5mu}{\\mskip5mu}\\mathbin{\\rm mod}\\mathchoice{\\mskip1mu}{\\mskip1mu}{\\mskip5mu}{\\mskip5mu}",
+    "boxed": "\\fbox{$\\displaystyle{#1}$}",
+    "bra": "\\mathinner{\\langle{#1}|}",
+    "braket": "\\mathinner{\\langle{#1}\\rangle}",
+    "bull": "\\bullet",
+    "cdots": "\\@cdots",
+    "clap": "\\mathclap{\\textrm{#1}}",
+    "clubs": "\\clubsuit",
+    "cnums": "\\mathbb{C}",
+    "colon": "\\nobreak\\mskip2mu\\mathpunct{}\\mathchoice{\\mkern-3mu}{\\mkern-3mu}{}{}{:}\\mskip6mu\\relax",
+    "colonapprox": "\\html@mathml{\\mathrel{\\vcentcolon\\mathrel{\\mkern-1.2mu}\\approx}}{\\mathop{\\char\"3a\\char\"2248}}",
+    "coloncolon": "\\dblcolon",
+    "coloncolonapprox": "\\Colonapprox",
+    "coloncolonequals": "\\Coloneqq",
+    "coloncolonminus": "\\Coloneq",
+    "coloncolonsim": "\\Colonsim",
+    "coloneq": "\\html@mathml{\\mathrel{\\vcentcolon\\mathrel{\\mkern-1.2mu}\\mathrel{-}}}{\\mathop{\\char\"3a\\char\"2212}}",
+    "coloneqq": "\\html@mathml{\\mathrel{\\vcentcolon\\mathrel{\\mkern-1.2mu}=}}{\\mathop{\\char\"2254}}",
+    "colonequals": "\\coloneqq",
+    "colonminus": "\\coloneq",
+    "colonsim": "\\html@mathml{\\mathrel{\\vcentcolon\\mathrel{\\mkern-1.2mu}\\sim}}{\\mathop{\\char\"3a\\char\"223c}}",
+    "copyright": "\\TextOrMath{\\textcopyright}{\\text{\\textcopyright}}",
+    "dArr": "\\Downarrow",
+    "darr": "\\downarrow",
+    "dblcolon": "\\html@mathml{\\mathrel{\\vcentcolon\\mathrel{\\mkern-.9mu}\\vcentcolon}}{\\mathop{\\char\"2237}}",
+    "ddddot": "{\\overset{\\raisebox{-0.1ex}{\\normalsize ....}}{#1}}",
+    "dddot": "{\\overset{\\raisebox{-0.1ex}{\\normalsize ...}}{#1}}",
+    "diamonds": "\\diamondsuit",
+    "dots": "\\ldots",
+    "dotsb": "\\cdots",
+    "dotsc": "\\ldots",
+    "dotsi": "\\!\\cdots",
+    "dotsm": "\\cdots",
+    "dotso": "\\ldots",
+    "dotsx": "\\ldots\\,",
+    "egroup": "}",
+    "empty": "\\emptyset",
+    "enskip": "\\hskip.5em\\relax",
+    "enspace": "\\kern.5em ",
+    "eqcolon": "\\html@mathml{\\mathrel{\\mathrel{-}\\mathrel{\\mkern-1.2mu}\\vcentcolon}}{\\mathop{\\char\"2239}}",
+    "eqqcolon": "\\html@mathml{\\mathrel{=\\mathrel{\\mkern-1.2mu}\\vcentcolon}}{\\mathop{\\char\"2255}}",
+    "equalscolon": "\\eqqcolon",
+    "equalscoloncolon": "\\Eqqcolon",
+    "exist": "\\exists",
+    "goldA": "\\textcolor{##ffd0a9}{#1}",
+    "goldB": "\\textcolor{##ffbb71}{#1}",
+    "goldC": "\\textcolor{##ff9c39}{#1}",
+    "goldD": "\\textcolor{##e07d10}{#1}",
+    "goldE": "\\textcolor{##a75a05}{#1}",
+    "gray": "\\textcolor{gray}{#1}",
+    "grayA": "\\textcolor{##f6f7f7}{#1}",
+    "grayB": "\\textcolor{##f0f1f2}{#1}",
+    "grayC": "\\textcolor{##e3e5e6}{#1}",
+    "grayD": "\\textcolor{##d6d8da}{#1}",
+    "grayE": "\\textcolor{##babec2}{#1}",
+    "grayF": "\\textcolor{##888d93}{#1}",
+    "grayG": "\\textcolor{##626569}{#1}",
+    "grayH": "\\textcolor{##3b3e40}{#1}",
+    "grayI": "\\textcolor{##21242c}{#1}",
+    "green": "\\textcolor{##28ae7b}{#1}",
+    "greenA": "\\textcolor{##b6ffb0}{#1}",
+    "greenB": "\\textcolor{##8af281}{#1}",
+    "greenC": "\\textcolor{##74cf70}{#1}",
+    "greenD": "\\textcolor{##1fab54}{#1}",
+    "greenE": "\\textcolor{##0d923f}{#1}",
+    "gvertneqq": "\\html@mathml{\\@gvertneqq}{≩}",
+    "hArr": "\\Leftrightarrow",
+    "harr": "\\leftrightarrow",
+    "hearts": "\\heartsuit",
+    "hspace": "\\@ifstar\\@hspacer\\@hspace",
+    "iff": "\\DOTSB\\;\\Longleftrightarrow\\;",
+    "image": "\\Im",
+    "imath": "\\html@mathml{\\@imath}{ı}",
+    "impliedby": "\\DOTSB\\;\\Longleftarrow\\;",
+    "implies": "\\DOTSB\\;\\Longrightarrow\\;",
+    "infin": "\\infty",
+    "injlim": "\\DOTSB\\operatorname*{inj\\,lim}",
+    "isin": "\\in",
+    "jmath": "\\html@mathml{\\@jmath}{ȷ}",
+    "kaBlue": "\\textcolor{##314453}{#1}",
+    "kaGreen": "\\textcolor{##71B307}{#1}",
+    "ket": "\\mathinner{|{#1}\\rangle}",
+    "lArr": "\\Leftarrow",
+    "lBrace": "\\html@mathml{\\mathopen{\\{\\mkern-3.2mu[}}{\\mathopen{\\char`⦃}}",
+    "lang": "\\langle",
+    "larr": "\\leftarrow",
+    "liminf": "\\DOTSB\\operatorname*{lim\\,inf}",
+    "limsup": "\\DOTSB\\operatorname*{lim\\,sup}",
+    "llap": "\\mathllap{\\textrm{#1}}",
+    "llbracket": "\\html@mathml{\\mathopen{[\\mkern-3.2mu[}}{\\mathopen{\\char`⟦}}",
+    "llcorner": "\\html@mathml{\\@llcorner}{\\mathop{\\char\"231e}}",
+    "lq": "`",
+    "lrArr": "\\Leftrightarrow",
+    "lrarr": "\\leftrightarrow",
+    "lrcorner": "\\html@mathml{\\@lrcorner}{\\mathop{\\char\"231f}}",
+    "lvertneqq": "\\html@mathml{\\@lvertneqq}{≨}",
+    "maroonA": "\\textcolor{##ffbde0}{#1}",
+    "maroonB": "\\textcolor{##ff92c6}{#1}",
+    "maroonC": "\\textcolor{##ed5fa6}{#1}",
+    "maroonD": "\\textcolor{##ca337c}{#1}",
+    "maroonE": "\\textcolor{##9e034e}{#1}",
+    "mathstrut": "\\vphantom{(}",
+    "medspace": "\\:",
+    "mintA": "\\textcolor{##f5f9e8}{#1}",
+    "mintB": "\\textcolor{##edf2df}{#1}",
+    "mintC": "\\textcolor{##e0e5cc}{#1}",
+    "minuscolon": "\\eqcolon",
+    "minuscoloncolon": "\\Eqcolon",
+    "minuso": "\\mathbin{\\html@mathml{{\\mathrlap{\\mathchoice{\\kern{0.145em}}{\\kern{0.145em}}{\\kern{0.1015em}}{\\kern{0.0725em}}\\circ}{-}}}{\\char`⦵}}",
+    "mod": "\\allowbreak\\mathchoice{\\mkern18mu}{\\mkern12mu}{\\mkern12mu}{\\mkern12mu}{\\rm mod}\\,\\,#1",
+    "natnums": "\\mathbb{N}",
+    "ne": "\\neq",
+    "negmedspace": "\\tmspace-{4mu}{.2222em}",
+    "negthickspace": "\\tmspace-{5mu}{.277em}",
+    "negthinspace": "\\!",
+    "neq": "\\html@mathml{\\mathrel{\\not=}}{\\mathrel{\\char`≠}}",
+    "newline": "\\\\\\relax",
+    "ngeqq": "\\html@mathml{\\@ngeqq}{≱}",
+    "ngeqslant": "\\html@mathml{\\@ngeqslant}{≱}",
+    "nleqq": "\\html@mathml{\\@nleqq}{≰}",
+    "nleqslant": "\\html@mathml{\\@nleqslant}{≰}",
+    "not": "\\html@mathml{\\mathrel{\\mathrlap\\@not}}{\\char\"338}",
+    "notin": "\\html@mathml{\\mathrel{{\\in}\\mathllap{/\\mskip1mu}}}{\\mathrel{\\char`∉}}",
+    "notni": "\\html@mathml{\\not\\ni}{\\mathrel{\\char`∌}}",
+    "nshortmid": "\\html@mathml{\\@nshortmid}{∤}",
+    "nshortparallel": "\\html@mathml{\\@nshortparallel}{∦}",
+    "nsubseteqq": "\\html@mathml{\\@nsubseteqq}{⊈}",
+    "nsupseteqq": "\\html@mathml{\\@nsupseteqq}{⊉}",
+    "orange": "\\textcolor{##ffa500}{#1}",
+    "ordinarycolon": ":",
+    "pink": "\\textcolor{##ff00af}{#1}",
+    "plim": "\\DOTSB\\mathop{\\operatorname{plim}}\\limits",
+    "plusmn": "\\pm",
+    "pmod": "\\pod{{\\rm mod}\\mkern6mu#1}",
+    "pod": "\\allowbreak\\mathchoice{\\mkern18mu}{\\mkern8mu}{\\mkern8mu}{\\mkern8mu}(#1)",
+    "projlim": "\\DOTSB\\operatorname*{proj\\,lim}",
+    "purple": "\\textcolor{##9d38bd}{#1}",
+    "purpleA": "\\textcolor{##ddd7ff}{#1}",
+    "purpleB": "\\textcolor{##c6b9fc}{#1}",
+    "purpleC": "\\textcolor{##aa87ff}{#1}",
+    "purpleD": "\\textcolor{##7854ab}{#1}",
+    "purpleE": "\\textcolor{##543b78}{#1}",
+    "qquad": "\\hskip2em\\relax",
+    "quad": "\\hskip1em\\relax",
+    "rArr": "\\Rightarrow",
+    "rBrace": "\\html@mathml{\\mathclose{]\\mkern-3.2mu\\}}}{\\mathclose{\\char`⦄}}",
+    "rang": "\\rangle",
+    "rarr": "\\rightarrow",
+    "ratio": "\\vcentcolon",
+    "real": "\\Re",
+    "reals": "\\mathbb{R}",
+    "red": "\\textcolor{##df0030}{#1}",
+    "redA": "\\textcolor{##fca9a9}{#1}",
+    "redB": "\\textcolor{##ff8482}{#1}",
+    "redC": "\\textcolor{##f9685d}{#1}",
+    "redD": "\\textcolor{##e84d39}{#1}",
+    "redE": "\\textcolor{##bc2612}{#1}",
+    "rlap": "\\mathrlap{\\textrm{#1}}",
+    "rq": "'",
+    "rrbracket": "\\html@mathml{\\mathclose{]\\mkern-3.2mu]}}{\\mathclose{\\char`⟧}}",
+    "sdot": "\\cdot",
+    "sect": "\\S",
+    "set": "\\bra@set{\\{\\,}{\\mid}{}{\\,\\}}",
+    "simcolon": "\\mathrel{\\sim\\mathrel{\\mkern-1.2mu}\\vcentcolon}",
+    "simcoloncolon": "\\mathrel{\\sim\\mathrel{\\mkern-1.2mu}\\dblcolon}",
+    "spades": "\\spadesuit",
+    "sub": "\\subset",
+    "sube": "\\subseteq",
+    "substack": "\\begin{subarray}{c}#1\\end{subarray}",
+    "supe": "\\supseteq",
+    "tag": "\\@ifstar\\tag@literal\\tag@paren",
+    "tag@paren": "\\tag@literal{({#1})}",
+    "tealA": "\\textcolor{##94fff5}{#1}",
+    "tealB": "\\textcolor{##26edd5}{#1}",
+    "tealC": "\\textcolor{##01d1c1}{#1}",
+    "tealD": "\\textcolor{##01a995}{#1}",
+    "tealE": "\\textcolor{##208170}{#1}",
+    "textcopyright": "\\html@mathml{\\textcircled{c}}{\\char`©}",
+    "textregistered": "\\html@mathml{\\textcircled{\\scriptsize R}}{\\char`®}",
+    "thetasym": "\\vartheta",
+    "thickspace": "\\;",
+    "thinspace": "\\,",
+    "tmspace": "\\TextOrMath{\\kern#1#3}{\\mskip#1#2}\\relax",
+    "uArr": "\\Uparrow",
+    "uarr": "\\uparrow",
+    "ulcorner": "\\html@mathml{\\@ulcorner}{\\mathop{\\char\"231c}}",
+    "underbar": "\\underline{\\text{#1}}",
+    "urcorner": "\\html@mathml{\\@urcorner}{\\mathop{\\char\"231d}}",
+    "varDelta": "\\mathit{\\Delta}",
+    "varGamma": "\\mathit{\\Gamma}",
+    "varLambda": "\\mathit{\\Lambda}",
+    "varOmega": "\\mathit{\\Omega}",
+    "varPhi": "\\mathit{\\Phi}",
+    "varPi": "\\mathit{\\Pi}",
+    "varPsi": "\\mathit{\\Psi}",
+    "varSigma": "\\mathit{\\Sigma}",
+    "varTheta": "\\mathit{\\Theta}",
+    "varUpsilon": "\\mathit{\\Upsilon}",
+    "varXi": "\\mathit{\\Xi}",
+    "varcoppa": "\\\\mbox{\\coppa}",
+    "varinjlim": "\\DOTSB\\operatorname*{\\underrightarrow{lim}}",
+    "varliminf": "\\DOTSB\\operatorname*{\\underline{lim}}",
+    "varlimsup": "\\DOTSB\\operatorname*{\\overline{lim}}",
+    "varprojlim": "\\DOTSB\\operatorname*{\\underleftarrow{lim}}",
+    "varsubsetneq": "\\html@mathml{\\@varsubsetneq}{⊊}",
+    "varsubsetneqq": "\\html@mathml{\\@varsubsetneqq}{⫋}",
+    "varsupsetneq": "\\html@mathml{\\@varsupsetneq}{⊋}",
+    "varsupsetneqq": "\\html@mathml{\\@varsupsetneqq}{⫌}",
+    "vcentcolon": "\\mathrel{\\mathop\\ordinarycolon}",
+    "vdots": "{\\varvdots\\rule{0pt}{15pt}}",
+    "weierp": "\\wp",
+    "ℬ": "\\mathscr{B}",
+    "ℰ": "\\mathscr{E}",
+    "ℱ": "\\mathscr{F}",
+    "ℋ": "\\mathscr{H}",
+    "ℐ": "\\mathscr{I}",
+    "ℒ": "\\mathscr{L}",
+    "ℳ": "\\mathscr{M}",
+    "ℛ": "\\mathscr{R}",
+    "ℭ": "\\mathfrak{C}",
+    "ℌ": "\\mathfrak{H}",
+    "ℨ": "\\mathfrak{Z}",
+    "·": "\\cdotp",
+    "≠": "\\neq",
+    "∉": "\\notin",
+    "≘": "\\html@mathml{",
+    "≙": "\\html@mathml{\\stackrel{\\tiny\\wedge}{=}}{\\mathrel{\\char`\\u2258}}",
+    "≚": "\\html@mathml{\\stackrel{\\tiny\\vee}{=}}{\\mathrel{\\char`\\u225A}}",
+    "≛": "\\html@mathml{\\stackrel{\\scriptsize\\star}{=}}",
+    "≝": "\\html@mathml{\\stackrel{\\tiny\\mathrm{def}}{=}}",
+    "≞": "\\html@mathml{\\stackrel{\\tiny\\mathrm{m}}{=}}",
+    "≟": "\\html@mathml{\\stackrel{\\tiny?}{=}}{\\mathrel{\\char`\\u225F}}",
+    "⟂": "\\perp",
+    "‼": "\\mathclose{!\\mkern-0.8mu!}",
+    "∌": "\\notni",
+    "⌜": "\\ulcorner",
+    "⌝": "\\urcorner",
+    "⌞": "\\llcorner",
+    "⌟": "\\lrcorner",
+    "©": "\\copyright",
+    "®": "\\textregistered",
+    "️": "\\textregistered",
+    "⋮": "\\vdots",
+    "∷": "\\dblcolon",
+    "∹": "\\eqcolon",
+    "≔": "\\coloneqq",
+    "≕": "\\eqqcolon",
+    "⩴": "\\Coloneqq",
+    "⟦": "\\llbracket",
+    "⟧": "\\rrbracket",
+    "⦃": "\\lBrace",
+    "⦄": "\\rBrace"
+  },
+  "unicodeBase": [
+    "(",
+    ")",
+    "<",
+    ">",
+    "[",
+    "]",
+    "|",
+    "£",
+    "§",
+    "¬",
+    "°",
+    "±",
+    "¶",
+    "Æ",
+    "×",
+    "Ø",
+    "ß",
+    "æ",
+    "÷",
+    "ø",
+    "ı",
+    "Œ",
+    "œ",
+    "ȷ",
+    "Γ",
+    "Δ",
+    "Θ",
+    "Λ",
+    "Ξ",
+    "Π",
+    "Σ",
+    "Υ",
+    "Φ",
+    "Ψ",
+    "Ω",
+    "α",
+    "β",
+    "γ",
+    "δ",
+    "ε",
+    "ζ",
+    "η",
+    "θ",
+    "ι",
+    "κ",
+    "λ",
+    "μ",
+    "ν",
+    "ξ",
+    "ο",
+    "π",
+    "ρ",
+    "ς",
+    "σ",
+    "τ",
+    "υ",
+    "φ",
+    "χ",
+    "ψ",
+    "ω",
+    "ϑ",
+    "ϕ",
+    "ϖ",
+    "ϱ",
+    "ϵ",
+    "–",
+    "—",
+    "‘",
+    "’",
+    "“",
+    "”",
+    "…",
+    "ℏ",
+    "ℑ",
+    "ℓ",
+    "℘",
+    "ℜ",
+    "ℵ",
+    "←",
+    "↑",
+    "→",
+    "↓",
+    "↔",
+    "↕",
+    "↖",
+    "↗",
+    "↘",
+    "↙",
+    "↦",
+    "↩",
+    "↪",
+    "↼",
+    "↽",
+    "⇀",
+    "⇁",
+    "⇌",
+    "⇐",
+    "⇑",
+    "⇒",
+    "⇓",
+    "⇔",
+    "⇕",
+    "∀",
+    "∂",
+    "∃",
+    "∇",
+    "∈",
+    "∋",
+    "−",
+    "∓",
+    "∖",
+    "∗",
+    "∘",
+    "∙",
+    "∝",
+    "∞",
+    "∠",
+    "∣",
+    "∧",
+    "∨",
+    "∩",
+    "∪",
+    "∼",
+    "≀",
+    "≃",
+    "≅",
+    "≈",
+    "≍",
+    "≐",
+    "≡",
+    "≤",
+    "≥",
+    "≪",
+    "≫",
+    "≺",
+    "≻",
+    "⊂",
+    "⊃",
+    "⊆",
+    "⊇",
+    "⊎",
+    "⊑",
+    "⊒",
+    "⊓",
+    "⊔",
+    "⊕",
+    "⊖",
+    "⊗",
+    "⊘",
+    "⊙",
+    "⊢",
+    "⊣",
+    "⊶",
+    "⊷",
+    "⋅",
+    "⋈",
+    "⋯",
+    "⋱",
+    "⌈",
+    "⌉",
+    "⌊",
+    "⌋",
+    "⌢",
+    "⌣",
+    "⎰",
+    "⎱",
+    "◯",
+    "♠",
+    "♡",
+    "♢",
+    "♣",
+    "♭",
+    "♮",
+    "♯",
+    "⟨",
+    "⟩",
+    "⟮",
+    "⟯",
+    "⟵",
+    "⟶",
+    "⟷",
+    "⟸",
+    "⟹",
+    "⟺",
+    "⟼",
+    "⪯",
+    "⪰"
+  ],
+  "unicodeFonts": {
+    "¥": [
+      "KaTeX_AMS"
+    ],
+    "ð": [
+      "KaTeX_AMS"
+    ],
+    "ϝ": [
+      "KaTeX_AMS"
+    ],
+    "Ⅎ": [
+      "KaTeX_AMS"
+    ],
+    "ℶ": [
+      "KaTeX_AMS"
+    ],
+    "ℷ": [
+      "KaTeX_AMS"
+    ],
+    "ℸ": [
+      "KaTeX_AMS"
+    ],
+    "⅁": [
+      "KaTeX_AMS"
+    ],
+    "↚": [
+      "KaTeX_AMS"
+    ],
+    "↛": [
+      "KaTeX_AMS"
+    ],
+    "↞": [
+      "KaTeX_AMS"
+    ],
+    "↠": [
+      "KaTeX_AMS"
+    ],
+    "↢": [
+      "KaTeX_AMS"
+    ],
+    "↣": [
+      "KaTeX_AMS"
+    ],
+    "↫": [
+      "KaTeX_AMS"
+    ],
+    "↬": [
+      "KaTeX_AMS"
+    ],
+    "↭": [
+      "KaTeX_AMS"
+    ],
+    "↮": [
+      "KaTeX_AMS"
+    ],
+    "↰": [
+      "KaTeX_AMS"
+    ],
+    "↱": [
+      "KaTeX_AMS"
+    ],
+    "↶": [
+      "KaTeX_AMS"
+    ],
+    "↷": [
+      "KaTeX_AMS"
+    ],
+    "↺": [
+      "KaTeX_AMS"
+    ],
+    "↻": [
+      "KaTeX_AMS"
+    ],
+    "↾": [
+      "KaTeX_AMS"
+    ],
+    "↿": [
+      "KaTeX_AMS"
+    ],
+    "⇂": [
+      "KaTeX_AMS"
+    ],
+    "⇃": [
+      "KaTeX_AMS"
+    ],
+    "⇄": [
+      "KaTeX_AMS"
+    ],
+    "⇆": [
+      "KaTeX_AMS"
+    ],
+    "⇇": [
+      "KaTeX_AMS"
+    ],
+    "⇈": [
+      "KaTeX_AMS"
+    ],
+    "⇉": [
+      "KaTeX_AMS"
+    ],
+    "⇊": [
+      "KaTeX_AMS"
+    ],
+    "⇋": [
+      "KaTeX_AMS"
+    ],
+    "⇍": [
+      "KaTeX_AMS"
+    ],
+    "⇎": [
+      "KaTeX_AMS"
+    ],
+    "⇏": [
+      "KaTeX_AMS"
+    ],
+    "⇚": [
+      "KaTeX_AMS"
+    ],
+    "⇛": [
+      "KaTeX_AMS"
+    ],
+    "⇝": [
+      "KaTeX_AMS"
+    ],
+    "⇠": [
+      "KaTeX_AMS"
+    ],
+    "⇢": [
+      "KaTeX_AMS"
+    ],
+    "∁": [
+      "KaTeX_AMS"
+    ],
+    "∔": [
+      "KaTeX_AMS"
+    ],
+    "∡": [
+      "KaTeX_AMS"
+    ],
+    "∢": [
+      "KaTeX_AMS"
+    ],
+    "∤": [
+      "KaTeX_AMS"
+    ],
+    "∦": [
+      "KaTeX_AMS"
+    ],
+    "∴": [
+      "KaTeX_AMS"
+    ],
+    "∵": [
+      "KaTeX_AMS"
+    ],
+    "∽": [
+      "KaTeX_AMS"
+    ],
+    "≁": [
+      "KaTeX_AMS"
+    ],
+    "≂": [
+      "KaTeX_AMS"
+    ],
+    "≆": [
+      "KaTeX_AMS"
+    ],
+    "≊": [
+      "KaTeX_AMS"
+    ],
+    "≎": [
+      "KaTeX_AMS"
+    ],
+    "≏": [
+      "KaTeX_AMS"
+    ],
+    "≑": [
+      "KaTeX_AMS"
+    ],
+    "≒": [
+      "KaTeX_AMS"
+    ],
+    "≓": [
+      "KaTeX_AMS"
+    ],
+    "≖": [
+      "KaTeX_AMS"
+    ],
+    "≗": [
+      "KaTeX_AMS"
+    ],
+    "≜": [
+      "KaTeX_AMS"
+    ],
+    "≦": [
+      "KaTeX_AMS"
+    ],
+    "≧": [
+      "KaTeX_AMS"
+    ],
+    "≨": [
+      "KaTeX_AMS"
+    ],
+    "≩": [
+      "KaTeX_AMS"
+    ],
+    "≬": [
+      "KaTeX_AMS"
+    ],
+    "≮": [
+      "KaTeX_AMS"
+    ],
+    "≯": [
+      "KaTeX_AMS"
+    ],
+    "≰": [
+      "KaTeX_AMS"
+    ],
+    "≱": [
+      "KaTeX_AMS"
+    ],
+    "≲": [
+      "KaTeX_AMS"
+    ],
+    "≳": [
+      "KaTeX_AMS"
+    ],
+    "≶": [
+      "KaTeX_AMS"
+    ],
+    "≷": [
+      "KaTeX_AMS"
+    ],
+    "≼": [
+      "KaTeX_AMS"
+    ],
+    "≽": [
+      "KaTeX_AMS"
+    ],
+    "≾": [
+      "KaTeX_AMS"
+    ],
+    "≿": [
+      "KaTeX_AMS"
+    ],
+    "⊀": [
+      "KaTeX_AMS"
+    ],
+    "⊁": [
+      "KaTeX_AMS"
+    ],
+    "⊈": [
+      "KaTeX_AMS"
+    ],
+    "⊉": [
+      "KaTeX_AMS"
+    ],
+    "⊊": [
+      "KaTeX_AMS"
+    ],
+    "⊋": [
+      "KaTeX_AMS"
+    ],
+    "⊏": [
+      "KaTeX_AMS"
+    ],
+    "⊐": [
+      "KaTeX_AMS"
+    ],
+    "⊚": [
+      "KaTeX_AMS"
+    ],
+    "⊛": [
+      "KaTeX_AMS"
+    ],
+    "⊝": [
+      "KaTeX_AMS"
+    ],
+    "⊞": [
+      "KaTeX_AMS"
+    ],
+    "⊟": [
+      "KaTeX_AMS"
+    ],
+    "⊠": [
+      "KaTeX_AMS"
+    ],
+    "⊡": [
+      "KaTeX_AMS"
+    ],
+    "⊨": [
+      "KaTeX_AMS"
+    ],
+    "⊩": [
+      "KaTeX_AMS"
+    ],
+    "⊪": [
+      "KaTeX_AMS"
+    ],
+    "⊬": [
+      "KaTeX_AMS"
+    ],
+    "⊭": [
+      "KaTeX_AMS"
+    ],
+    "⊮": [
+      "KaTeX_AMS"
+    ],
+    "⊯": [
+      "KaTeX_AMS"
+    ],
+    "⊸": [
+      "KaTeX_AMS"
+    ],
+    "⊺": [
+      "KaTeX_AMS"
+    ],
+    "⊻": [
+      "KaTeX_AMS"
+    ],
+    "⊼": [
+      "KaTeX_AMS"
+    ],
+    "⋇": [
+      "KaTeX_AMS"
+    ],
+    "⋉": [
+      "KaTeX_AMS"
+    ],
+    "⋊": [
+      "KaTeX_AMS"
+    ],
+    "⋋": [
+      "KaTeX_AMS"
+    ],
+    "⋌": [
+      "KaTeX_AMS"
+    ],
+    "⋍": [
+      "KaTeX_AMS"
+    ],
+    "⋎": [
+      "KaTeX_AMS"
+    ],
+    "⋏": [
+      "KaTeX_AMS"
+    ],
+    "⋐": [
+      "KaTeX_AMS"
+    ],
+    "⋑": [
+      "KaTeX_AMS"
+    ],
+    "⋒": [
+      "KaTeX_AMS"
+    ],
+    "⋓": [
+      "KaTeX_AMS"
+    ],
+    "⋔": [
+      "KaTeX_AMS"
+    ],
+    "⋘": [
+      "KaTeX_AMS"
+    ],
+    "⋙": [
+      "KaTeX_AMS"
+    ],
+    "⋚": [
+      "KaTeX_AMS"
+    ],
+    "⋛": [
+      "KaTeX_AMS"
+    ],
+    "⋞": [
+      "KaTeX_AMS"
+    ],
+    "⋟": [
+      "KaTeX_AMS"
+    ],
+    "⋠": [
+      "KaTeX_AMS"
+    ],
+    "⋡": [
+      "KaTeX_AMS"
+    ],
+    "⋦": [
+      "KaTeX_AMS"
+    ],
+    "⋧": [
+      "KaTeX_AMS"
+    ],
+    "⋨": [
+      "KaTeX_AMS"
+    ],
+    "⋩": [
+      "KaTeX_AMS"
+    ],
+    "⋬": [
+      "KaTeX_AMS"
+    ],
+    "⋭": [
+      "KaTeX_AMS"
+    ],
+    "┌": [
+      "KaTeX_AMS"
+    ],
+    "┐": [
+      "KaTeX_AMS"
+    ],
+    "└": [
+      "KaTeX_AMS"
+    ],
+    "┘": [
+      "KaTeX_AMS"
+    ],
+    "✓": [
+      "KaTeX_AMS"
+    ],
+    "⩞": [
+      "KaTeX_AMS"
+    ],
+    "⩽": [
+      "KaTeX_AMS"
+    ],
+    "⩾": [
+      "KaTeX_AMS"
+    ],
+    "⪅": [
+      "KaTeX_AMS"
+    ],
+    "⪆": [
+      "KaTeX_AMS"
+    ],
+    "⪇": [
+      "KaTeX_AMS"
+    ],
+    "⪈": [
+      "KaTeX_AMS"
+    ],
+    "⪉": [
+      "KaTeX_AMS"
+    ],
+    "⪊": [
+      "KaTeX_AMS"
+    ],
+    "⪋": [
+      "KaTeX_AMS"
+    ],
+    "⪌": [
+      "KaTeX_AMS"
+    ],
+    "⪕": [
+      "KaTeX_AMS"
+    ],
+    "⪖": [
+      "KaTeX_AMS"
+    ],
+    "⪵": [
+      "KaTeX_AMS"
+    ],
+    "⪶": [
+      "KaTeX_AMS"
+    ],
+    "⪷": [
+      "KaTeX_AMS"
+    ],
+    "⪸": [
+      "KaTeX_AMS"
+    ],
+    "⪹": [
+      "KaTeX_AMS"
+    ],
+    "⪺": [
+      "KaTeX_AMS"
+    ],
+    "⫅": [
+      "KaTeX_AMS"
+    ],
+    "⫆": [
+      "KaTeX_AMS"
+    ],
+    "⫋": [
+      "KaTeX_AMS"
+    ],
+    "⫌": [
+      "KaTeX_AMS"
+    ]
+  }
+}

@@ -210,10 +210,11 @@ Export(Open("observation.json"), "observation.html")
 ~~~python
 from textengine import Assets, Render, Text
 
-host_assets = str(Assets())  # include once before mounting the fragments
+host_assets = str(Assets())  # complete runtime and fonts, once per host
 first = str(Render(Text("First"), assets=False))
 second = str(Render(Text("Second"), assets=False))
-# Your host owns placement; TextEngine owns only its component DOM.
+# AssetParams(fonts="document", formats="woff2") keeps only the fonts that component uses.
+# Await TextEngineRuntime.whenReady(root, {acceptsInput: true}), then handle.focus(), before typing.
 ~~~
 
 ~~~r
@@ -263,11 +264,12 @@ equivalent R/Python content, responsive appearance, native editing, and persiste
 - Custom fonts must be installed or explicitly supplied by the host.
 - R/Python values do not automatically synchronize with an independently open browser.
 - Clipboard requires a focused browser tab, permission, and a secure context (localhost qualifies).
-- Render is self-contained by default. Load `Assets()` once and use `Render(component, assets=False)` (R: `FALSE`) to share the runtime and fonts.
+- Render is self-contained by default. Load `Assets()` once and use `Render(component, assets=False)` (R: `FALSE`) to share the runtime and fonts. `AssetParams(fonts="document", formats="woff2")` embeds only the mathematics fonts that component uses.
+- Await `TextEngineRuntime.whenReady(element, {acceptsInput: true})` and call `focus()` before the host sends keystrokes.
 - Hosts must integrate trusted runtime assets with their normal CSP. Arbitrary HTML/JavaScript
   is not a content type. Linked HTTPS images remain network-dependent.
 - Version 3 is the current persistence contract; obsolete private version 1/2 files refuse.
 - Verification uses Windows R 4.5.2, Python 3.12, and Chrome. Cross-platform and assistive
   technology certification are not claimed.
 
-See [final closure evidence](docs/qualification/FINAL-CLOSURE.md) and [earlier qualification](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.
+See [final closure evidence](docs/qualification/FINAL-CLOSURE.md), [asset and readiness measurements](docs/qualification/ASSET-READINESS.md), and [earlier qualification](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.

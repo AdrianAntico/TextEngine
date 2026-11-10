@@ -21,14 +21,15 @@ No arbitrary JSON/configuration dictionary is required for authoring.
 | spanStyle | Span(..., StyleParams=...) |
 | component presentation | TypographyParams, StyleParams, ThemeParams, FontAxisParams |
 | editing controls | EditorParams; native browser toolbar/properties and Tiptap editor |
+| editor readiness | `TextEngineRuntime.whenReady`, `textengine:ready`, `ready`, `acceptsInput`, `focus` |
 | animation | AnimationParams and browser Animation operation |
-| shared assets/embedding | Assets, Render, public JS mount |
+| shared assets/embedding | Assets, Render, AssetParams, public JS mount |
 | retained/targeted edits | Update; same supported native actions through browser handle |
 | host exchange/readback | Inspect; Open(decoded snapshot); explicit host transport |
 | persistence/delivery | Save, Open, Export; fresh-process R/Python restoration |
 | discovery/help | Discover, explicit R formals/help and Python signatures/docstrings |
 
-R and Python export the same 31 operation/configuration names. Schema coverage is not a claim
+R and Python export the same 32 operation/configuration names. Schema coverage is not a claim
 that every possible content combination has been runtime-tested. Installed tests and browser
 witnesses cover the maintained six studies, an all-content component, native editing/clipboard,
 responsive styling, lifecycle/security, and one authenticated TableEngine coexistence host.

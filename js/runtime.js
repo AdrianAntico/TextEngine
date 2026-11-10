@@ -123,12 +123,26 @@ const Image=custom('image',{atom:true,tag:'figure',render:(n,a)=>['figure',a,['i
 function element(tag,attrs={},text){const e=document.createElement(tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
 function download(name,content,type){const blob=new Blob([content],{type}),a=element('a',{download:name,href:URL.createObjectURL(blob)});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
+export function whenReady(root,options){
+ if(!(root instanceof HTMLElement))fail('Readiness requires an HTMLElement');
+ if(options==null)options={};
+ if(typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(key=>key!=='acceptsInput')||(Object.hasOwn(options,'acceptsInput')&&typeof options.acceptsInput!=='boolean'))fail('Invalid readiness options');
+ const needInput=options.acceptsInput===true;
+ function live(){const api=root.textEngine;if(!api||api.ready!==true)return null;if(needInput&&api.acceptsInput!==true)return null;return api;}
+ return new Promise(resolve=>{
+  let settled=false;
+  function finish(){if(settled)return;const api=live();if(!api)return;settled=true;root.removeEventListener('textengine:ready',onReady);resolve(api);}
+  function onReady(){queueMicrotask(finish);}
+  root.addEventListener('textengine:ready',onReady);
+  queueMicrotask(finish);
+ });
+}
 export function mount(root,documentValue){
  if(!(root instanceof HTMLElement))fail('Mount requires an HTMLElement');
  if(root.textEngine||root.childNodes.length)fail('Mount requires an empty, unmounted element');
  const originalAttributes=[...root.attributes].map(a=>[a.name,a.value]);
  let envelope=clone(validate(documentValue)),revision=0,editor,status;
- let destroyed=false;
+ let destroyed=false,ready=false,acceptsInput=false;
  const scope='te-'+crypto.randomUUID();
  root.classList.add('textengine-component');root.dataset.componentId=envelope.id;
  const bar=element('header',{class:'textengine-bar'}),toolbar=element('div',{class:'textengine-toolbar',role:'toolbar','aria-label':'Text component tools'});
@@ -211,8 +225,20 @@ export function mount(root,documentValue){
  else if(action==='remove')a.splice(i,1);
  else if(action==='move'){if(target===before)fail('Invalid move destination');const [n]=a.splice(i,1),dest=find(d.content,before);if(!dest)fail('Unknown or descendant destination');dest[0].splice(dest[1],0,n);}
  else fail('Unsupported action');validate(d);return d;}
+ const requestReady=whenReady;
+ function signalReady(){
+  if(destroyed)return;
+  const next=!!envelope.editor.editable;
+  const changed=!ready||acceptsInput!==next;
+  ready=true;acceptsInput=next;api.ready=true;api.acceptsInput=next;
+  if(changed)root.dispatchEvent(new CustomEvent('textengine:ready',{detail:{id:envelope.id,revision,ready:true,acceptsInput:next},bubbles:true}));
+ }
  const api={
  editor,
+ ready:false,
+ acceptsInput:false,
+ focus(){if(destroyed)fail('Component was destroyed');if(!ready)fail('Editor is not ready');editor.view.focus();return acceptsInput;},
+ whenReady(options){if(destroyed)fail('Component was destroyed');return requestReady(root,options);},
  Inspect:()=>({revision,document:snapshot(),selection:{from:editor.state.selection.from,to:editor.state.selection.to},engine:'Tiptap 3.33.0'}),
  Update:(target,content=null,action='replace',before=null)=>{
  if(target===null){
@@ -220,7 +246,7 @@ export function mount(root,documentValue){
    const next=clone(snapshot()),keys={TypographyParams:'typography',StyleParams:'style',ThemeParams:'theme',EditorParams:'editor',AnimationParams:'animation'};
    if(!content||!Object.keys(content).length)fail('Use named Params configuration');
    for(const [k,v] of Object.entries(content)){if(!keys[k])fail('Unknown configuration '+k);next[keys[k]]=clone(v);}
-   validate(next);envelope=next;editor.setEditable(next.editor.editable,false);revision++;applyAppearance();toolbarState();animate();emit('configuration');return {status:'applied',revision};
+   validate(next);envelope=next;editor.setEditable(next.editor.editable,false);revision++;applyAppearance();toolbarState();animate();emit('configuration');signalReady();return {status:'applied',revision};
  }
 
  scalar(target,'id');if(!['replace','before','after','remove','move'].includes(action))fail('Unsupported action');
@@ -234,14 +260,14 @@ export function mount(root,documentValue){
  editor.view.dispatch(tr);inspector();return {status:'applied',revision,target};
  },
  Animation:(command='play')=>{if(destroyed)fail('Component was destroyed');if(command==='pause'){for(const a of animations)a.pause();return {status:'paused'};}if(!['play','stop'].includes(command))fail('Unknown animation command');return animate(command);},
- Destroy:()=>{if(destroyed)return;animate('stop');motion.removeEventListener('change',onMotion);root.dispatchEvent(new CustomEvent('textengine:destroy',{detail:{id:envelope.id,revision},bubbles:true}));editor.destroy();root.replaceChildren();delete root.textEngine;for(const a of [...root.attributes])root.removeAttribute(a.name);for(const [k,v]of originalAttributes)root.setAttribute(k,v);destroyed=true;},
+ Destroy:()=>{if(destroyed)return;animate('stop');motion.removeEventListener('change',onMotion);destroyed=true;ready=false;acceptsInput=false;api.ready=false;api.acceptsInput=false;root.dispatchEvent(new CustomEvent('textengine:destroy',{detail:{id:envelope.id,revision},bubbles:true}));editor.destroy();root.replaceChildren();delete root.textEngine;for(const a of [...root.attributes])root.removeAttribute(a.name);for(const [k,v]of originalAttributes)root.setAttribute(k,v);},
  Save:()=>{const value=snapshot();download('document.textengine.json',JSON.stringify(value,null,2),'application/json');say('Downloaded document JSON');return value;},
- Open:(value)=>{if(destroyed)fail('Component was destroyed');const next=clone(typeof value==='string'?parseJSON(value):validate(value));const native=editor.schema.nodeFromJSON(next.content);native.check();envelope=next;editor.view.updateState(EditorState.create({schema:editor.schema,doc:native,plugins:editor.state.plugins}));revision++;editor.setEditable(next.editor.editable,false);applyAppearance();renderNavigation();inspector();toolbarState();animate();emit('open');say('Reopened component');return {status:'opened',revision};},
+ Open:(value)=>{if(destroyed)fail('Component was destroyed');const next=clone(typeof value==='string'?parseJSON(value):validate(value));const native=editor.schema.nodeFromJSON(next.content);native.check();envelope=next;editor.view.updateState(EditorState.create({schema:editor.schema,doc:native,plugins:editor.state.plugins}));revision++;editor.setEditable(next.editor.editable,false);applyAppearance();renderNavigation();inspector();toolbarState();animate();emit('open');signalReady();say('Reopened component');return {status:'opened',revision};},
  Export:()=>{
  const css=document.querySelector('[data-textengine-assets="style"]'),runtime=document.querySelector('[data-textengine-assets="runtime"]');
  if(!css?.textContent||!runtime?.textContent)fail('Standalone assets unavailable; use the host package Export operation');
  const wrapper=element('div',{class:'textengine-embed'}),style=element('style',{'data-textengine-assets':'style'}),container=element('div',{'data-te-mount':''}),value=element('script',{type:'application/json','data-te-value':''}),script=element('script',{'data-textengine-assets':'runtime'}),boot=element('script');
- style.textContent=css.textContent;value.textContent=JSON.stringify(snapshot()).replaceAll('<','\\u003c');script.textContent=runtime.textContent;
+ style.textContent=css.textContent;for(const name of ['data-textengine-font-families','data-textengine-font-formats']){const value=css.getAttribute(name);if(value)style.setAttribute(name,value);}value.textContent=JSON.stringify(snapshot()).replaceAll('<','\\u003c');script.textContent=runtime.textContent;
  boot.textContent="(()=>{const w=document.currentScript.closest('.textengine-embed');TextEngineRuntime.mount(w.querySelector('[data-te-mount]'),JSON.parse(w.querySelector('[data-te-value]').textContent));})();";
  wrapper.append(style,script,container,value,boot);download('component.html','<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body>'+wrapper.outerHTML+'</body></html>','text/html');say('Downloaded component HTML');
  },
@@ -271,5 +297,5 @@ export function mount(root,documentValue){
  }
  for(const type of ['beforeinput','keydown','paste','cut','copy'])host.addEventListener(type,synchronizeSelection,true);
 
- root.textEngine=api;applyAppearance();renderNavigation();inspector();toolbarState();animate();return api;
+ root.textEngine=api;applyAppearance();renderNavigation();inspector();toolbarState();animate();signalReady();return api;
 }

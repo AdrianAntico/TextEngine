@@ -66,6 +66,10 @@ class AnimationParams:
 class ThemeParams:
     mode: str = "paper"
     accent: str | None = None
+@dataclass(frozen=True)
+class AssetParams:
+    fonts: str = "full"
+    formats: str = "all"
 
 _SCHEMA=json.loads(files(__package__).joinpath('assets/schema.json').read_text(encoding='utf-8'))
 def _fail(message): raise ValueError('TEXTENGINE: '+message)
@@ -286,25 +290,157 @@ class ComponentHTML:
     def _repr_html_(self):return self.html
 
 _BOOTSTRAP = """(()=>{const w=document.currentScript.closest('.textengine-embed');if(!globalThis.TextEngineRuntime)throw Error('TEXTENGINE: Load Assets() once before shared fragments');TextEngineRuntime.mount(w.querySelector('[data-te-mount]'),TextEngineRuntime.parseJSON(w.querySelector('[data-te-value]').textContent));})();"""
+_MATH_COMMAND = re.compile(r'\\([A-Za-z@]+)')
+_FONT_FACE = re.compile(r'@font-face\{.*?\}')
+_FONT_SOURCE = re.compile(r'url\(data:font/[^)]+\) format\("(woff2|woff|truetype)"\)')
+_ASSET_CACHE = {}
 
-def Assets():
-    assets=files(__package__).joinpath('assets')
-    css=assets.joinpath('style.css').read_text(encoding='utf-8')
-    runtime=assets.joinpath('runtime.js').read_text(encoding='utf-8').replace('</script','<\\\\/script')
-    return ComponentHTML('<style data-textengine-assets="style">'+css+'</style><script data-textengine-assets="runtime">'+runtime+'</script>')
+def _math_table():
+    if 'math' not in _ASSET_CACHE:
+        _ASSET_CACHE['math'] = json.loads(files(__package__).joinpath('assets/math-fonts.json').read_text(encoding='utf-8'))
+    return _ASSET_CACHE['math']
 
-def Render(document,assets=True):
-    _scalar(assets,'boolean');d=_validate(deepcopy(document))
-    payload=json.dumps(d,ensure_ascii=True,allow_nan=False).replace('<',chr(92)+'u003c').replace('>',chr(92)+'u003e').replace('&',chr(92)+'u0026')
-    return ComponentHTML('<div class="textengine-embed">'+(str(Assets()) if assets else '')+'<div data-te-mount></div><script type="application/json" data-te-value>'+payload+'</script><script>'+_BOOTSTRAP+'</script></div>')
+def _style_parts():
+    if 'css' not in _ASSET_CACHE:
+        css = files(__package__).joinpath('assets/style.css').read_text(encoding='utf-8')
+        marker = '.textengine-component{--accent:'
+        index = css.find(marker)
+        if index < 0: _fail('Bundled stylesheet is missing component rules')
+        _ASSET_CACHE.update(css=css, katex=css[:index], component=css[index:], runtime=files(__package__).joinpath('assets/runtime.js').read_text(encoding='utf-8'))
+    return _ASSET_CACHE
 
-def Export(document,path):
-    d=_validate(deepcopy(document))
-    body='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(d['title'])+'</title><body>'+str(Render(d))+'</body></html>'
-    Path(path).write_text(body,encoding='utf-8');return str(path)
+def _checked_assets(value):
+    if value is None: return AssetParams()
+    if not isinstance(value, AssetParams): _fail('Use AssetParams with named arguments')
+    if value.fonts not in ('full', 'document', 'none'): _fail('AssetParams fonts must be full, document, or none')
+    if value.formats not in ('all', 'woff2'): _fail('AssetParams formats must be all or woff2')
+    return value
+
+def _expand_math(latex, macros):
+    used = set()
+    for _ in range(40):
+        changed = False
+        out = []
+        index = 0
+        while index < len(latex):
+            if latex[index] == '\\':
+                match = _MATH_COMMAND.match(latex, index)
+                if match:
+                    name = match.group(1)
+                    if name in macros and name not in used:
+                        used.add(name); out.append(macros[name]); changed = True
+                    else:
+                        out.append(match.group(0))
+                    index = match.end()
+                    continue
+                nxt = latex[index + 1] if index + 1 < len(latex) else ''
+                if nxt in macros and nxt not in used:
+                    used.add(nxt); out.append(macros[nxt]); changed = True
+                    index += 2
+                    continue
+                out.append('\\')
+                index += 1
+                continue
+            char = latex[index]
+            if ord(char) > 127 and char in macros and char not in used:
+                used.add(char); out.append(macros[char]); changed = True
+            else:
+                out.append(char)
+            index += 1
+        latex = ''.join(out)
+        if not changed: return latex
+    return None
+
+def _math_latex(document):
+    found = []
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get('type') in ('inlineMath', 'blockMath'): found.append(node.get('attrs', {}).get('latex') or '')
+            for child in node.get('content') or []: walk(child)
+        elif isinstance(node, list):
+            for child in node: walk(child)
+    if document is not None: walk(document.get('content'))
+    return found
+
+def _required_families(document):
+    table = _math_table()
+    latexes = _math_latex(document)
+    if not latexes: return []
+    base, sizes, ams = set(table['baseCommands']), set(table['sizeCommands']), set(table['amsCommands'])
+    fonts, macros = table['fontCommands'], table['macros']
+    unicode_base, unicode_fonts = set(table['unicodeBase']), table['unicodeFonts']
+    chosen, need_size = set(table['mathFamilies']), False
+    for raw in latexes:
+        latex = _expand_math(raw, macros)
+        if latex is None: return list(table['families'])
+        for char in latex:
+            if ord(char) < 128: continue
+            if char in unicode_fonts: chosen.update(unicode_fonts[char])
+            elif char in unicode_base or char in macros: continue
+            else: return list(table['families'])
+        for name in _MATH_COMMAND.findall(latex):
+            if name in fonts: chosen.update(fonts[name])
+            elif name in ams: chosen.add('KaTeX_AMS')
+            elif name in base or name in macros or name in sizes: pass
+            else: return list(table['families'])
+            if name in sizes: need_size = True
+    if need_size: chosen.update(table['sizeFamilies'])
+    return [family for family in table['families'] if family in chosen]
+
+def _filter_katex(katex, families, formats):
+    wanted, allowed = set(families), set(formats)
+    out, position = [], 0
+    for match in _FONT_FACE.finditer(katex):
+        out.append(katex[position:match.start()])
+        block = match.group(0)
+        family = re.search(r'font-family:([^;}]+)', block)
+        family = family.group(1).strip().strip('"') if family else ''
+        if family in wanted:
+            selected = [source.group(0) for source in _FONT_SOURCE.finditer(block) if source.group(1) in allowed]
+            if selected: out.append(block[:block.find('src:')] + 'src:' + ','.join(selected) + '}')
+        position = match.end()
+    out.append(katex[position:])
+    return ''.join(out)
+
+def _select_style(document, params):
+    parts = _style_parts()
+    if params.fonts == 'full' and params.formats == 'all': return parts['css'], 'full', 'all'
+    if params.fonts == 'none': return parts['component'], 'none', 'none'
+    if params.fonts == 'full':
+        families, label = list(_math_table()['families']), 'full'
+    else:
+        families = _required_families(document)
+        label = 'none' if not families else ' '.join(families)
+    if not families: return parts['component'], 'none', 'none'
+    formats = ('woff2', 'woff', 'truetype') if params.formats == 'all' else ('woff2',)
+    return _filter_katex(parts['katex'], families, formats) + parts['component'], label, params.formats
+
+def _asset_html(document, params):
+    css, families, formats = _select_style(document, params)
+    runtime = _style_parts()['runtime'].replace('</script', '<\\\\/script')
+    return '<style data-textengine-assets="style" data-textengine-font-families="'+families+'" data-textengine-font-formats="'+formats+'">'+css+'</style><script data-textengine-assets="runtime">'+runtime+'</script>'
+
+def Assets(document=None, AssetParams=None):
+    params = _checked_assets(AssetParams)
+    if document is not None: document = _validate(deepcopy(document))
+    if params.fonts == 'document' and document is None: _fail("fonts='document' requires the component whose assets are required")
+    if params.fonts == 'none' and _math_latex(document): _fail('fonts=none omits mathematical fonts required by this component')
+    return ComponentHTML(_asset_html(document, params))
+
+def Render(document, assets=True, AssetParams=None):
+    _scalar(assets, 'boolean')
+    if AssetParams is not None and assets is not True: _fail('AssetParams applies when assets are included')
+    d = _validate(deepcopy(document))
+    payload = json.dumps(d, ensure_ascii=True, allow_nan=False).replace('<', chr(92)+'u003c').replace('>', chr(92)+'u003e').replace('&', chr(92)+'u0026')
+    return ComponentHTML('<div class="textengine-embed">'+( _asset_html(d, _checked_assets(AssetParams)) if assets else '')+'<div data-te-mount></div><script type="application/json" data-te-value>'+payload+'</script><script>'+_BOOTSTRAP+'</script></div>')
+
+def Export(document, path, AssetParams=None):
+    d = _validate(deepcopy(document))
+    body = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(d['title'])+'</title><body>'+str(Render(d, AssetParams=AssetParams))+'</body></html>'
+    Path(path).write_text(body, encoding='utf-8'); return str(path)
 
 def Discover(operation=None):
-    names=['Text','Paragraph','Break','Rule','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','Assets','Render','Update','Inspect','Save','Open','Export']
+    names=['Text','Paragraph','Break','Rule','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','AssetParams','Assets','Render','Update','Inspect','Save','Open','Export']
     if operation is not None and operation not in names:_fail('Unknown operation')
     return {n:str(inspect.signature(globals()[n])) for n in names if operation is None or n==operation}
 __all__=list(Discover())+['Discover']
@@ -336,11 +472,12 @@ _HELP = {
 "Inspect":"Return a detached component value plus stable node identities. This reads retained Python state, not an independently open browser.",
 "Save":"Validate and write the structured TextEngine JSON component in UTF-8. Use browser Save to capture browser edits first.",
 "Open":"Restore a validated, detached component from a file path or decoded browser snapshot. Files reject duplicate keys and malformed structure.",
-"Assets":"Return bundled CSS/runtime HTML once per host. Render(component, assets=False) emits lightweight fragments; load Assets before mounting them.",
-"Render":"Return embeddable HTML with component-scoped styles and independent editor instances.",
+"AssetParams":"Select the font files and formats embedded by Assets, Render, and Export. fonts is full, document, or none. formats is all or woff2. full with all is the portable default. document keeps only the KaTeX families required by the supplied component. none is prose and code without mathematics. The editor runtime stays complete.",
+"Assets":"Return trusted runtime and stylesheet HTML. AssetParams selects font files. fonts='document' requires the component. Render(component, assets=False) emits a lightweight fragment; load Assets before mounting it.",
+"Render":"Return embeddable HTML with an independent editor. The default includes the full stylesheet. Pass AssetParams to embed only the fonts that component needs.",
 "FontAxisParams":"One supplied four-character OpenType variation axis and finite value. The caller provides an installed or host-loaded variable font; no font is downloaded.",
 "AnimationParams":"Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.",
-"Export":"Write standalone component HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.",
+"Export":"Write standalone component HTML. The default embeds the full stylesheet so later notation still has glyphs. Pass the same AssetParams used for hosting to keep a smaller file; a family absent from that file is not added during later editing.",
 "Discover":"Return actual public signatures, optionally for one named operation. No source inspection is required."
 }
 for _name,_help in _HELP.items():globals()[_name].__doc__=_help

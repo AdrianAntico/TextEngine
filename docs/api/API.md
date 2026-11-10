@@ -186,21 +186,29 @@ AnimationParams(enabled: 'bool' = False, effect: 'str' = 'fade', duration: 'int'
 
 Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.
 
+## AssetParams
+
+~~~python
+AssetParams(fonts: 'str' = 'full', formats: 'str' = 'all') -> None
+~~~
+
+Select the font files and formats embedded by Assets, Render, and Export. fonts is full, document, or none. formats is all or woff2. full with all is the portable default. document keeps only the KaTeX families required by the supplied component. none is prose and code without mathematics. The editor runtime stays complete.
+
 ## Assets
 
 ~~~python
-Assets()
+Assets(document=None, AssetParams=None)
 ~~~
 
-Return bundled CSS/runtime HTML once per host. Render(component, assets=False) emits lightweight fragments; load Assets before mounting them.
+Return trusted runtime and stylesheet HTML. AssetParams selects font files. fonts='document' requires the component. Render(component, assets=False) emits a lightweight fragment; load Assets before mounting it.
 
 ## Render
 
 ~~~python
-Render(document, assets=True)
+Render(document, assets=True, AssetParams=None)
 ~~~
 
-Return embeddable HTML with component-scoped styles and independent editor instances.
+Return embeddable HTML with an independent editor. The default includes the full stylesheet. Pass AssetParams to embed only the fonts that component needs.
 
 ## Update
 
@@ -237,10 +245,10 @@ Restore a validated, detached component from a file path or decoded browser snap
 ## Export
 
 ~~~python
-Export(document, path)
+Export(document, path, AssetParams=None)
 ~~~
 
-Write standalone component HTML with bundled editor, highlighting, KaTeX and fonts. HTTPS image resources remain external.
+Write standalone component HTML. The default embeds the full stylesheet so later notation still has glyphs. Pass the same AssetParams used for hosting to keep a smaller file; a family absent from that file is not added during later editing.
 
 ## Discover
 

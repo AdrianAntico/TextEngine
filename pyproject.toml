@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "textengine"
-version = "2.1.0"
+version = "2.2.0"
 description = "Structured scientific text, editing and standalone presentation"
 requires-python = ">=3.10"
 [tool.setuptools]

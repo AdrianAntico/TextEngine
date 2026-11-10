@@ -8,11 +8,15 @@ URLs, lists private files, or executes user code. Relative paths, device names a
 symlink targets refuse. Inspect/file updates do not see unsent browser edits.
 
 Load Assets() once, then Render(component, assets=False) for independent fragments
-(R: assets=FALSE). Hosts own layout, authentication, transport and storage. Each
-mounted root exposes .textEngine with Inspect, Update, Open, Save, Export, Theme,
-Animation and Destroy. Native revisions and textengine:change/destroy belong to
-that mounted instance. Pass its validated readback to the package or MCP Save;
-never describe a retained-file digest as an actual native editor revision.
+(R: assets=FALSE). AssetParams(fonts="document"|"full"|"none", formats="all"|"woff2")
+selects KaTeX font files; the default remains the complete stylesheet. Hosts own layout,
+authentication, transport and storage. Each mounted root exposes .textEngine with
+Inspect, Update, Open, Save, Export, Theme, Animation, Destroy, ready, acceptsInput,
+focus, and whenReady. Await TextEngineRuntime.whenReady(element, {acceptsInput: true})
+and call focus() before sending keystrokes. Native revisions and
+textengine:change/ready/destroy belong to that mounted instance. Pass its validated
+readback to the package or MCP Save; never describe a retained-file digest as an
+actual native editor revision.
 
 The Python MCP adapter does not execute R. R agents use Discover(), public native
 constructors, Update, Inspect and Save/Open/Export. Portable files support exchange;

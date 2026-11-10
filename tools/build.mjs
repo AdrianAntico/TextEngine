@@ -11,4 +11,4 @@ let notices='Pinned dependencies in package-lock.json. Tiptap, ProseMirror, KaTe
 import {readdirSync,statSync} from 'node:fs';
 function walk(dir){for(const e of readdirSync(dir)){const path=dir+'/'+e;if(e==='node_modules'&&dir!=='node_modules')continue;if(statSync(path).isDirectory())walk(path);else if(/^(license|copying)(\.|$)/i.test(e))notices+='\n--- '+path+' ---\n'+requireText(path);}}
 import {readFileSync} from 'node:fs';function requireText(p){return readFileSync(p,'utf8');}walk('node_modules');
-for(const dir of ['inst/assets','python/textengine/assets']){await writeFile(dir+'/style.css',css);await copyFile('build/runtime.js',dir+'/runtime.js');await copyFile('schema.json',dir+'/schema.json');await writeFile(dir+'/THIRD-PARTY.txt',notices);}
+for(const dir of ['inst/assets','python/textengine/assets']){await writeFile(dir+'/style.css',css);await copyFile('build/runtime.js',dir+'/runtime.js');await copyFile('schema.json',dir+'/schema.json');await copyFile('math-fonts.json',dir+'/math-fonts.json');await writeFile(dir+'/THIRD-PARTY.txt',notices);}

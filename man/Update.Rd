@@ -5,7 +5,7 @@
 \usage{Update (document, target = NULL, content = NULL, action = "replace", before = NULL,
     TypographyParams = NULL, EditorParams = NULL, ThemeParams = NULL, StyleParams = NULL,
     AnimationParams = NULL) }
-\arguments{\item{document}{Named configuration or content value; see Discover() and the package README.}
+\arguments{\item{document}{A validated TextEngine component.}
 \item{target}{Existing stable node identity.}
 \item{content}{Plain text, inline nodes or block nodes as appropriate.}
 \item{action}{One of replace, before, after, remove or move.}
