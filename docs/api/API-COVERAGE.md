@@ -27,9 +27,10 @@ No arbitrary JSON/configuration dictionary is required for authoring.
 | retained/targeted edits | Update; same supported native actions through browser handle |
 | host exchange/readback | Inspect; Open(decoded snapshot); explicit host transport |
 | persistence/delivery | Save, Open, Export; fresh-process R/Python restoration |
+| editable slides | PptxFrameParams, SlideExportParams, SlideTargetParams, AddToSlide, Export(format="pptx") |
 | discovery/help | Discover, explicit R formals/help and Python signatures/docstrings |
 
-R and Python export the same 32 operation/configuration names. Schema coverage is not a claim
+R and Python export the same 36 operation/configuration names. Schema coverage is not a claim
 that every possible content combination has been runtime-tested. Installed tests and browser
 witnesses cover the maintained six studies, an all-content component, native editing/clipboard,
 responsive styling, lifecycle/security, and one authenticated TableEngine coexistence host.

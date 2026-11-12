@@ -265,6 +265,7 @@ equivalent R/Python content, responsive appearance, native editing, and persiste
 - R/Python values do not automatically synchronize with an independently open browser.
 - Clipboard requires a focused browser tab, permission, and a secure context (localhost qualifies).
 - Render is self-contained by default. Load `Assets()` once and use `Render(component, assets=False)` (R: `FALSE`) to share the runtime and fonts. `AssetParams(fonts="document", formats="woff2")` embeds only the mathematics fonts that component uses.
+- `Export(component, "note.pptx")` or `Export(..., format="pptx")` writes one editable 16:9 slide after `pip install textengine[slides]`. `.html` is unchanged. Metric values are copied as text. LibreOffice can open the file; that is not Microsoft PowerPoint acceptance.
 - Await `TextEngineRuntime.whenReady(element, {acceptsInput: true})` and call `focus()` before the host sends keystrokes.
 - Hosts must integrate trusted runtime assets with their normal CSP. Arbitrary HTML/JavaScript
   is not a content type. Linked HTTPS images remain network-dependent.

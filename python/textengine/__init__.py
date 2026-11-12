@@ -70,9 +70,88 @@ class ThemeParams:
 class AssetParams:
     fonts: str = "full"
     formats: str = "all"
+@dataclass(frozen=True)
+class PptxFrameParams:
+    """Component box in English Metric Units. Integers only."""
+    left: int
+    top: int
+    width: int
+    height: int
+    def __post_init__(self):
+        _validate_frame(self, "frame")
+@dataclass(frozen=True)
+class SlideExportParams:
+    """How much of a component becomes native PowerPoint objects."""
+    fallback: str = "picture"
+    picture: str | None = None
+    title: bool = False
+    caption: bool = False
+    alt_text: str | None = None
+    values: str = "display"
+    sidecar: bool = True
+    def __post_init__(self):
+        _validate_slide_export(self, "SlideExportParams")
+@dataclass(frozen=True)
+class SlideTargetParams:
+    """An existing deck and a zero-based slide index."""
+    path: str
+    index: int
+    def __post_init__(self):
+        _validate_slide_target(self, "SlideTargetParams")
 
 _SCHEMA=json.loads(files(__package__).joinpath('assets/schema.json').read_text(encoding='utf-8'))
 def _fail(message): raise ValueError('TEXTENGINE: '+message)
+def _slide_fail(code, component_id, part, detail):
+    raise ValueError(f"{code}: {component_id}: {part}: {detail}")
+def _validate_frame(frame, component_id):
+    if not isinstance(frame, PptxFrameParams):
+        _slide_fail("SLIDES_FRAME", component_id, "PptxFrameParams", "Use PptxFrameParams with named arguments")
+    for part in ("left", "top", "width", "height"):
+        value = getattr(frame, part)
+        if type(value) is not int:
+            _slide_fail("SLIDES_FRAME", component_id, part, "integers in EMU are required")
+    if frame.left < 0:
+        _slide_fail("SLIDES_FRAME", component_id, "left", "left and top must be zero or positive")
+    if frame.top < 0:
+        _slide_fail("SLIDES_FRAME", component_id, "top", "left and top must be zero or positive")
+    if frame.width <= 0:
+        _slide_fail("SLIDES_FRAME", component_id, "width", "width and height must be greater than zero")
+    if frame.height <= 0:
+        _slide_fail("SLIDES_FRAME", component_id, "height", "width and height must be greater than zero")
+    return frame
+def _validate_slide_export(options, component_id):
+    if options is None:
+        options = SlideExportParams()
+    if not isinstance(options, SlideExportParams):
+        _slide_fail("SLIDES_UNSUPPORTED", component_id, "SlideExportParams", "Use SlideExportParams with named arguments")
+    if type(options.fallback) is not str or options.fallback not in ("picture", "refuse"):
+        _slide_fail("SLIDES_UNSUPPORTED", component_id, "fallback", "expected picture or refuse")
+    if options.picture is not None and type(options.picture) is not str:
+        _slide_fail("SLIDES_PICTURE_REQUIRED", component_id, "picture", "path to a PNG is required")
+    if type(options.title) is not bool or type(options.caption) is not bool or type(options.sidecar) is not bool:
+        _slide_fail("SLIDES_UNSUPPORTED", component_id, "title", "title, caption, and sidecar must be booleans")
+    if options.alt_text is not None and type(options.alt_text) is not str:
+        _slide_fail("SLIDES_UNSUPPORTED", component_id, "alt_text", "alt_text must be a string or null")
+    if type(options.values) is not str or options.values not in ("display", "exact"):
+        _slide_fail("SLIDES_UNSUPPORTED", component_id, "values", "expected display or exact")
+    return options
+def _validate_slide_target(target, component_id):
+    if not isinstance(target, SlideTargetParams):
+        _slide_fail("SLIDES_TARGET", component_id, "SlideTargetParams", "Use SlideTargetParams with named arguments")
+    if type(target.path) is not str or not target.path.lower().endswith(".pptx"):
+        _slide_fail("SLIDES_TARGET", component_id, "path", "an existing .pptx path is required")
+    if type(target.index) is not int or target.index < 0:
+        _slide_fail("SLIDES_TARGET", component_id, "index", "a zero-based integer is required")
+    return target
+def _export_format(path, format):
+    if format is None:
+        suffix = Path(path).suffix.lower()
+        if suffix == ".html": return "html"
+        if suffix == ".pptx": return "pptx"
+        _fail("Export format is html or pptx; the extension did not select one")
+    if type(format) is not str or format not in ("html", "pptx"):
+        _fail("Export format is html or pptx")
+    return format
 def _obj(value,cls):
     if not isinstance(value,cls): _fail('Use '+cls.__name__+' with named arguments')
     out=asdict(value)
@@ -434,13 +513,25 @@ def Render(document, assets=True, AssetParams=None):
     payload = json.dumps(d, ensure_ascii=True, allow_nan=False).replace('<', chr(92)+'u003c').replace('>', chr(92)+'u003e').replace('&', chr(92)+'u0026')
     return ComponentHTML('<div class="textengine-embed">'+( _asset_html(d, _checked_assets(AssetParams)) if assets else '')+'<div data-te-mount></div><script type="application/json" data-te-value>'+payload+'</script><script>'+_BOOTSTRAP+'</script></div>')
 
-def Export(document, path, AssetParams=None):
-    d = _validate(deepcopy(document))
-    body = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(d['title'])+'</title><body>'+str(Render(d, AssetParams=AssetParams))+'</body></html>'
-    Path(path).write_text(body, encoding='utf-8'); return str(path)
+def Export(document, path, AssetParams=None, format=None, PptxFrameParams=None, SlideExportParams=None):
+    chosen = _export_format(path, format)
+    if chosen == "html":
+        if PptxFrameParams is not None or SlideExportParams is not None:
+            _fail("PptxFrameParams and SlideExportParams apply to PowerPoint export")
+        d = _validate(deepcopy(document))
+        body = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(d['title'])+'</title><body>'+str(Render(d, AssetParams=AssetParams))+'</body></html>'
+        Path(path).write_text(body, encoding='utf-8'); return str(path)
+    if AssetParams is not None:
+        _fail("AssetParams applies to HTML export")
+    from textengine.slides import export_pptx
+    return export_pptx(document, path, PptxFrameParams, SlideExportParams)
+
+def AddToSlide(document, slide, PptxFrameParams, SlideExportParams=None):
+    from textengine.slides import add_to_slide
+    return add_to_slide(document, slide, PptxFrameParams, SlideExportParams)
 
 def Discover(operation=None):
-    names=['Text','Paragraph','Break','Rule','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','AssetParams','Assets','Render','Update','Inspect','Save','Open','Export']
+    names=['Text','Paragraph','Break','Rule','Heading','Span','Link','List','Quote','Equation','Code','Metric','Citation','Reference','Footnote','Disclosure','Image','StyleParams','TypographyParams','FontAxisParams','EditorParams','ThemeParams','AnimationParams','AssetParams','PptxFrameParams','SlideExportParams','SlideTargetParams','Assets','Render','Update','Inspect','Save','Open','AddToSlide','Export']
     if operation is not None and operation not in names:_fail('Unknown operation')
     return {n:str(inspect.signature(globals()[n])) for n in names if operation is None or n==operation}
 __all__=list(Discover())+['Discover']
@@ -477,7 +568,11 @@ _HELP = {
 "Render":"Return embeddable HTML with an independent editor. The default includes the full stylesheet. Pass AssetParams to embed only the fonts that component needs.",
 "FontAxisParams":"One supplied four-character OpenType variation axis and finite value. The caller provides an installed or host-loaded variable font; no font is downloaded.",
 "AnimationParams":"Configure native fade/rise/reveal animation. Reduced motion is always respected; no text or scientific values are changed.",
-"Export":"Write standalone component HTML. The default embeds the full stylesheet so later notation still has glyphs. Pass the same AssetParams used for hosting to keep a smaller file; a family absent from that file is not added during later editing.",
+"Export":"Write one component. format=None follows the file extension. html is the standalone HTML carrier and is unchanged. pptx writes one editable 16:9 slide through AddToSlide when textengine[slides] is installed, and returns the slides/1 manifest. AssetParams applies only to HTML. Metric values are copied as supplied text.",
+"PptxFrameParams":"Integer English Metric Units for the component box. left and top are zero or positive. width and height are greater than zero. Floats, booleans, and missing values refuse. The component is not drawn outside this box.",
+"SlideExportParams":"Native PowerPoint mapping options. fallback is picture or refuse. picture is a PNG from TextEngine's own renderer when a part has no native object. title and caption are off by default so a host can draw them. values is accepted and ignored; metric text stays the exact supplied decimal. sidecar embeds the native document when true.",
+"SlideTargetParams":"An existing .pptx path and a zero-based slide index. AddToSlide opens that deck, adds one component, and saves it atomically. R always uses this object. Python also accepts a python-pptx Slide.",
+"AddToSlide":"Write one text component into an existing python-pptx Slide or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine[slides]. The executor recorded in the manifest is Python.",
 "Discover":"Return actual public signatures, optionally for one named operation. No source inspection is required."
 }
 for _name,_help in _HELP.items():globals()[_name].__doc__=_help

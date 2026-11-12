@@ -24,7 +24,12 @@ descriptions <- list(
   Update="Return an isolated component with one replace, before, after, remove or move operation. Replacement preserves the target identity.",
   Inspect="Return retained structured content and node identities. Does not capture an open browser.",
   Discover="Return actual public signatures for humans and agents.", Save="Validate and save structured JSON. Capture browser edits with browser Save first.",
-  Open="Restore a validated component from a file path or decoded browser state.", Export="Write standalone editable HTML. Pass AssetParams to embed only the fonts that component needs."
+  Open="Restore a validated component from a file path or decoded browser state.",
+  Export="Write standalone HTML, or one editable PowerPoint slide when format is pptx. HTML behavior is unchanged. The slide manifest records executor python.",
+  PptxFrameParams="Integer EMU box for a slide component. Left and top are zero or positive. Width and height are greater than zero.",
+  SlideExportParams="Choose native PowerPoint fallback, an optional renderer PNG, title, caption, alt text, and the native sidecar. values is accepted and ignored.",
+  SlideTargetParams="Existing pptx path and zero-based slide index used by AddToSlide.",
+  AddToSlide="Add one component to an existing slide by calling the installed Python writer. The manifest executor is python."
 )
 for(n in names(descriptions)) {
   fn <- getExportedValue("TextEngine",n)
@@ -48,6 +53,20 @@ for(n in names(descriptions)) {
     "assets"="TRUE includes self-contained assets; FALSE uses Assets already loaded by the host.",
     "document"="A validated TextEngine component.",
     "AssetParams"="An AssetParams record. The default loads every bundled font and format.",
+    "format"="html or pptx. NULL selects from the file extension. html is unchanged.",
+    "PptxFrameParams"="A PptxFrameParams box in EMU. NULL on Export uses the 16:9 slide minus a half-inch margin.",
+    "SlideExportParams"="A SlideExportParams record. NULL uses picture fallback, no title or caption, and a sidecar.",
+    "slide"="A SlideTargetParams naming an existing pptx file and zero-based slide index.",
+    "left"="Left edge in EMU. An integer, zero or positive.",
+    "top"="Top edge in EMU. An integer, zero or positive.",
+    "width"="Width in EMU. An integer greater than zero.",
+    "height"="Height in EMU. An integer greater than zero.",
+    "fallback"="picture or refuse, for parts with no native PowerPoint object.",
+    "picture"="Path to a PNG produced by TextEngine's renderer, or NULL.",
+    "alt_text"="Accessible description for the top-level slide object, or NULL for the document title.",
+    "values"="display or exact. TextEngine accepts either and writes the exact metric text.",
+    "sidecar"="TRUE embeds the native document as a custom XML part.",
+    "index"="Zero-based slide index.",
     "fonts"="full, document, or none.",
     "formats"="all keeps woff2, woff, and truetype; woff2 keeps the modern file only.",
     "type"="Ordered-list marker: NULL, 1, a, A, i or I. Bullet lists refuse numbering.",

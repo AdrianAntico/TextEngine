@@ -381,7 +381,13 @@ Render <- function(document, assets = TRUE, AssetParams = NULL) {
   htmltools::HTML(paste0('<div class="textengine-embed">', if (assets) .te_asset_html(d, .te_asset_params(AssetParams)) else "", '<div data-te-mount></div><script type="application/json" data-te-value>', payload, "</script><script>", bootstrap, "</script></div>"))
 }
 
-Export <- function(document, path, AssetParams = NULL) {
+Export <- function(document, path, AssetParams = NULL, format = NULL, PptxFrameParams = NULL, SlideExportParams = NULL) {
+  fmt <- .te_export_format(path, format)
+  if (identical(fmt, "pptx")) {
+    if (!is.null(AssetParams)) .te_fail("AssetParams applies to HTML export")
+    return(.te_export_slides(document, path, PptxFrameParams, SlideExportParams))
+  }
+  if (!is.null(PptxFrameParams) || !is.null(SlideExportParams)) .te_fail("PptxFrameParams and SlideExportParams apply to PowerPoint export")
   d <- .te_validate(document)
   title <- htmltools::htmlEscape(d$title)
   text <- paste0('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>', title, "</title><body>", Render(d, AssetParams = AssetParams), "</body></html>")
@@ -389,7 +395,7 @@ Export <- function(document, path, AssetParams = NULL) {
 }
 
 Discover <- function(operation = NULL) {
-  names <- c("Text","Paragraph","Break","Rule","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","AssetParams","Assets","Render","Update","Inspect","Save","Open","Export")
+  names <- c("Text","Paragraph","Break","Rule","Heading","Span","Link","List","Quote","Equation","Code","Metric","Citation","Reference","Footnote","Disclosure","Image","StyleParams","TypographyParams","FontAxisParams","EditorParams","ThemeParams","AnimationParams","AssetParams","PptxFrameParams","SlideExportParams","SlideTargetParams","Assets","Render","Update","Inspect","Save","Open","AddToSlide","Export")
   if(!is.null(operation) && !operation %in% names) .te_fail("Unknown operation")
   out <- lapply(if(is.null(operation)) names else operation,function(n) paste(deparse(args(getExportedValue("TextEngine",n))),collapse=" "))
   stats::setNames(out,if(is.null(operation)) names else operation)

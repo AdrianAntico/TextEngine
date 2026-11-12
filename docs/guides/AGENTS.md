@@ -37,7 +37,7 @@ of it. There is no hosted endpoint or arbitrary filesystem/code execution tool.
 | update_component | Public targeted Update, then guarded atomic Save |
 | validate_component | Public constructors + Inspect, no file write |
 | save_component | Open/Save of native version-3 host/browser readback |
-| export_component | Native Export, Render fragment, or shared Assets to fresh HTML files |
+| export_component | Native Export, Render fragment, or shared Assets to fresh HTML files. PowerPoint stays on AddToSlide and Export(format="pptx"); it is not an MCP workspace write |
 | explain_error | Known recovery guidance; unknown causes remain unknown |
 
 create/update inputs use `{constructor, arguments}` records. Names are allowlisted,

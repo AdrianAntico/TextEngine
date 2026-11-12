@@ -14,7 +14,7 @@ import textengine as te
 MAX_BYTES = 2_000_000
 MAX_NODES = 1000
 CONSTRUCTORS = tuple(n for n in te.__all__ if n not in {
-    "Assets", "Render", "Update", "Inspect", "Save", "Open", "Export", "Discover",
+    "Assets", "Render", "Update", "Inspect", "Save", "Open", "Export", "AddToSlide", "Discover",
 })
 ROUTES = (
     ("construct", "Construct formatted components", "Text Paragraph Heading Span List Quote", "scientific"),
@@ -23,6 +23,7 @@ ROUTES = (
     ("format", "Apply typography and targeted formatting", "StyleParams TypographyParams FontAxisParams font color bold gradient", "format"),
     ("theme", "Configure component theme and editing controls", "ThemeParams EditorParams AnimationParams ink paper", "format"),
     ("persist", "Save reopen and export a native component", "Save Open Export file json html browser readback", "persistence"),
+    ("slides", "Export editable PowerPoint text", "AddToSlide Export PptxFrameParams SlideExportParams SlideTargetParams pptx", "persistence"),
     ("embed", "Embed independent components with shared assets", "Assets Render host lifecycle events live revision Destroy", "embedding"),
     ("refusal", "Diagnose invalid or unsupported requests", "error invalid unknown unsupported javascript estimate round security", "refusal"),
 )
@@ -88,6 +89,13 @@ def example(example_id):
 def explain_error(message):
     text=str(message)
     rules=[
+        ("SLIDES_UNAVAILABLE", "Install textengine[slides] (python-pptx) and retry. R uses TEXTENGINE_PYTHON when it is set."),
+        ("SLIDES_TEXT_OVERFLOW", "Give the frame more room or shorten the component. TextEngine does not shrink type to fit."),
+        ("SLIDES_FRAME", "Use PptxFrameParams with integer EMU values: left and top are zero or positive, and width and height are greater than zero."),
+        ("SLIDES_TEXT_XML", "Remove control characters from the text. Slide text is stored as XML."),
+        ("SLIDES_TARGET", "Pass a python-pptx Slide or SlideTargetParams for an existing deck and zero-based slide index."),
+        ("SLIDES_PICTURE_REQUIRED", "Supply SlideExportParams picture with a PNG from TextEngine's renderer, or remove the unmapped image."),
+        ("SLIDES_UNSUPPORTED", "That part has no native slide object. Use fallback picture with a PNG, or omit the part."),
         ("STALE", "Reinspect the file and pass its current state_digest; no change was written."),
         ("PATH", "Use a simple .json or .html filename inside the configured workspace. Links and traversal refuse."),
         ("EXISTS", "Use a new filename, or inspect the existing component before a guarded update."),

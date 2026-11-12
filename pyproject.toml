@@ -13,6 +13,10 @@ textengine = ["assets/*"]
 
 [project.optional-dependencies]
 agent = ["mcp==2.3.0"]
+slides = ["python-pptx>=1.0.2,<2"]
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py", "*_test.py", "slides_conformance.py"]
 
 [project.scripts]
 textengine-mcp = "textengine.mcp_server:main"

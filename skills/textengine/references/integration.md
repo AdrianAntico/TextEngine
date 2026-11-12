@@ -1,7 +1,10 @@
 # Persistence and host integration
 
 Save stores one native version-3 component, Open validates it, Export writes a
-standalone component HTML carrier. MCP create/update already Save; save_component
+standalone component HTML carrier. `format="pptx"` (or a `.pptx` path) instead writes
+one editable slide through the installed Python writer when `textengine[slides]` is
+installed. R uses the same names and records `executor: "python"`. Metric text is copied
+as supplied. MCP `export_component` remains HTML. MCP create/update already Save; save_component
 exists to admit an existing native readback, not to maintain a second state store.
 File names are scoped to the host-configured workspace. No tool fetches arbitrary
 URLs, lists private files, or executes user code. Relative paths, device names and

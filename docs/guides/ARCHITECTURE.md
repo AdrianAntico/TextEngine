@@ -3,7 +3,9 @@
 The version 3 envelope represents ONE text component: stable identity, accessible title, theme,
 typography, style, editor options, animation, and native ProseMirror JSON. Its internal doc is a
 rich-text schema root, not a report, page, or composition authority. schema.json is admitted by
-R, Python, and browser validators.
+R, Python, and browser validators. PptxFrameParams, SlideExportParams, and SlideTargetParams
+are export arguments, not document fields. The version-3 envelope does not store them, and
+browser admission continues to ignore them while still refusing unknown document keys.
 
 Matching Params names configure typed content. The native editor owns selection, transactions,
 clipboard, keyboard behavior, and history. Targeted Update dispatches native transactions.
