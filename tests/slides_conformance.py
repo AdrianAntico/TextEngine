@@ -162,6 +162,41 @@ def test_missing_python_pptx_refuses(tmp_path):
     assert not (tmp_path / "out.pptx").exists()
 
 
+def test_the_engine_commit_is_read_once(monkeypatch):
+    import textengine.slides as slides
+
+    slides._COMMIT_CACHE.clear()
+    calls = {"n": 0}
+    real = slides.subprocess.run
+
+    def wrapped(args, **kwargs):
+        if isinstance(args, (list, tuple)) and args and args[0] == "git":
+            calls["n"] += 1
+        return real(args, **kwargs)
+
+    monkeypatch.setattr(slides.subprocess, "run", wrapped)
+    monkeypatch.delenv("TEXTENGINE_COMMIT", raising=False)
+    first = slides._commit()
+    second = slides._commit()
+    assert calls["n"] == 1
+    assert first == second
+    note = Text(Paragraph("One", id="p"), id="note", title="Note")
+    other = Text(Paragraph("Two", id="q"), id="other", title="Other")
+    presentation = Presentation()
+    presentation.slide_width = 12192000
+    presentation.slide_height = 6858000
+    blank = presentation.slide_layouts[6]
+    frame = slides.default_frame()
+    left = AddToSlide(note, presentation.slides.add_slide(blank), PptxFrameParams=frame)
+    right = AddToSlide(other, presentation.slides.add_slide(blank), PptxFrameParams=frame)
+    assert calls["n"] == 1
+    assert left["engine_commit"] == first
+    assert right["engine_commit"] == first
+    monkeypatch.setenv("TEXTENGINE_COMMIT", "0123456789abcdef0123456789abcdef01234567")
+    assert slides._commit() == "0123456789abcdef0123456789abcdef01234567"
+    assert calls["n"] == 1
+
+
 def test_structure_metrics_bullets_and_sidecar(tmp_path):
     picture = tmp_path / "katex.png"
     picture.write_bytes(PNG)

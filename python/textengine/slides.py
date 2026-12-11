@@ -65,17 +65,29 @@ def _version(distribution, fallback):
         return fallback
 
 
+_COMMIT_CACHE = {}
+
+
 def _commit():
+    """The checkout SHA. It does not change during a process, so git runs once.
+
+    ``TEXTENGINE_COMMIT`` still wins on every call and is not cached.
+    """
     env = os.environ.get("TEXTENGINE_COMMIT")
     if env:
         return env
+    if "sha" in _COMMIT_CACHE:
+        return _COMMIT_CACHE["sha"]
     try:
         root = Path(__file__).resolve().parents[2]
         proc = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2)
     except (OSError, subprocess.SubprocessError):
-        return None
-    sha = proc.stdout.strip()
-    return sha if proc.returncode == 0 and len(sha) == 40 else None
+        sha = None
+    else:
+        sha = proc.stdout.strip()
+        sha = sha if proc.returncode == 0 and len(sha) == 40 else None
+    _COMMIT_CACHE["sha"] = sha
+    return sha
 
 
 def _face(family, default):
