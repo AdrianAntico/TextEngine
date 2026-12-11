@@ -57,7 +57,17 @@ def _require(component_id="textengine"):
     return pptx
 
 
+# pyproject.toml version of this source. The manifest records the package that
+# is executing. importlib.metadata.version lists every installed distribution
+# on its first call, and a slide deck does not need that scan.
+_PACKAGE_VERSION = "2.2.0"
+
+
 def _version(distribution, fallback):
+    if distribution == "textengine":
+        return _PACKAGE_VERSION
+    if distribution == "python-pptx":
+        return fallback
     try:
         from importlib.metadata import version
         return version(distribution)
