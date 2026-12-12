@@ -15,7 +15,7 @@ def test_current_component_docs_assets_and_signatures():
     readme=(ROOT/"README.md").read_text(encoding="utf-8")
     pypi=(ROOT/"python"/"README.md").read_text(encoding="utf-8")
     _linked_files(readme, ROOT)
-    pictures=["hero","editorial","equation","metric","code","list","quote","ink","reference","example"]
+    pictures=["hero","annual","ratio","witness","protocol","findings","scope","ink","provenance","handover","example"]
     for name in pictures:
         assert f"docs/images/readme/{name}.png" in readme
         assert f"https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/{name}.png" in pypi
