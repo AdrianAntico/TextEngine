@@ -26,7 +26,7 @@ jobs:
       - name: Install LibreOffice, poppler, and Chrome
         run: |
           sudo apt-get update
-          sudo apt-get install -y libreoffice-impress poppler-utils wget
+          sudo apt-get install -y libreoffice-impress libreoffice-script-provider-python python3-uno poppler-utils wget
           wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y /tmp/chrome.deb
       - name: Install R packages
@@ -74,6 +74,12 @@ jobs:
           R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
           export R_LIBS="$RUNNER_TEMP/r-lib"
           export TEXTENGINE_PYTHON="$(command -v python)"
+          if [ -x /usr/lib/libreoffice/program/python.bin ]; then
+            export TEXTENGINE_UNO_PYTHON=/usr/lib/libreoffice/program/python.bin
+          else
+            export TEXTENGINE_UNO_PYTHON=/usr/bin/python3
+          fi
+          "$TEXTENGINE_UNO_PYTHON" -c "import uno"
           python dev/checks/test-installed.py
 
   r:
