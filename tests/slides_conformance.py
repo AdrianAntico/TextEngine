@@ -333,7 +333,51 @@ def _free_port():
     return port
 
 
+def _uno_interpreter():
+    """The Python that can import uno. An explicit override wins; otherwise use LibreOffice's interpreter beside soffice."""
+    override = os.environ.get("TEXTENGINE_UNO_PYTHON", "").strip()
+    if override:
+        chosen = Path(override)
+        if not chosen.is_file():
+            found = shutil.which(override)
+            chosen = Path(found) if found else chosen
+        if not chosen.is_file():
+            pytest.fail(f"TEXTENGINE_UNO_PYTHON does not name an interpreter: {override}")
+        candidates = [chosen]
+        source = f"TEXTENGINE_UNO_PYTHON={override}"
+    else:
+        soffice = shutil.which("soffice")
+        if not soffice:
+            pytest.fail("LibreOffice soffice is not on PATH, so its bundled Python cannot be resolved")
+        program = Path(soffice).resolve().parent
+        names = ("python.exe", "python.bin", "python3", "python")
+        candidates = [program / name for name in names if (program / name).is_file()]
+        source = f"the LibreOffice program directory {program}"
+        if not candidates:
+            pytest.fail(
+                "No LibreOffice Python was found next to soffice "
+                f"({program}). Set TEXTENGINE_UNO_PYTHON to that interpreter."
+            )
+    detail = ""
+    for candidate in candidates:
+        try:
+            probe = subprocess.run(
+                [str(candidate), "-c", "import uno"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            detail = f"{candidate}: {exc}"
+            continue
+        if probe.returncode == 0:
+            return str(candidate)
+        detail = f"{candidate}: {probe.stdout}{probe.stderr}".strip()
+    pytest.fail(f"No UNO-capable Python interpreter was found via {source}. {detail}".strip())
+
+
 def _uno_edit(path, name, old, new):
+    interpreter = _uno_interpreter()
     port = _free_port()
     profile = path.parent / "uno-profile"
     if profile.exists():
@@ -402,7 +446,7 @@ def _uno_edit(path, name, old, new):
         print("edited")
     """)
     try:
-        editor = subprocess.run(["/usr/bin/python3", "-c", script], capture_output=True, text=True, timeout=60)
+        editor = subprocess.run([interpreter, "-c", script], capture_output=True, text=True, timeout=60)
         assert editor.returncode == 0, editor.stdout + editor.stderr
     finally:
         proc.terminate()
