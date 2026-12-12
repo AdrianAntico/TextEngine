@@ -73,7 +73,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/r-lib"
           R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
           export R_LIBS="$RUNNER_TEMP/r-lib"
-          export TEXTENGINE_PYTHON="$(command -v python)"
+          export TEXTENGINE_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export PYTHONPATH="${GITHUB_WORKSPACE}/python${PYTHONPATH:+:$PYTHONPATH}"
+          libdir="$(python -c 'import pathlib, sys; print(pathlib.Path(sys.base_prefix) / "lib")')"
+          case ":${LD_LIBRARY_PATH:-}:" in
+            *":${libdir}:"*) ;;
+            *) export LD_LIBRARY_PATH="${libdir}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+          esac
           if [ -x /usr/lib/libreoffice/program/python.bin ]; then
             export TEXTENGINE_UNO_PYTHON=/usr/lib/libreoffice/program/python.bin
           else

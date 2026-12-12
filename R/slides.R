@@ -173,6 +173,24 @@ SlideTargetParams <- function(path, index) {
   if (isTRUE(.te_shell_eats_quotes(python))) shQuote(value) else value
 }
 
+# R's launcher prepends its own library directory to LD_LIBRARY_PATH. A system
+# libpython with the same SONAME is then the one that starts, and this
+# interpreter's site-packages disappear. Search the lib directory beside the
+# interpreter first. Windows has no LD_LIBRARY_PATH search of this kind.
+.te_python_env <- function(python) {
+  if (.Platform$OS.type == "windows") return(NULL)
+  lib <- file.path(dirname(dirname(python)), "lib")
+  if (!dir.exists(lib)) return(NULL)
+  lib <- tryCatch(normalizePath(lib, winslash = "/", mustWork = TRUE), error = function(e) "")
+  if (!nzchar(lib)) return(NULL)
+  env <- Sys.getenv()
+  current <- if ("LD_LIBRARY_PATH" %in% names(env)) env[["LD_LIBRARY_PATH"]] else ""
+  parts <- if (nzchar(current)) strsplit(current, ":", fixed = TRUE)[[1L]] else character()
+  parts <- parts[nzchar(parts) & parts != lib]
+  env[["LD_LIBRARY_PATH"]] <- paste(c(lib, parts), collapse = ":")
+  paste0(names(env), "=", unname(env))
+}
+
 .te_slides_run <- function(command, component, target, index, frame, options) {
   python <- .te_python(component)
   stdout <- tempfile("textengine-slides-")
@@ -180,7 +198,8 @@ SlideTargetParams <- function(path, index) {
   on.exit(unlink(c(stdout, stderr)), add = TRUE)
   args <- c("-m", "textengine.slides", command, "--component", .te_arg(python, component), "--target", .te_arg(python, target), "--index", .te_arg(python, index), "--options", .te_arg(python, .te_slides_json(options)))
   if (!is.null(frame)) args <- c(args, "--frame", .te_arg(python, .te_slides_json(frame)))
-  status <- system2(python, args, stdout = stdout, stderr = stderr)
+  env <- .te_python_env(python)
+  status <- if (is.null(env)) system2(python, args, stdout = stdout, stderr = stderr) else system2(python, args, stdout = stdout, stderr = stderr, env = env)
   if (!identical(status, 0L)) {
     message <- paste(readLines(stderr, warn = FALSE), collapse = "\n")
     if (!nzchar(message)) message <- paste0("SLIDES_UNAVAILABLE: ", component, ": python: install textengine[slides]")
