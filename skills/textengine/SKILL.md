@@ -22,7 +22,7 @@ needed below. Do not paste the complete README or rebuild unrelated content.
 
 ## MCP
 
-The host installs `textengine[agent]` and sets TEXTENGINE_WORKSPACE. Use get_example
+The host installs `textengine-py[agent]` and sets TEXTENGINE_WORKSPACE. Use get_example
 for a short input. Constructor wire records are `{constructor, arguments}`; they call
 existing named constructors. They are not saved as another document representation.
 

@@ -8,4 +8,4 @@ License: Apache License (== 2.0) | file LICENSE
 Encoding: UTF-8
 Imports: jsonlite, htmltools
 Suggests: testthat
-SystemRequirements: Python (>= 3.10) with textengine[slides] for PowerPoint slides
+SystemRequirements: Python (>= 3.10) with textengine-py[slides] for PowerPoint slides

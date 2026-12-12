@@ -208,7 +208,7 @@ SlideTargetParams <- function(path, index) {
   status <- system2(python, args, stdout = stdout, stderr = stderr)
   if (!identical(status, 0L)) {
     message <- paste(readLines(stderr, warn = FALSE), collapse = "\n")
-    if (!nzchar(message)) message <- paste0("SLIDES_UNAVAILABLE: ", component, ": python: install textengine[slides]")
+    if (!nzchar(message)) message <- paste0("SLIDES_UNAVAILABLE: ", component, ": python: install textengine-py[slides]")
     stop(message, call. = FALSE)
   }
   jsonlite::fromJSON(stdout, simplifyVector = FALSE)

@@ -15,7 +15,7 @@ def test_current_component_docs_assets_and_signatures():
     readme=(ROOT/"README.md").read_text(encoding="utf-8")
     pypi=(ROOT/"python"/"README.md").read_text(encoding="utf-8")
     _linked_files(readme, ROOT)
-    pictures=["hero","editorial","equation","metric","code","list","quote","ink","reference"]
+    pictures=["hero","editorial","equation","metric","code","list","quote","ink","reference","example"]
     for name in pictures:
         assert f"docs/images/readme/{name}.png" in readme
         assert f"https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/{name}.png" in pypi
@@ -23,6 +23,8 @@ def test_current_component_docs_assets_and_signatures():
     assert "Export(note, \"field-note.html\")" in readme
     assert "Export(note, \"field-note.html\")" in pypi
     assert "2.2.0" in readme and "2.2.0" in pypi
+    assert "pip install textengine-py" in readme and "pip install textengine-py" in pypi
+    assert "import as `textengine`" in readme and "import as `textengine`" in pypi
     api=(ROOT/"docs/api/API.md").read_text(encoding="utf-8")
     for name in textengine.__all__:
         assert name+str(inspect.signature(getattr(textengine,name))) in api,name

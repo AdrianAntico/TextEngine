@@ -2,7 +2,7 @@
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
-name = "textengine"
+name = "textengine-py"
 version = "2.2.0"
 description = "Structured scientific text, editing and standalone presentation"
 readme = "python/README.md"

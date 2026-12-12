@@ -11,7 +11,7 @@ def build_server(workspace=None):
         from mcp.server.mcpserver.exceptions import ToolError
         from mcp.types import ToolAnnotations
     except ImportError as error:
-        raise ImportError("Install textengine[agent] to run the optional MCP server.") from error
+        raise ImportError("Install textengine-py[agent] to run the optional MCP server.") from error
     from textengine.agent.interface import Workspace, capabilities, parameters, example, explain_error as recovery, construct, CONSTRUCTORS
     from pydantic import BaseModel, ConfigDict, Field
     # Protocol input only; the saved object remains the native version-3 component.

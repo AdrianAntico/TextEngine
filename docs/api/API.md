@@ -272,7 +272,7 @@ Restore a validated, detached component from a file path or decoded browser snap
 AddToSlide(document, slide, PptxFrameParams, SlideExportParams=None)
 ~~~
 
-Write one text component into an existing python-pptx Slide or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine[slides]. The executor recorded in the manifest is Python.
+Write one text component into an existing python-pptx Slide or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine-py[slides]. The executor recorded in the manifest is Python.
 
 ## Export
 
@@ -280,7 +280,7 @@ Write one text component into an existing python-pptx Slide or a SlideTargetPara
 Export(document, path, AssetParams=None, format=None, PptxFrameParams=None, SlideExportParams=None)
 ~~~
 
-Write one component. format=None follows the file extension. html is the standalone HTML carrier and is unchanged. pptx writes one editable 16:9 slide through AddToSlide when textengine[slides] is installed, and returns the slides/1 manifest. AssetParams applies only to HTML. Metric values are copied as supplied text.
+Write one component. format=None follows the file extension. html is the standalone HTML carrier and is unchanged. pptx writes one editable 16:9 slide through AddToSlide when textengine-py[slides] is installed, and returns the slides/1 manifest. AssetParams applies only to HTML. Metric values are copied as supplied text.
 
 ## Discover
 

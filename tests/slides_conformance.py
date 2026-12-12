@@ -152,7 +152,7 @@ def test_missing_python_pptx_refuses(tmp_path):
             Export(Text(Paragraph("x", id="p"), id="doc"), "out.pptx")
         except ValueError as error:
             assert str(error).startswith("SLIDES_UNAVAILABLE:"), error
-            assert "textengine[slides]" in str(error)
+            assert "textengine-py[slides]" in str(error)
         else:
             raise SystemExit("slide export succeeded without python-pptx")
         print("ok")

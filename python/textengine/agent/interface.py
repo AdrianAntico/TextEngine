@@ -89,7 +89,7 @@ def example(example_id):
 def explain_error(message):
     text=str(message)
     rules=[
-        ("SLIDES_UNAVAILABLE", "Install textengine[slides] (python-pptx) and retry. R uses TEXTENGINE_PYTHON when it is set."),
+        ("SLIDES_UNAVAILABLE", "Install textengine-py[slides] (python-pptx) and retry. R uses TEXTENGINE_PYTHON when it is set."),
         ("SLIDES_TEXT_OVERFLOW", "Give the frame more room or shorten the component. TextEngine does not shrink type to fit."),
         ("SLIDES_FRAME", "Use PptxFrameParams with integer EMU values: left and top are zero or positive, and width and height are greater than zero."),
         ("SLIDES_TEXT_XML", "Remove control characters from the text. Slide text is stored as XML."),

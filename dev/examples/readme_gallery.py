@@ -139,6 +139,24 @@ def documents():
             TypographyParams=TypographyParams(font_size=22, line_height=1.45, max_width=760),
             StyleParams=INK_CARD,
         ),
+        "example": Text(
+            Heading("The characters you supply are the value.", level=1),
+            Metric("Signed zero", "-0"),
+            Paragraph([
+                Span("The next witness is "),
+                Span("1.0000000000000002", code=True),
+                Span(". Neither value is passed through a binary float."),
+            ]),
+            Metric(
+                "2024 mean",
+                "422.79",
+                "ppm",
+                uncertainty="Supplied uncertainty 0.09 ppm. Not a confidence interval.",
+            ),
+            title="Field note",
+            TypographyParams=TypographyParams(font_size=22, line_height=1.45, max_width=760),
+            StyleParams=CARD,
+        ),
         "reference": Text(
             Paragraph("PROVENANCE", StyleParams=KICKER),
             Heading("A number without a source is incomplete.", level=1),

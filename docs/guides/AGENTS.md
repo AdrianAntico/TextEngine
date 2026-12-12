@@ -19,7 +19,7 @@ canonical. CONTRIBUTING.md is contributor guidance and is not required runtime i
 ## Optional MCP setup
 
 ```text
-python -m pip install 'textengine[agent]'
+python -m pip install 'textengine-py[agent]'
 ```
 
 Configure TEXTENGINE_WORKSPACE to one existing authorized directory and run
