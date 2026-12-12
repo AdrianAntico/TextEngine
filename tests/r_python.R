@@ -84,19 +84,13 @@ nowhere <- message_of(resolve("nowhere"))
 check(is.character(nowhere) && grepl("TEXTENGINE_PYTHON", nowhere, fixed = TRUE))
 check(!file.exists(marker))
 
-python_env <- getFromNamespace(".te_python_env", "TextEngine")
+python_lib <- getFromNamespace(".te_python_lib", "TextEngine")
 if (.Platform$OS.type == "windows") {
-  check(is.null(python_env(real)))
+  check(is.null(python_lib(real)))
 } else {
-  env <- python_env(real)
-  lib <- normalizePath(file.path(dirname(dirname(real)), "lib"), winslash = "/", mustWork = FALSE)
-  check(is.character(env) && any(grepl("=", env, fixed = TRUE)))
-  if (dir.exists(lib)) {
-    line <- env[grepl("^LD_LIBRARY_PATH=", env)]
-    value <- sub("^LD_LIBRARY_PATH=", "", line)
-    parts <- strsplit(value, ":", fixed = TRUE)[[1L]]
-    check(length(line) == 1L && identical(parts[[1L]], lib) && sum(parts == lib) == 1L)
-  }
+  lib <- python_lib(real)
+  expected <- normalizePath(file.path(dirname(dirname(real)), "lib"), winslash = "/", mustWork = FALSE)
+  if (dir.exists(expected)) check(identical(lib, expected)) else check(is.null(lib))
 }
 
 cat("R python resolver checks:", checks, "\n")

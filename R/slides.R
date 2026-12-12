@@ -176,19 +176,15 @@ SlideTargetParams <- function(path, index) {
 # R's launcher prepends its own library directory to LD_LIBRARY_PATH. A system
 # libpython with the same SONAME is then the one that starts, and this
 # interpreter's site-packages disappear. Search the lib directory beside the
-# interpreter first. Windows has no LD_LIBRARY_PATH search of this kind.
-.te_python_env <- function(python) {
+# interpreter first. system2(env=) is not used: on Unix it pastes those
+# strings into the shell command. Windows has no LD_LIBRARY_PATH search.
+.te_python_lib <- function(python) {
   if (.Platform$OS.type == "windows") return(NULL)
   lib <- file.path(dirname(dirname(python)), "lib")
   if (!dir.exists(lib)) return(NULL)
   lib <- tryCatch(normalizePath(lib, winslash = "/", mustWork = TRUE), error = function(e) "")
   if (!nzchar(lib)) return(NULL)
-  env <- Sys.getenv()
-  current <- if ("LD_LIBRARY_PATH" %in% names(env)) env[["LD_LIBRARY_PATH"]] else ""
-  parts <- if (nzchar(current)) strsplit(current, ":", fixed = TRUE)[[1L]] else character()
-  parts <- parts[nzchar(parts) & parts != lib]
-  env[["LD_LIBRARY_PATH"]] <- paste(c(lib, parts), collapse = ":")
-  paste0(names(env), "=", unname(env))
+  lib
 }
 
 .te_slides_run <- function(command, component, target, index, frame, options) {
@@ -198,8 +194,18 @@ SlideTargetParams <- function(path, index) {
   on.exit(unlink(c(stdout, stderr)), add = TRUE)
   args <- c("-m", "textengine.slides", command, "--component", .te_arg(python, component), "--target", .te_arg(python, target), "--index", .te_arg(python, index), "--options", .te_arg(python, .te_slides_json(options)))
   if (!is.null(frame)) args <- c(args, "--frame", .te_arg(python, .te_slides_json(frame)))
-  env <- .te_python_env(python)
-  status <- if (is.null(env)) system2(python, args, stdout = stdout, stderr = stderr) else system2(python, args, stdout = stdout, stderr = stderr, env = env)
+  lib <- .te_python_lib(python)
+  if (!is.null(lib)) {
+    old <- Sys.getenv("LD_LIBRARY_PATH", unset = NA_character_)
+    current <- if (is.na(old)) "" else old
+    parts <- if (nzchar(current)) strsplit(current, ":", fixed = TRUE)[[1L]] else character()
+    parts <- parts[nzchar(parts) & parts != lib]
+    Sys.setenv(LD_LIBRARY_PATH = paste(c(lib, parts), collapse = ":"))
+    on.exit({
+      if (is.na(old)) Sys.unsetenv("LD_LIBRARY_PATH") else Sys.setenv(LD_LIBRARY_PATH = old)
+    }, add = TRUE)
+  }
+  status <- system2(python, args, stdout = stdout, stderr = stderr)
   if (!identical(status, 0L)) {
     message <- paste(readLines(stderr, warn = FALSE), collapse = "\n")
     if (!nzchar(message)) message <- paste0("SLIDES_UNAVAILABLE: ", component, ": python: install textengine[slides]")
