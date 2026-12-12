@@ -318,9 +318,17 @@ def test_add_to_existing_slide_preserves_the_deck(tmp_path):
         AddToSlide(Text(Paragraph("x", id="p"), id="doc"), SlideTargetParams(str(deck), 3), PptxFrameParams(0, 0, 100000, 100000))
 
 
+def _soffice_executable():
+    """The soffice on PATH. A full path avoids Windows CreateProcess preferring soffice.exe, whose --version does not return."""
+    found = shutil.which("soffice")
+    if not found:
+        pytest.fail("LibreOffice soffice is not on PATH")
+    return str(Path(found).resolve())
+
+
 def _soffice(profile, outdir, source, target):
     profile.mkdir(parents=True, exist_ok=True)
-    cmd = ["soffice", "--headless", "--norestore", "--nolockcheck", f"-env:UserInstallation={profile.as_uri()}", "--convert-to", target, "--outdir", str(outdir), str(source)]
+    cmd = [_soffice_executable(), "--headless", "--norestore", "--nolockcheck", f"-env:UserInstallation={profile.as_uri()}", "--convert-to", target, "--outdir", str(outdir), str(source)]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
@@ -384,7 +392,7 @@ def _uno_edit(path, name, old, new):
         shutil.rmtree(profile)
     profile.mkdir()
     proc = subprocess.Popen(
-        ["soffice", "--headless", "--norestore", "--nolockcheck", "--nologo", "--nodefault", f"-env:UserInstallation={profile.as_uri()}", f"--accept=socket,host=127.0.0.1,port={port};urp;StarOffice.ServiceManager"],
+        [_soffice_executable(), "--headless", "--norestore", "--nolockcheck", "--nologo", "--nodefault", f"-env:UserInstallation={profile.as_uri()}", f"--accept=socket,host=127.0.0.1,port={port};urp;StarOffice.ServiceManager"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
     )
     script = textwrap.dedent(f"""
@@ -508,7 +516,7 @@ def test_libreoffice_round_trip_and_text_edits(tmp_path):
     subprocess.run(["pdftoppm", "-png", str(pdf_dir / "note.pdf"), str(pdf_dir / "page")], check=True)
     pages = list(pdf_dir.glob("page*.png"))
     assert pages and pages[0].stat().st_size > 1000
-    version = subprocess.run(["soffice", "--version"], capture_output=True, text=True).stdout.strip()
+    version = subprocess.run([_soffice_executable(), "--version"], capture_output=True, text=True, timeout=60).stdout.strip()
     evidence = {
         "manifest": manifest,
         "libreoffice": {
