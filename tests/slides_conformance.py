@@ -178,7 +178,9 @@ def test_the_engine_commit_is_read_once(monkeypatch):
     monkeypatch.delenv("TEXTENGINE_COMMIT", raising=False)
     first = slides._commit()
     second = slides._commit()
-    assert calls["n"] == 1
+    expected = real(["git", "-C", str(Path(slides.__file__).resolve().parents[2]), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2).stdout.strip()
+    assert first == expected
+    assert calls["n"] == 0
     assert first == second
     note = Text(Paragraph("One", id="p"), id="note", title="Note")
     other = Text(Paragraph("Two", id="q"), id="other", title="Other")
@@ -189,12 +191,12 @@ def test_the_engine_commit_is_read_once(monkeypatch):
     frame = slides.default_frame()
     left = AddToSlide(note, presentation.slides.add_slide(blank), PptxFrameParams=frame)
     right = AddToSlide(other, presentation.slides.add_slide(blank), PptxFrameParams=frame)
-    assert calls["n"] == 1
+    assert calls["n"] == 0
     assert left["engine_commit"] == first
     assert right["engine_commit"] == first
     monkeypatch.setenv("TEXTENGINE_COMMIT", "0123456789abcdef0123456789abcdef01234567")
     assert slides._commit() == "0123456789abcdef0123456789abcdef01234567"
-    assert calls["n"] == 1
+    assert calls["n"] == 0
 
 
 def test_structure_metrics_bullets_and_sidecar(tmp_path):

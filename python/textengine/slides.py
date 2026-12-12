@@ -78,24 +78,69 @@ def _version(distribution, fallback):
 _COMMIT_CACHE = {}
 
 
-def _commit():
-    """The checkout SHA. It does not change during a process, so git runs once.
+def _read_git_head(root):
+    """The checked-out SHA from HEAD. A loose ref does not start git.
 
-    ``TEXTENGINE_COMMIT`` still wins on every call and is not cached.
+    A worktree stores HEAD next to commondir. The branch ref may live in either
+    directory. A missing loose ref returns None so the caller can ask git.
+    """
+    git = root / ".git"
+    if git.is_file():
+        text = git.read_text(encoding="utf-8").strip()
+        if not text.startswith("gitdir:"):
+            return None
+        git_dir = Path(text.split(":", 1)[1].strip())
+        if not git_dir.is_absolute():
+            git_dir = (root / git_dir).resolve()
+    elif git.is_dir():
+        git_dir = git
+    else:
+        return None
+    head = git_dir / "HEAD"
+    if not head.is_file():
+        return None
+    value = head.read_text(encoding="utf-8").strip()
+    if not value.startswith("ref:"):
+        return value if len(value) == 40 else None
+    name = value.split(" ", 1)[1].strip()
+    places = [git_dir]
+    common = git_dir / "commondir"
+    if common.is_file():
+        other = Path(common.read_text(encoding="utf-8").strip())
+        if not other.is_absolute():
+            other = (git_dir / other).resolve()
+        places.append(other)
+    for place in places:
+        ref = place / name
+        if not ref.is_file():
+            continue
+        sha = ref.read_text(encoding="utf-8").strip()
+        if len(sha) == 40:
+            return sha
+    return None
+
+
+def _commit():
+    """The checkout SHA. It does not change during a process, so the ref is read once.
+
+    ``TEXTENGINE_COMMIT`` still wins on every call and is not cached. A loose ref
+    is read from disk. git runs only when that ref is absent.
     """
     env = os.environ.get("TEXTENGINE_COMMIT")
     if env:
         return env
     if "sha" in _COMMIT_CACHE:
         return _COMMIT_CACHE["sha"]
-    try:
-        root = Path(__file__).resolve().parents[2]
-        proc = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2)
-    except (OSError, subprocess.SubprocessError):
-        sha = None
-    else:
-        sha = proc.stdout.strip()
-        sha = sha if proc.returncode == 0 and len(sha) == 40 else None
+    root = Path(__file__).resolve().parents[2]
+    sha = _read_git_head(root)
+    if sha is None:
+        try:
+            proc = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=2)
+        except (OSError, subprocess.SubprocessError):
+            sha = None
+        else:
+            sha = proc.stdout.strip()
+            sha = sha if proc.returncode == 0 and len(sha) == 40 else None
     _COMMIT_CACHE["sha"] = sha
     return sha
 
