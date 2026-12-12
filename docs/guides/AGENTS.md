@@ -14,7 +14,7 @@ through public APIs. [Generated reference](../api/AGENT-API.md).
 
 Use [the task skill](../../skills/textengine/SKILL.md) for concise workflows. The
 existing [R/Python API](../api/API.md) and [host contract](INTEGRATION.md) remain
-canonical. Root AGENTS.md is implementation guidance, not required runtime input.
+canonical. CONTRIBUTING.md is contributor guidance and is not required runtime input.
 
 ## Optional MCP setup
 
@@ -69,7 +69,7 @@ ReportIntelligence-specific behavior here.
 
 ## Verification and effectiveness
 
-The maintained [benchmark](../../validation/agent-effectiveness/README.md) freezes
+The maintained [benchmark](../../dev/validation/agent-effectiveness/README.md) freezes
 identical tasks and objective artifact checks across API-only, README, skill, MCP,
 and skill+MCP conditions. Deterministic tests verify the adapter and real protocol;
 independent agent runs are reported separately, including unsuccessful outcomes,

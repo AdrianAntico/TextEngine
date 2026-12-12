@@ -2,7 +2,8 @@
 \alias{List}
 \title{List}
 \description{Create bullet or ordered items from strings or sequences of blocks.}
-\usage{List (items, ordered = FALSE, start = 1L, type = NULL, id = NULL, StyleParams = NULL) }
+\usage{List (items, ordered = FALSE, start = 1L, type = NULL,
+    id = NULL, StyleParams = NULL) }
 \arguments{\item{items}{Named configuration or content value; see Discover() and the package README.}
 \item{ordered}{Named configuration or content value; see Discover() and the package README.}
 \item{start}{Named configuration or content value; see Discover() and the package README.}

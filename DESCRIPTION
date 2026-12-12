@@ -2,9 +2,9 @@ Package: TextEngine
 Type: Package
 Title: Structured Scientific Text and Editing
 Version: 2.2.0
-Authors@R: person("Adrian", "Antico", role = c("aut", "cre"), email = "adrian@example.invalid")
+Authors@R: person("Adrian", "Antico", role = c("aut", "cre", "cph"), email = "adrianantico@gmail.com")
 Description: Construct, inspect, edit and persist embeddable structured text components with a bundled Tiptap and KaTeX browser runtime. Does not estimate scientific quantities.
-License: file LICENSE
+License: Apache License (== 2.0) | file LICENSE
 Encoding: UTF-8
 Imports: jsonlite, htmltools
 Suggests: testthat

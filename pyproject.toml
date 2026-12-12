@@ -1,13 +1,34 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "textengine"
 version = "2.2.0"
 description = "Structured scientific text, editing and standalone presentation"
+readme = "README.md"
 requires-python = ">=3.10"
-[tool.setuptools]
-package-dir = {"" = "python"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
+authors = [{name = "Adrian Antico", email = "adrianantico@gmail.com"}]
+classifiers = [
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
+]
+[project.urls]
+Homepage = "https://github.com/AdrianAntico/TextEngine"
+Repository = "https://github.com/AdrianAntico/TextEngine"
+Issues = "https://github.com/AdrianAntico/TextEngine/issues"
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["textengine*"]
 [tool.setuptools.package-data]
 textengine = ["assets/*"]
 

@@ -82,12 +82,69 @@ SlideTargetParams <- function(path, index) {
   SlideExportParams(fallback = options$fallback, picture = options$picture, title = options$title, caption = options$caption, alt_text = options$alt_text, values = options$values, sidecar = options$sidecar)
 }
 
+.te_is_windowsapps <- function(path) {
+  is.character(path) && length(path) == 1L && !is.na(path) && grepl("(^|[/\\\\])WindowsApps([/\\\\]|$)", path, ignore.case = TRUE)
+}
+
+.te_pathexts <- function() {
+  if (.Platform$OS.type != "windows") return("")
+  raw <- unlist(strsplit(Sys.getenv("PATHEXT", ".COM;.EXE;.BAT;.CMD"), ";", fixed = TRUE), use.names = FALSE)
+  unique(c(raw[nzchar(raw)], ".COM", ".EXE", ".BAT", ".CMD", ""))
+}
+
+# Every PATH hit, not only the first. The Windows Store alias is often first.
+.te_command_paths <- function(name) {
+  dirs <- unique(unlist(strsplit(Sys.getenv("PATH", ""), .Platform$path.sep, fixed = TRUE), use.names = FALSE))
+  dirs <- dirs[nzchar(dirs)]
+  found <- character()
+  for (dir in dirs) {
+    for (ext in .te_pathexts()) {
+      candidate <- file.path(dir, paste0(name, ext))
+      if (!file.exists(candidate)) next
+      found <- c(found, tryCatch(normalizePath(candidate, winslash = "/", mustWork = TRUE), error = function(e) ""))
+    }
+  }
+  unique(found[nzchar(found)])
+}
+
+.te_python_probe <- function(command) {
+  if (!length(command) || anyNA(command) || !all(nzchar(command))) return(NULL)
+  if (any(vapply(command, .te_is_windowsapps, logical(1), USE.NAMES = FALSE))) return(NULL)
+  if (!file.exists(command[[1L]])) return(NULL)
+  script <- tempfile("textengine-python-probe-", fileext = ".py")
+  out <- tempfile("textengine-python-exe-")
+  on.exit(unlink(c(script, out)), add = TRUE)
+  writeLines(c("import sys", "print(sys.executable)"), script)
+  status <- tryCatch(
+    suppressWarnings(system2(command[[1L]], c(command[-1L], script), stdout = out, stderr = FALSE)),
+    error = function(e) NA_integer_
+  )
+  if (!identical(status, 0L) || !file.exists(out)) return(NULL)
+  exe <- trimws(paste(readLines(out, warn = FALSE), collapse = "\n"))
+  if (!nzchar(exe) || .te_is_windowsapps(exe) || !file.exists(exe)) return(NULL)
+  tryCatch(normalizePath(exe, winslash = "/", mustWork = TRUE), error = function(e) NULL)
+}
+
 .te_python <- function(component_id) {
-  python <- Sys.getenv("TEXTENGINE_PYTHON", "")
-  if (!nzchar(python)) python <- Sys.which("python3")
-  if (!nzchar(python)) python <- Sys.which("python")
-  if (!nzchar(python)) .te_slide_stop("SLIDES_UNAVAILABLE", component_id, "python", "install textengine[slides] and set TEXTENGINE_PYTHON or python3 on PATH")
-  python
+  configured <- trimws(Sys.getenv("TEXTENGINE_PYTHON", ""))
+  if (nzchar(configured)) {
+    exe <- .te_python_probe(configured)
+    if (is.null(exe)) {
+      .te_slide_stop("SLIDES_UNAVAILABLE", component_id, "python", paste0("TEXTENGINE_PYTHON does not run (", configured, "). Set TEXTENGINE_PYTHON to a Python interpreter that runs."))
+    }
+    return(exe)
+  }
+  for (launcher in .te_command_paths("py")) {
+    exe <- .te_python_probe(c(launcher, "-3"))
+    if (!is.null(exe)) return(exe)
+  }
+  for (name in c("python", "python3")) {
+    for (candidate in .te_command_paths(name)) {
+      exe <- .te_python_probe(candidate)
+      if (!is.null(exe)) return(exe)
+    }
+  }
+  .te_slide_stop("SLIDES_UNAVAILABLE", component_id, "python", "No Python interpreter runs. Set TEXTENGINE_PYTHON to a Python interpreter that runs.")
 }
 
 .te_slides_json <- function(value) {

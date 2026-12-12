@@ -1,0 +1,7 @@
+TextEngine, Copyright 2026 Adrian Antico
+
+Licensed under the Apache License, Version 2.0. The license text is the LICENSE file.
+
+This product includes Tiptap 3.33.0, the ProseMirror packages Tiptap bundles, KaTeX 0.16.25, and lowlight 3.3.0, under the MIT License. The license texts ship at inst/assets/THIRD-PARTY.txt and python/textengine/assets/THIRD-PARTY.txt.
+
+NOTICE and THIRD_PARTY_NOTICES are installed with this package. The source repository keeps the same files at its root.

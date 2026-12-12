@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    name: Python ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6"
+      - name: Install LibreOffice, poppler, and Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-impress poppler-utils wget
+          wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y /tmp/chrome.deb
+      - name: Install R packages
+        run: |
+          install.packages(c("jsonlite", "htmltools"))
+        shell: Rscript {0}
+      - name: Build the sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist
+          python -m twine check --strict dist/*
+      - name: Confirm the wheel has licenses and no tests
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          wheels = list(Path("dist").glob("*.whl"))
+          assert len(wheels) == 1, wheels
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          needed = [
+              "textengine/assets/runtime.js",
+              "textengine/assets/style.css",
+              "textengine/assets/schema.json",
+              "textengine/assets/math-fonts.json",
+              "textengine/assets/THIRD-PARTY.txt",
+          ]
+          for name in needed:
+              assert any(item.endswith(name) for item in names), name
+          licenses = [item for item in names if "dist-info/licenses/" in item.replace("\\", "/")]
+          for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"):
+              assert any(item.endswith(name) for item in licenses), licenses
+          banned = ("tests/", "dev/", "tools/", "validation/", "evidence/")
+          bad = [item for item in names if any(part in item for part in banned)]
+          assert not bad, bad
+          print(wheels[0].name, wheels[0].stat().st_size)
+          PY
+      - name: Confirm the wheel imports
+        run: |
+          python -m pip install dist/*.whl --target "$RUNNER_TEMP/wheel" --upgrade
+          PYTHONPATH="$RUNNER_TEMP/wheel" python -c "import textengine; from pathlib import Path; root = Path(textengine.__file__).parent; assert (root / 'assets' / 'runtime.js').is_file(); assert (root / 'assets' / 'THIRD-PARTY.txt').is_file()"
+      - name: Install the checkout and test it
+        run: |
+          python -m pip install -e ".[agent,slides]" pytest playwright
+          mkdir -p "$RUNNER_TEMP/r-lib"
+          R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
+          export R_LIBS="$RUNNER_TEMP/r-lib"
+          export TEXTENGINE_PYTHON="$(command -v python)"
+          python dev/checks/test-installed.py
+
+  r:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        r: ["4.5", "4.6"]
+    name: R ${{ matrix.r }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+      - name: Install R packages
+        run: |
+          install.packages(c("jsonlite", "htmltools"))
+        shell: Rscript {0}
+      - name: Install the Python slide writer
+        run: python -m pip install --upgrade pip && python -m pip install ".[slides]"
+      - name: Install TextEngine and run the suite
+        run: |
+          mkdir -p "$RUNNER_TEMP/r-lib"
+          R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
+          export TEXTENGINE_PYTHON="$(command -v python)"
+          Rscript dev/checks/test-installed.R "$GITHUB_WORKSPACE" "$RUNNER_TEMP/r-lib"

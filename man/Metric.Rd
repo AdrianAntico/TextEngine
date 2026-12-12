@@ -2,7 +2,8 @@
 \alias{Metric}
 \title{Metric}
 \description{Present exact supplied decimal text, units, uncertainty text and source. Numeric values must be strings.}
-\usage{Metric (label, value, unit = "", uncertainty = "", source = "", id = NULL, StyleParams = NULL) }
+\usage{Metric (label, value, unit = "", uncertainty = "", source = "",
+    id = NULL, StyleParams = NULL) }
 \arguments{\item{label}{Named configuration or content value; see Discover() and the package README.}
 \item{value}{Exact supplied decimal text; never a numeric estimate.}
 \item{unit}{Named configuration or content value; see Discover() and the package README.}

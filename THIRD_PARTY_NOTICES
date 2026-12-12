@@ -1,0 +1,52 @@
+Third-party notices for TextEngine
+
+TextEngine, Copyright 2026 Adrian Antico, is licensed under the Apache License, Version 2.0. See LICENSE and NOTICE. This file is the inventory of shipped files that are not TextEngine source. The component runtime, stylesheet, schema, math-font catalog, and diagram asset are built or written for this package. Their original TextEngine source is Copyright 2026 Adrian Antico and uses the package license. The browser bundle contains the MIT components named below; esbuild 0.25.12 is a build tool and is not shipped as a runtime dependency.
+
+Direct runtime components
+
+Tiptap 3.33.0
+License: MIT
+Copyright: 2025, Tiptap GmbH, and the upstream packages it bundles
+Packages: @tiptap/core, @tiptap/starter-kit, @tiptap/extension-mathematics, @tiptap/extension-code-block-lowlight, @tiptap/extension-unique-id
+Source: https://github.com/ueberdosis/tiptap
+ProseMirror packages are included through Tiptap under the MIT License.
+
+lowlight 3.3.0
+License: MIT
+Source: https://github.com/wooorm/lowlight
+Code highlighting grammars included by lowlight keep the license texts copied into THIRD-PARTY.txt.
+
+KaTeX 0.16.25
+License: MIT
+Copyright: Khan Academy and other contributors
+Source: https://github.com/KaTeX/KaTeX
+The stylesheet embeds the KaTeX font files that the component uses.
+
+Full license texts, copied from the pinned package-lock.json dependency tree:
+  inst/assets/THIRD-PARTY.txt
+  python/textengine/assets/THIRD-PARTY.txt
+Bytes: 63133
+SHA-256: a51bc42c5cde723d3d305c29f86ac4f8d96af4dc30ca896272ad92e458a01389
+The two copies are the same file.
+
+Shipped build output that contains those components:
+  inst/assets/runtime.js
+  python/textengine/assets/runtime.js
+Bytes: 899771
+SHA-256: fccdfe31c68568e48736a0ad8e1575a5dcac00a7e3718b6f6a1acdbd401238a0
+
+  inst/assets/style.css
+  python/textengine/assets/style.css
+Bytes: 1463735
+SHA-256: fd446f073d8191f00d1ab0e2c4b28f9697836020a5f167e9982ae754f1a443f7
+
+Package data covered by the TextEngine copyright:
+  inst/assets/schema.json
+  python/textengine/assets/schema.json
+Bytes: 4567
+SHA-256: 8e2179fd57be439e07df2318ca7f24148f69db73723c06bd3909d3e8f5123363
+
+  inst/assets/math-fonts.json
+  python/textengine/assets/math-fonts.json
+Bytes: 36799
+SHA-256: e329e85b91c26612355be31b6a4d88dd378f7f476351148c6912bb3b9f30785c

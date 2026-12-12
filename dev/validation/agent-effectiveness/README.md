@@ -10,7 +10,7 @@ hardcoded for these tasks. Core scientific/native fixtures are supplied, not est
 Run with the installed candidate on PYTHONPATH:
 
 ```text
-python validation/agent-effectiveness/replay.py SOLUTION.py NEW_OUTPUT
+python dev/validation/agent-effectiveness/replay.py SOLUTION.py NEW_OUTPUT
 ```
 
 The observer wraps public functions only in the benchmark process; it does not
@@ -26,7 +26,7 @@ campaign merely because an unchanged deterministic test or documentation check r
 ## Preserved independent runs
 
 `programs/` contains the five independently authored submissions. `RESULTS.json`
-contains objective replay receipts. See [qualification](../../docs/qualification/AGENT-NATIVE.md)
+contains objective replay receipts. See [qualification](../../../docs/qualification/AGENT-NATIVE.md)
 for measured boundaries and first failures. To replay a submission, add this
 benchmark directory to PYTHONPATH as well as the installed package; MCP conditions
 also require the optional agent dependencies. Supply a new output directory.

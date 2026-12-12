@@ -1,0 +1,16 @@
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 2L) stop("usage: Rscript dev/checks/test-installed.R <repo> <library>")
+root <- normalizePath(args[[1L]], winslash = "/", mustWork = TRUE)
+lib <- normalizePath(args[[2L]], winslash = "/", mustWork = TRUE)
+previous <- Sys.getenv("R_LIBS", "")
+Sys.setenv(R_LIBS = if (nzchar(previous)) paste(lib, previous, sep = .Platform$path.sep) else lib)
+.libPaths(c(lib, .libPaths()))
+installed <- normalizePath(find.package("TextEngine"), winslash = "/", mustWork = TRUE)
+if (!startsWith(installed, paste0(lib, "/"))) stop("TextEngine resolved outside the fresh library: ", installed)
+scripts <- c("r_assets.R", "r_contract.R", "r_final_closure.R", "r_python.R", "r_slides.R")
+rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+for (script in scripts) {
+  status <- system2(rscript, file.path(root, "tests", script))
+  if (!identical(status, 0L)) stop("failed: ", script, " status ", status)
+}
+cat("R installed suite: OK\n")

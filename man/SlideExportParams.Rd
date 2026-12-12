@@ -2,8 +2,9 @@
 \alias{SlideExportParams}
 \title{SlideExportParams}
 \description{Choose native PowerPoint fallback, an optional renderer PNG, title, caption, alt text, and the native sidecar. values is accepted and ignored.}
-\usage{SlideExportParams (fallback = "picture", picture = NULL, title = FALSE, caption = FALSE,
-    alt_text = NULL, values = "display", sidecar = TRUE) }
+\usage{SlideExportParams (fallback = "picture", picture = NULL,
+    title = FALSE, caption = FALSE, alt_text = NULL, values = "display",
+    sidecar = TRUE) }
 \arguments{\item{fallback}{picture or refuse, for parts with no native PowerPoint object.}
 \item{picture}{Path to a PNG produced by TextEngine's renderer, or NULL.}
 \item{title}{Named configuration or content value; see Discover() and the package README.}

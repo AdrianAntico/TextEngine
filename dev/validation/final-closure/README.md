@@ -10,14 +10,14 @@ PYTHONPATH for the real stdio Protocol helper; MCP also needs the optional agent
 dependencies. Every replay output directory must be new:
 
 ```text
-python validation/final-closure/replay.py validation/final-closure/api.py NEW_OUTPUT
-python validation/final-closure/replay.py validation/final-closure/combined.py NEW_OUTPUT
-python validation/final-closure/performance.py EXISTING_OUTPUT
-Rscript validation/final-closure/performance.R EXISTING_OUTPUT
+python dev/validation/final-closure/replay.py dev/validation/final-closure/api.py NEW_OUTPUT
+python dev/validation/final-closure/replay.py dev/validation/final-closure/combined.py NEW_OUTPUT
+python dev/validation/final-closure/performance.py EXISTING_OUTPUT
+Rscript dev/validation/final-closure/performance.R EXISTING_OUTPUT
 ```
 
-Browser verification reuses tools/component_acceptance.py with installed exports
-from examples/components.py, examples/components.R and examples/integration.py.
+Browser verification reuses dev/tools/component_acceptance.py with installed exports
+from dev/examples/components.py, dev/examples/components.R and dev/examples/integration.py.
 Use --table on the latter only with an already qualified installed TableEngine.
 No other package is installed or changed by that example. Evidence stays outside
-source. See [qualification](../../docs/qualification/FINAL-CLOSURE.md).
+source. See [qualification](../../../docs/qualification/QUALIFICATION.md).

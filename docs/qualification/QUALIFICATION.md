@@ -85,7 +85,7 @@ These are evidence-based engineering judgments. They are not independent certifi
   focused headed browser. These responsibilities are not missing TextEngine implementations.
 - Current format is version3; obsolete private formats are intentionally refused.
 
-Reproduce with installed packages and tools/component_acceptance.py. Browser checks require a
+Reproduce with installed packages and dev/tools/component_acceptance.py. Browser checks require a
 headed Chrome session for real clipboard focus. Set TEXTENGINE_SESSION and TEXTENGINE_PWCLI
 as appropriate; TEXTENGINE_CASES selects focused cases without replaying unchanged work.
 See the [integration guide](../guides/INTEGRATION.md) for the stable ReportIntelligence-facing contract.

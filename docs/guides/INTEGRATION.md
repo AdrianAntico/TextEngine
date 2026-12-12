@@ -138,7 +138,7 @@ never executed. Exact metric values are strings. No computation or confidence in
 Host callback code stays outside saved content. Apply the normal CSP policy to trusted library
 scripts/styles and your host's own authenticated data transport.
 
-See examples/integration.py and examples/integration.R. The optional --table host smoke uses
+See dev/examples/integration.py and dev/examples/integration.R. The optional --table host smoke uses
 an already installed TableEngine and its public grid_assets/Render(embed=True) contract.
 It neither installs nor modifies TableEngine. ReportIntelligence and PlotEngine source remain
 untouched. The host scaffold is an example, not a new TextEngine composition API.

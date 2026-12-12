@@ -50,4 +50,4 @@ The broad environment `pip check` reports an unrelated pre-existing `visual-know
 - Local stdio only. No remote hosted endpoint, arbitrary code/shell tool, analytical estimation, or ReportIntelligence behavior.
 - Agent and browser tests cover explicit representative operations, not every arbitrary document or host configuration.
 
-See [benchmark and programs](../../validation/agent-effectiveness/README.md), [agent guide](../guides/AGENTS.md), and [skill](../../skills/textengine/SKILL.md).
+See [benchmark and programs](../../dev/validation/agent-effectiveness/README.md), [agent guide](../guides/AGENTS.md), and [skill](../../skills/textengine/SKILL.md).

@@ -4,7 +4,7 @@
   "version": "2.2.0",
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs"
+    "build": "node dev/tools/build.mjs"
   },
   "dependencies": {
     "@tiptap/core": "3.33.0",

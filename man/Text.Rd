@@ -2,8 +2,9 @@
 \alias{Text}
 \title{Text}
 \description{Build one embeddable text component from strings, rich inline content or typed blocks.}
-\usage{Text (..., title = "Text component", id = NULL, TypographyParams = NULL, EditorParams = NULL,
-    ThemeParams = NULL, StyleParams = NULL, AnimationParams = NULL) }
+\usage{Text (..., title = "Text component", id = NULL,
+    TypographyParams = NULL, EditorParams = NULL, ThemeParams = NULL,
+    StyleParams = NULL, AnimationParams = NULL) }
 \arguments{\item{...}{Typed content blocks.}
 \item{title}{Named configuration or content value; see Discover() and the package README.}
 \item{id}{Stable content identity, generated when omitted.}

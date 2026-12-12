@@ -2,8 +2,8 @@
 \alias{AnimationParams}
 \title{AnimationParams}
 \description{Configure native fade, rise or reveal animation. Reduced-motion preference is always respected.}
-\usage{AnimationParams (enabled = FALSE, effect = "fade", duration = 700L, delay = 0L, iterations = 1L,
-    on_update = FALSE) }
+\usage{AnimationParams (enabled = FALSE, effect = "fade",
+    duration = 700L, delay = 0L, iterations = 1L, on_update = FALSE) }
 \arguments{\item{enabled}{Named configuration or content value; see Discover() and the package README.}
 \item{effect}{Named configuration or content value; see Discover() and the package README.}
 \item{duration}{Named configuration or content value; see Discover() and the package README.}

@@ -34,8 +34,8 @@ Both packages bundle runtime, KaTeX fonts, and highlighting; consumers do not ru
 
 ## Six independent component studies
 
-Each screenshot comes from an installed package. Run [Python](examples/components.py) or
-[R](examples/components.R) with an output directory, then open its six editable HTML files.
+Each screenshot comes from an installed package. Run [Python](dev/examples/components.py) or
+[R](dev/examples/components.R) with an output directory, then open its six editable HTML files.
 
 | Study | Experience |
 |---|---|
@@ -235,7 +235,7 @@ The optional server calls the existing package and uses native saved files; it d
 
 `Discover()` returns actual explicit signatures; `Discover("TypographyParams")` narrows discovery.
 Python docstrings and R help expose the same operations.
-[API](docs/api/API.md) - [Coverage](docs/api/API-COVERAGE.md) - [Integration guide](docs/guides/INTEGRATION.md) - [Architecture](docs/guides/ARCHITECTURE.md) - [Foundation decision](docs/history/FOUNDATION.md).
+[API](docs/api/API.md) - [Coverage](docs/api/API-COVERAGE.md) - [Integration guide](docs/guides/INTEGRATION.md) - [Architecture](docs/guides/ARCHITECTURE.md).
 
 Update returns an isolated retained value. Replace/before/after/remove/move use stable node IDs;
 replacement preserves its target ID. Configuration-only calls such as
@@ -259,7 +259,7 @@ unrelated browser. Pass decoded browser readback to `Open(state)` to validate an
 
 Focused checks cover scientific decimal strings, isolation, identity, strict structure, security,
 equivalent R/Python content, responsive appearance, native editing, and persistence.
-[Chrome driver](tools/component_acceptance.py) - [Contributing](CONTRIBUTING.md).
+[Chrome driver](dev/tools/component_acceptance.py) - [Contributing](CONTRIBUTING.md).
 
 - Custom fonts must be installed or explicitly supplied by the host.
 - R/Python values do not automatically synchronize with an independently open browser.
@@ -273,4 +273,4 @@ equivalent R/Python content, responsive appearance, native editing, and persiste
 - Verification uses Windows R 4.5.2, Python 3.12, and Chrome. Cross-platform and assistive
   technology certification are not claimed.
 
-See [final closure evidence](docs/qualification/FINAL-CLOSURE.md), [asset and readiness measurements](docs/qualification/ASSET-READINESS.md), and [earlier qualification](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.
+See [asset and readiness measurements](docs/qualification/ASSET-READINESS.md) and [qualification](docs/qualification/QUALIFICATION.md) for the supported boundaries and dimension-by-dimension engineering assessment. This is not independent certification.

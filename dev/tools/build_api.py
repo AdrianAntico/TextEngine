@@ -2,7 +2,7 @@
 from pathlib import Path
 import inspect
 import textengine
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 lines=["# Public component API","","Generated from the installed Python package. R exposes matching named operations; use Discover() and explicit R help.",""]
 for name in textengine.__all__:
     fn=getattr(textengine,name)

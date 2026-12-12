@@ -7,4 +7,4 @@ Reopen. window.candidate.get() returns native structured state; export() returns
 the configured adapter's HTML (BlockNote explicitly uses its lossy HTML export).
 Rich import support is measured only for these minimally configured adapters.
 
-No packages here are production runtime dependencies. See ../../docs/history/FOUNDATION.md.
+No packages here are production runtime dependencies. This directory is a development prototype only.

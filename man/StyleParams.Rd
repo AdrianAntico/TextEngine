@@ -2,10 +2,12 @@
 \alias{StyleParams}
 \title{StyleParams}
 \description{Configure visibility, alignment, colors, font size and tooltip.}
-\usage{StyleParams (show = TRUE, align = NULL, color = NULL, background = NULL, font_size = NULL,
-    tooltip = NULL, font_family = "inherit", font_weight = NULL, letter_spacing = NULL,
-    line_height = NULL, direction = "inherit", text_indent = 0, padding = 0L, border_width = 0L,
-    border_color = NULL, radius = 0L, shadow = FALSE, gradient_start = NULL, gradient_end = NULL,
+\usage{StyleParams (show = TRUE, align = NULL, color = NULL,
+    background = NULL, font_size = NULL, tooltip = NULL,
+    font_family = "inherit", font_weight = NULL, letter_spacing = NULL,
+    line_height = NULL, direction = "inherit", text_indent = 0,
+    padding = 0L, border_width = 0L, border_color = NULL, radius = 0L,
+    shadow = FALSE, gradient_start = NULL, gradient_end = NULL,
     offset_x = 0, offset_y = 0, gradient_text = FALSE, text_shadow = FALSE) }
 \arguments{\item{show}{Named configuration or content value; see Discover() and the package README.}
 \item{align}{Named configuration or content value; see Discover() and the package README.}
