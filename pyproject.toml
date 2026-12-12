@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 name = "textengine"
 version = "2.2.0"
 description = "Structured scientific text, editing and standalone presentation"
-readme = "README.md"
+readme = "python/README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]

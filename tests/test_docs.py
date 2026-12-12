@@ -4,24 +4,36 @@ import textengine
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def test_current_component_docs_assets_and_signatures():
-    readme=(ROOT/"README.md").read_text(encoding="utf-8")
-    assert readme.count("<details")==readme.count("</details>")==8
-    for target in re.findall(r"\]\(([^)]+)\)",readme):
-        if target.startswith(("https:","#")):continue
-        path=ROOT/target
+def _linked_files(text, root):
+    for target in re.findall(r"\]\(([^)]+)\)", text):
+        if target.startswith(("https:","http:","#")):continue
+        path=root/target.split("#")[0]
         assert path.is_file(),target
         if path.suffix==".png":assert path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+def test_current_component_docs_assets_and_signatures():
+    readme=(ROOT/"README.md").read_text(encoding="utf-8")
+    pypi=(ROOT/"python"/"README.md").read_text(encoding="utf-8")
+    _linked_files(readme, ROOT)
+    pictures=["hero","editorial","equation","metric","code","list","quote","ink","reference"]
+    for name in pictures:
+        assert f"docs/images/readme/{name}.png" in readme
+        assert f"https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/{name}.png" in pypi
+    assert "dev/examples/readme_gallery.py" in readme
+    assert "Export(note, \"field-note.html\")" in readme
+    assert "Export(note, \"field-note.html\")" in pypi
+    assert "2.2.0" in readme and "2.2.0" in pypi
     api=(ROOT/"docs/api/API.md").read_text(encoding="utf-8")
     for name in textengine.__all__:
         assert name+str(inspect.signature(getattr(textengine,name))) in api,name
-    assert "Placeholder(" not in readme+api
-    assert "navigation=" not in readme+api
+    assert "Placeholder(" not in readme+pypi+api
+    assert "navigation=" not in readme+pypi+api
     in_code=False
     for line in readme.splitlines():
-        if line.startswith("~~~"):in_code=not in_code
+        if line.startswith("~~~") or line.startswith("```"):in_code=not in_code;continue
         if not in_code:assert line.count(chr(96))%2==0,line
-    assert "Assets(" in readme and (ROOT/"docs/guides/INTEGRATION.md").is_file()
+    integration=(ROOT/"docs/guides/INTEGRATION.md").read_text(encoding="utf-8")
+    assert "Assets(" in integration and "docs/guides/INTEGRATION.md" in readme
     assert 'version 3' in (ROOT/"docs/guides/ARCHITECTURE.md").read_text(encoding="utf-8").lower()
 
 def test_agent_docs_signatures_and_links():
