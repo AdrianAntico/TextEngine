@@ -1,67 +1,72 @@
 # TextEngine
 
-Build the same note in R and Python. Send it as HTML, or as one slide.
+Write the page or the slide in R and in Python, and send the file.
 
-<iframe class="live" src="live/field-note.html" title="Field note"></iframe>
+<iframe class="live tall" src="live/rw-briefing.html" title="2025 briefing"></iframe>
 
-![Field note](images/field-note.png){.shot}
+![2025 briefing](images/rw-briefing.png){.shot}
 
-[Build this note in R](start/r.md) · [Build it in Python](start/python.md)
+425.63 ppm for 2025, NOAA GML, supplied uncertainty 0.05 ppm. 1.19 degrees Celsius for 2025, NASA GISTEMP. 4.0 percent unemployment on 2026-11-01.
 
-Choose TextEngine when the same note has to be built in R and Python, the numbers have to stay the ones you typed, and the file you send is a page or a slide.
+[Build this briefing in R](start/r.md) · [Build it in Python](start/python.md)
 
-- **Use the same block names in R and Python.** The [R reference](reference/r.md) and the [Python reference](reference/python.md) list one signature per block.
-- **Print a supplied figure as itself.** The [metrics](components/metrics.md) page places the NOAA annual mean and the uncertainty from that file on the page. TextEngine does not calculate either one.
-- **Typeset an equation without evaluating it.** [Equations](components/equations.md) render the LaTeX you supply.
-- **Send the same component as a page or as one slide.** [Documents](components/documents.md) write HTML. [Slides](components/slides.md) write one 16:9 slide from that component.
-- **Switch the page between paper and ink.** [Themes](components/themes.md) keep the words and change the surface.
-- **Keep a long deck in one file.** [Built for big jobs](guides/scale.md) records how long a 400-slide deck took on the machine that ran the harness, and how large the file was.
+- **The same briefing in R and in Python.** The [R reference](reference/r.md) and the [Python reference](reference/python.md) use the same blocks, so the page you write in one language is the page you write in the other.
+- **425.63 ppm, with the unit and the source on the page.** The [metrics](components/metrics.md) page prints the NOAA annual mean, the uncertainty, and the source from that file.
+- **The equation, on the page.** [Equations](components/equations.md) set the LaTeX you write, as a block or inside a sentence.
+- **That page as a slide, and a 400-slide deck in one file.** [Slides](components/slides.md) write the 2025 global mean as one 16:9 slide. [Built for big jobs](guides/scale.md) records a 400-slide deck in 3.07 seconds and a 0.97 MB file.
+- **Paper for the memo, ink for the dark deck.** [Paper](themes/paper.md) is the light surface. [Ink](themes/ink.md) is the dark surface. The words stay the words you wrote.
+- **NOAA, NASA, and the unemployment date on one page you can send.** The [2025 briefing](gallery/real-world.md) is that page.
 
-## A note in 30 seconds
+## The briefing
 
 === "R"
 
     ```r
     library(TextEngine)
-
     note <- Text(
-      Heading("Field note"),
-      Paragraph("Eighteen boats were at the desk."),
-      title = "Field note"
+      Heading("Three published figures"),
+      Paragraph(paste0(
+        "NOAA GML records 425.63 ppm for 2025. ",
+        "NASA GISTEMP records 1.19 degrees Celsius for 2025. ",
+        "The Bureau of Labor Statistics records 4.0 percent unemployment on 2026-11-01."
+      )),
+      Metric("Global annual mean CO2", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+      Paragraph("Supplied uncertainty 0.05 ppm. Not a confidence interval."),
+      Metric("Global temperature anomaly", "1.19", unit = "degrees Celsius", source = "NASA GISTEMP, 2025"),
+      Metric("Unemployment rate", "4.0", unit = "percent", source = "BLS, 2026-11-01"),
+      title = "Briefing",
+      ThemeParams = ThemeParams(mode = "paper"),
+      TypographyParams = TypographyParams(max_width = 960L)
     )
-    Export(note, "field-note.html")
+    Export(note, "rw-briefing.html")
     ```
 
-    [Download the R program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/field-note.R)
+    [Download the R program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/rw-briefing.R)
 
 === "Python"
 
     ```python
     import textengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        note = te.Text(
-            te.Heading("Field note"),
-            te.Paragraph("Eighteen boats were at the desk."),
-            title="Field note",
-        )
-        dest = folder / "field-note.html"
-        te.Export(note, dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    note = te.Text(
+        te.Heading("Three published figures"),
+        te.Paragraph(
+            "NOAA GML records 425.63 ppm for 2025. "
+            "NASA GISTEMP records 1.19 degrees Celsius for 2025. "
+            "The Bureau of Labor Statistics records 4.0 percent unemployment on 2026-11-01."
+        ),
+        te.Metric("Global annual mean CO2", "425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
+        te.Paragraph("Supplied uncertainty 0.05 ppm. Not a confidence interval."),
+        te.Metric("Global temperature anomaly", "1.19", unit="degrees Celsius", source="NASA GISTEMP, 2025"),
+        te.Metric("Unemployment rate", "4.0", unit="percent", source="BLS, 2026-11-01"),
+        title="Briefing",
+        ThemeParams=te.ThemeParams(mode="paper"),
+        TypographyParams=te.TypographyParams(max_width=960),
+    )
+    te.Export(note, "rw-briefing.html")
     ```
 
-    [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/field-note.py)
+    [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/rw-briefing.py)
 
 
-## Real measurements
-
-The gallery uses files retrieved on 13 December 2026. [Open the ten notes](gallery/real-world.md).
-
-<iframe class="live" src="live/rw-co2.html" title="Annual carbon dioxide"></iframe>
-
-![Annual carbon dioxide](images/rw-co2.png){.shot}
+The figures are the last rows of files retrieved on 13 December 2026. [Open the ten notes](gallery/real-world.md).

@@ -11,7 +11,7 @@ last <- rows[nrow(rows), ]
 note <- Text(
   Heading(paste0("Consumer prices, ", last$date)),
   Metric("Consumer price index", last$index, unit = "1982-84 = 100", source = last$date),
-  Paragraph("The index is the published level. It is not a rate of change."),
+  Paragraph("The index is the published level for that month."),
   title = paste0("Consumer prices, ", last$date),
   ThemeParams = ThemeParams(mode = "paper")
 )

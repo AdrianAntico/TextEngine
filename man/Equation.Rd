@@ -1,7 +1,7 @@
 \name{Equation}
 \alias{Equation}
 \title{Equation}
-\description{Typeset supplied LaTeX with bundled KaTeX. No scientific calculation is performed.}
+\description{Typeset the LaTeX you supply.}
 \usage{Equation (latex, inline = FALSE, id = NULL, StyleParams = NULL) }
 \arguments{\item{latex}{Named configuration or content value; see Discover() and the package README.}
 \item{inline}{Named configuration or content value; see Discover() and the package README.}

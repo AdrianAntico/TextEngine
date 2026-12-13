@@ -11,7 +11,7 @@ last <- rows[nrow(rows), ]
 note <- Text(
   Heading(paste0("Global anomaly, ", last$year)),
   Metric("Annual anomaly", last$anomaly, unit = "degrees Celsius", source = paste0("NASA GISTEMP, ", last$year)),
-  Paragraph("The value is the published J-D mean. A year with no J-D value is not in the file."),
+  Paragraph("The value is the published J-D mean for that year."),
   title = paste0("Global anomaly, ", last$year),
   ThemeParams = ThemeParams(mode = "paper")
 )

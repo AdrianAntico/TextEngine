@@ -1,6 +1,6 @@
 # Layouts
 
-Headings, lists, quotations, and disclosures are blocks in the same component.
+Add a heading, a list, a quotation, or a disclosure.
 
 <iframe class="live" src="../live/layouts.html" title="Layouts"></iframe>
 
@@ -15,7 +15,7 @@ Headings, lists, quotations, and disclosures are blocks in the same component.
       Heading("What was counted"),
       List(list("Boats at the desk", "The hour of the count", "The person who counted")),
       Quote(list(Paragraph("Eighteen boats were at the desk."))),
-      Disclosure("How to read this", list(Paragraph("The list is the supplied items. Nothing was totaled."))),
+      Disclosure("How to read this", list(Paragraph("The list is the three items above."))),
       title = "Layout"
     )
     Export(note, "layouts.html")
@@ -27,23 +27,16 @@ Headings, lists, quotations, and disclosures are blocks in the same component.
 
     ```python
     import textengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        note = te.Text(
-            te.Heading("What was counted"),
-            te.List(["Boats at the desk", "The hour of the count", "The person who counted"]),
-            te.Quote([te.Paragraph("Eighteen boats were at the desk.")]),
-            te.Disclosure("How to read this", [te.Paragraph("The list is the supplied items. Nothing was totaled.")]),
-            title="Layout",
-        )
-        dest = folder / "layouts.html"
-        te.Export(note, dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    note = te.Text(
+        te.Heading("What was counted"),
+        te.List(["Boats at the desk", "The hour of the count", "The person who counted"]),
+        te.Quote([te.Paragraph("Eighteen boats were at the desk.")]),
+        te.Disclosure("How to read this", [te.Paragraph("The list is the three items above.")]),
+        title="Layout",
+    )
+    dest = "layouts.html"
+    te.Export(note, dest)
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/layouts.py)

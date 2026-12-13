@@ -8,15 +8,42 @@ from generate import EXAMPLES, scale_facts
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = Path(__file__).resolve().parent
-PICTURES = (
-    "hero", "themes", "annual", "ratio", "witness", "protocol",
-    "findings", "scope", "ink", "provenance", "handover", "example",
+GALLERY_PY = ROOT / "dev" / "examples" / "readme_gallery.py"
+BRIEFING = (
+    "docs-site/docs/images/rw-briefing.png",
+    "2025 briefing with 425.63 ppm from NOAA GML, 1.19 degrees Celsius from NASA GISTEMP, and a 4.0 percent unemployment rate on 2026-11-01",
+    "425.63 ppm for 2025, uncertainty 0.05 ppm, NOAA GML. 1.19 degrees Celsius for 2025, NASA GISTEMP. 4.0 percent unemployment on 2026-11-01, Bureau of Labor Statistics.",
 )
+SLIDE = (
+    "docs-site/docs/images/slides.png",
+    "The 2025 global mean, 425.63 ppm, on the page that also writes the slide",
+    "The 2025 global mean, 425.63 ppm, on the page. The same program writes slides.pptx.",
+)
+CODE = (
+    "docs-site/docs/images/code.png",
+    "A Python block and an R block, each highlighted for its language",
+    "Python and R, highlighted on the page. The same program writes code.pptx.",
+)
+TILES = (
+    ("annual", "2024 and 2023 annual means with the NOAA source line", "Two years, each with its uncertainty.", "annual"),
+    ("themes", "The 2023 mean on the paper surface and on the ink surface", "Paper and ink, same words.", "themes-shot"),
+    ("ratio", "The mole-fraction equation typeset on the page", "The equation, set in place.", "ratio"),
+    ("hero", "Three notes from the 2024 annual mean: the figure, the record, and the witness", "Three notes from the same annual mean: the figure, the record, and the witness.", "hero-shot"),
+    ("provenance", "419.35 ppm with the NOAA source under the metric", "The figure keeps its source.", "provenance"),
+    ("ink", "The 2023 mean on the dark ink surface", "The same mean, on ink.", "ink"),
+    ("witness", "Signed zero and the 17-digit witness printed as typed", "Signed zero and the 17-digit witness.", "witness"),
+    ("protocol", "The 2024 record shown as a code block", "The record, shown as source.", "protocol"),
+    ("findings", "A numbered list of three checks for the next reader", "Three checks for the next reader.", "findings"),
+    ("handover", "The 2024 mean and the checks before you forward the note", "What to check before you forward it.", "handover"),
+    ("scope", "The typeset mole fraction with the sentence beside it", "The ratio, with your sentence.", "scope"),
+    ("example", "Signed zero, the 17-digit witness, and the 2024 mean", "A short note beside the briefing.", "example"),
+)
+LEAD = {"annual", "themes", "ratio"}
 
 
 def why(prefix):
     text = (SITE / "why.md").read_text(encoding="utf-8").strip()
-    for folder in ("reference/", "components/", "guides/"):
+    for folder in ("reference/", "components/", "guides/", "gallery/", "themes/"):
         text = text.replace("](" + folder, "](" + prefix + folder)
     return text
 
@@ -30,25 +57,70 @@ def scale_line():
     )
 
 
-def gallery():
-    cells = []
+def line_of(label):
+    marker = f"# tile: {label}"
+    for number, line in enumerate(GALLERY_PY.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip() == marker:
+            return number
+    raise SystemExit(f"missing tile marker {label}")
+
+
+def script_for(label, blob):
+    line = line_of(label)
+    if blob:
+        return f"https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L{line}"
+    return f"dev/examples/readme_gallery.py#L{line}"
+
+
+def tile(name, alt, caption, src, href):
+    return (
+        '<td align="center">'
+        f'<img src="{src}{name}.png" width="280" alt="{alt}">'
+        f"<br>{caption}<br>"
+        f'<a href="{href}">Script</a>'
+        "</td>"
+    )
+
+
+def gallery(src, blob):
+    blocks = []
     row = []
-    for name in PICTURES:
-        row.append(
-            f'<td align="center"><img src="docs/images/readme/{name}.png" width="280" alt="Launch picture {name}"></td>'
-        )
+    rows = []
+    for name, alt, caption, label in TILES:
+        href = script_for(label, blob)
+        if name in LEAD:
+            if row:
+                rows.append("<tr>" + "".join(row) + "</tr>")
+                row = []
+            blocks.append(f"![{alt}]({src}{name}.png)\n\n{caption} [Script]({href})")
+            continue
+        row.append(tile(name, alt, caption, src, href))
         if len(row) == 3:
-            cells.append("<tr>" + "".join(row) + "</tr>")
+            rows.append("<tr>" + "".join(row) + "</tr>")
             row = []
-    return "<table>\n" + "\n".join(cells) + "\n</table>"
+    if row:
+        rows.append("<tr>" + "".join(row) + "</tr>")
+    if rows:
+        blocks.append("<table>\n" + "\n".join(rows) + "\n</table>")
+    return "\n\n".join(blocks)
+
+
+def fill(template, **values):
+    text = template
+    for key, value in values.items():
+        text = text.replace("@@" + key + "@@", value)
+    return text
 
 
 def github():
-    python = (EXAMPLES / "field-note.py").read_text(encoding="utf-8").strip()
-    r = (EXAMPLES / "field-note.R").read_text(encoding="utf-8").strip()
-    return f"""# TextEngine
+    python = (EXAMPLES / "rw-briefing.py").read_text(encoding="utf-8").strip()
+    r = (EXAMPLES / "rw-briefing.R").read_text(encoding="utf-8").strip()
+    image, alt, caption = BRIEFING
+    slide_image, slide_alt, slide_caption = SLIDE
+    return fill(
+        """# TextEngine
 
-Build the same note in R and Python. Send it as HTML, or as one slide.
+Write the page or the slide in R and in Python, and send the file.
 
 [![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-3776ab)](pyproject.toml)
 [![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-3776ab)](pyproject.toml)
@@ -56,9 +128,11 @@ Build the same note in R and Python. Send it as HTML, or as one slide.
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs-site/docs/index.md)
 
-![TextEngine field note](docs-site/docs/images/field-note.png)
+![@@ALT@@](@@IMAGE@@)
 
-{why("docs-site/docs/")}
+@@CAPTION@@ [Python](docs-site/examples/rw-briefing.py) · [R](docs-site/examples/rw-briefing.R)
+
+@@WHY@@
 
 ## Install
 
@@ -70,9 +144,19 @@ pip install textengine-py
 
 The slides extra is `pip install textengine-py[slides]`. From a checkout, use `python -m pip install ".[slides]"`.
 
-**R.** Install this repository. Set `TEXTENGINE_PYTHON` to the interpreter that has the slides extra.
+**R 4.5 or 4.6.**
 
-## A note in 30 seconds
+```r
+remotes::install_github("AdrianAntico/TextEngine")
+```
+
+Slide export from R uses the Python package. Point `TEXTENGINE_PYTHON` at the interpreter that has the slides extra.
+
+```r
+Sys.setenv(TEXTENGINE_PYTHON = "path/to/python")
+```
+
+## The briefing
 
 <table>
 <tr><th>R</th><th>Python</th></tr>
@@ -80,41 +164,43 @@ The slides extra is `pip install textengine-py[slides]`. From a checkout, use `p
 <td valign="top">
 
 ```r
-{r}
+@@R@@
 ```
 
 </td>
 <td valign="top">
 
 ```python
-{python}
+@@PYTHON@@
 ```
 
 </td>
 </tr>
 </table>
 
-Open `field-note.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
+Open `rw-briefing.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
 
 ## Built for big jobs
 
-{scale_line()}
+@@SCALE@@
 
 Ten slides and one hundred slides were timed on the same machine. The middle run at each size, the host, and every trial are in [deck-results.json](dev/tools/deck-results.json). [Read the note](docs-site/docs/guides/scale.md).
 
 ## Real measurements
 
-The notes in the gallery read public files retrieved on 13 December 2026.
+The briefing reads public files retrieved on 13 December 2026. [Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten notes](docs-site/docs/gallery/real-world.md)
 
-![Annual carbon dioxide](docs-site/docs/images/rw-co2.png)
+## Gallery
 
-[Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten notes](docs-site/docs/gallery/real-world.md)
+![@@CODE_ALT@@](@@CODE@@)
 
-## Launch pictures
+@@CODE_CAPTION@@ [Python](docs-site/examples/code.py) · [R](docs-site/examples/code.R)
 
-These twelve pictures are written by [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py). Each picture is one note. TextEngine does not place them side by side.
+![@@SLIDE_ALT@@](@@SLIDE@@)
 
-{gallery()}
+@@SLIDE_CAPTION@@ [Python](docs-site/examples/slides.py) · [R](docs-site/examples/slides.R)
+
+@@GALLERY@@
 
 ## Continue
 
@@ -124,53 +210,113 @@ These twelve pictures are written by [dev/examples/readme_gallery.py](dev/exampl
 
 TextEngine is available under the [Apache License, Version 2.0](LICENSE).
 Bundled components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES).
-"""
+""",
+        ALT=alt,
+        IMAGE=image,
+        CAPTION=caption,
+        WHY=why("docs-site/docs/"),
+        R=r,
+        PYTHON=python,
+        SCALE=scale_line(),
+        SLIDE_ALT=slide_alt,
+        SLIDE=slide_image,
+        SLIDE_CAPTION=slide_caption,
+        CODE_ALT=CODE[1],
+        CODE=CODE[0],
+        CODE_CAPTION=CODE[2],
+        GALLERY=gallery("docs/images/readme/", False),
+    )
 
 
 def pypi():
-    python = (EXAMPLES / "field-note.py").read_text(encoding="utf-8").strip()
-    r = (EXAMPLES / "field-note.R").read_text(encoding="utf-8").strip()
-    raw = "https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/"
-    pictures = "\n".join(f"![Launch picture {name}]({raw}{name}.png)" for name in PICTURES)
+    python = (EXAMPLES / "rw-briefing.py").read_text(encoding="utf-8").strip()
+    r = (EXAMPLES / "rw-briefing.R").read_text(encoding="utf-8").strip()
+    raw = "https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/"
+    _image, alt, caption = BRIEFING
+    slide_image, slide_alt, slide_caption = SLIDE
+    pictures = "\n\n".join(
+        f"![{item_alt}]({raw}docs/images/readme/{name}.png)\n\n{item_caption} [Script]({script_for(label, True)})"
+        for name, item_alt, item_caption, label in TILES
+    )
     base = "https://github.com/AdrianAntico/TextEngine/blob/main/"
-    return f"""# TextEngine
+    return fill(
+        """# TextEngine
 
-Build the same note in R and Python. Send it as HTML, or as one slide.
+Write the page or the slide in R and in Python, and send the file.
 
 Version 2.2.0.
+
+![@@ALT@@](@@RAW@@docs-site/docs/images/rw-briefing.png)
+
+@@CAPTION@@ [Python](@@BASE@@docs-site/examples/rw-briefing.py) · [R](@@BASE@@docs-site/examples/rw-briefing.R)
 
 ```sh
 pip install textengine-py
 ```
 
-Install as `textengine-py`, import as `textengine`.
-
-{why(base + "docs-site/docs/")}
-
-## A note in 30 seconds
+The slides extra is `pip install textengine-py[slides]`. Install as `textengine-py`, import as `textengine`. Python 3.10 or newer.
 
 ```r
-{r}
+remotes::install_github("AdrianAntico/TextEngine")
+```
+
+Slide export from R uses the Python package.
+
+```r
+Sys.setenv(TEXTENGINE_PYTHON = "path/to/python")
+```
+
+@@WHY@@
+
+## The briefing
+
+```r
+@@R@@
 ```
 
 ```python
-{python}
+@@PYTHON@@
 ```
 
-Open `field-note.html`.
+Open `rw-briefing.html`.
 
 ## Built for big jobs
 
-{scale_line()}
+@@SCALE@@
 
-[Every trial]({base}dev/tools/deck-results.json)
+[Every trial](@@BASE@@dev/tools/deck-results.json)
 
-## Pictures
+## Gallery
 
-{pictures}
+![@@CODE_ALT@@](@@RAW@@@@CODE@@)
 
-[TextEngine on GitHub]({base[:-1]}) · [Apache License 2.0]({base}LICENSE)
-"""
+@@CODE_CAPTION@@ [Python](@@BASE@@docs-site/examples/code.py) · [R](@@BASE@@docs-site/examples/code.R)
+
+![@@SLIDE_ALT@@](@@RAW@@@@SLIDE@@)
+
+@@SLIDE_CAPTION@@ [Python](@@BASE@@docs-site/examples/slides.py) · [R](@@BASE@@docs-site/examples/slides.R)
+
+@@PICTURES@@
+
+[TextEngine on GitHub](@@REPO@@) · [Apache License 2.0](@@BASE@@LICENSE)
+""",
+        ALT=alt,
+        RAW=raw,
+        CAPTION=caption,
+        BASE=base,
+        WHY=why(base + "docs-site/docs/"),
+        R=r,
+        PYTHON=python,
+        SCALE=scale_line(),
+        SLIDE_ALT=slide_alt,
+        SLIDE=slide_image,
+        SLIDE_CAPTION=slide_caption,
+        CODE_ALT=CODE[1],
+        CODE=CODE[0],
+        CODE_CAPTION=CODE[2],
+        PICTURES=pictures,
+        REPO=base[:-1],
+    )
 
 
 def emit(check):

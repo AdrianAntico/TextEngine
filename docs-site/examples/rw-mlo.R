@@ -12,7 +12,7 @@ rows <- utils::tail(rows, 12)
 items <- paste0(months[as.integer(rows$month)], " ", rows$year, ": ", rows$average, " ppm")
 note <- Text(
   Heading("Mauna Loa monthly mean"),
-  Paragraph("Each line is a published monthly average. The deseasonalized value stays in the file and is not drawn here."),
+  Paragraph("Each line is a published monthly average."),
   List(as.list(items)),
   title = "Mauna Loa",
   ThemeParams = ThemeParams(mode = "paper")

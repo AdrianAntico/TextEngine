@@ -1,24 +1,17 @@
-args <- commandArgs(trailingOnly = FALSE)
-match <- grep("^--file=", args, value = TRUE)
-here <- dirname(normalizePath(sub("^--file=", "", match[[1]])))
-read_rows <- function(name) {
-  utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
-}
-
 library(TextEngine)
-carbon <- read_rows("co2_annual.csv")
-carbon <- carbon[nrow(carbon), ]
-temperature <- read_rows("gistemp_annual.csv")
-temperature <- temperature[nrow(temperature), ]
-unemployment <- read_rows("unemployment.csv")
-unemployment <- unemployment[nrow(unemployment), ]
 note <- Text(
   Heading("Three published figures"),
-  Metric("Global annual mean CO2", carbon$mean, unit = "ppm", uncertainty = carbon$unc, source = paste0("NOAA GML, ", carbon$year)),
-  Paragraph(paste0("Supplied uncertainty ", carbon$unc, " ppm. Not a confidence interval.")),
-  Metric("Global temperature anomaly", temperature$anomaly, unit = "degrees Celsius", source = paste0("NASA GISTEMP, ", temperature$year)),
-  Metric("Unemployment rate", unemployment$rate, unit = "percent", source = unemployment$date),
+  Paragraph(paste0(
+    "NOAA GML records 425.63 ppm for 2025. ",
+    "NASA GISTEMP records 1.19 degrees Celsius for 2025. ",
+    "The Bureau of Labor Statistics records 4.0 percent unemployment on 2026-11-01."
+  )),
+  Metric("Global annual mean CO2", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+  Paragraph("Supplied uncertainty 0.05 ppm. Not a confidence interval."),
+  Metric("Global temperature anomaly", "1.19", unit = "degrees Celsius", source = "NASA GISTEMP, 2025"),
+  Metric("Unemployment rate", "4.0", unit = "percent", source = "BLS, 2026-11-01"),
   title = "Briefing",
-  ThemeParams = ThemeParams(mode = "paper")
+  ThemeParams = ThemeParams(mode = "paper"),
+  TypographyParams = TypographyParams(max_width = 960L)
 )
 Export(note, "rw-briefing.html")

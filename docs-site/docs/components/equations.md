@@ -1,6 +1,6 @@
 # Equations
 
-An equation is the LaTeX you supply, typeset and not evaluated.
+Typeset the LaTeX you write, as its own block or inside a sentence.
 
 <iframe class="live" src="../live/equations.html" title="Equations"></iframe>
 
@@ -12,7 +12,7 @@ An equation is the LaTeX you supply, typeset and not evaluated.
     library(TextEngine)
 
     note <- Text(
-      Paragraph("The expression is typeset. It is not computed."),
+      Paragraph("The sample mean, typeset."),
       Equation("\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n} x_i"),
       title = "Equation"
     )
@@ -25,21 +25,14 @@ An equation is the LaTeX you supply, typeset and not evaluated.
 
     ```python
     import textengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        note = te.Text(
-            te.Paragraph("The expression is typeset. It is not computed."),
-            te.Equation(r"\bar{x}=\frac{1}{n}\sum_{i=1}^{n} x_i"),
-            title="Equation",
-        )
-        dest = folder / "equations.html"
-        te.Export(note, dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    note = te.Text(
+        te.Paragraph("The sample mean, typeset."),
+        te.Equation(r"\bar{x}=\frac{1}{n}\sum_{i=1}^{n} x_i"),
+        title="Equation",
+    )
+    dest = "equations.html"
+    te.Export(note, dest)
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/equations.py)
@@ -48,5 +41,5 @@ An equation is the LaTeX you supply, typeset and not evaluated.
 ## Options that matter
 
 - inline=False is a block equation. inline=True sits in a paragraph.
-- The LaTeX is typeset. It is not calculated.
+- The LaTeX is typeset on the page.
 - A component that contains an equation keeps the math fonts in the HTML file.

@@ -1,6 +1,6 @@
 # Documents
 
-A document is one component. The blocks stay in the order you pass them.
+Write a page: a heading, the paragraph, a figure, and the source, in the order you pass them.
 
 <iframe class="live" src="../live/documents.html" title="Documents"></iframe>
 
@@ -12,10 +12,11 @@ A document is one component. The blocks stay in the order you pass them.
     library(TextEngine)
 
     note <- Text(
-      Heading("Desk count"),
-      Paragraph("Eighteen boats were at the desk. The sentence is the count that was supplied."),
-      Reference("Note", "The count is the sentence above. It is not taken from a public file.", "https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/documents.R"),
-      title = "Desk count"
+      Heading("Global annual mean"),
+      Paragraph("NOAA GML records 425.63 ppm for 2025."),
+      Metric("Global annual mean", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+      Reference("NOAA GML", "Annual mean CO2", "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"),
+      title = "2025 global mean"
     )
     Export(note, "documents.html")
     ```
@@ -26,22 +27,16 @@ A document is one component. The blocks stay in the order you pass them.
 
     ```python
     import textengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        note = te.Text(
-            te.Heading("Desk count"),
-            te.Paragraph("Eighteen boats were at the desk. The sentence is the count that was supplied."),
-            te.Reference("Note", "The count is the sentence above. It is not taken from a public file.", "https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/documents.py"),
-            title="Desk count",
-        )
-        dest = folder / "documents.html"
-        te.Export(note, dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    note = te.Text(
+        te.Heading("Global annual mean"),
+        te.Paragraph("NOAA GML records 425.63 ppm for 2025."),
+        te.Metric("Global annual mean", "425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
+        te.Reference("NOAA GML", "Annual mean CO2", "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"),
+        title="2025 global mean",
+    )
+    dest = "documents.html"
+    te.Export(note, dest)
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/documents.py)
@@ -50,5 +45,5 @@ A document is one component. The blocks stay in the order you pass them.
 ## Options that matter
 
 - Heading, Paragraph, Metric, and Reference are blocks in one component.
-- Reference takes a label, the text you supply, and an http or https URL. It does not fetch the page.
-- The title is the component title. It is not copied from the first heading.
+- Reference takes a label, the text you supply, and an http or https URL.
+- The title is the component title.

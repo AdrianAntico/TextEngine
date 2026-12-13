@@ -25,21 +25,14 @@ Save writes the component. Open reads that file. The picture is the reopened not
 
     ```python
     import textengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        note = te.Text(
-            te.Paragraph("The reopened note has the same sentence."),
-            title="Saved note",
-        )
-        te.Save(note, folder / "saved-note.json")
-        dest = folder / "save.html"
-        te.Export(te.Open(folder / "saved-note.json"), dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    note = te.Text(
+        te.Paragraph("The reopened note has the same sentence."),
+        title="Saved note",
+    )
+    te.Save(note, "saved-note.json")
+    dest = "save.html"
+    te.Export(te.Open("saved-note.json"), dest)
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/save.py)
@@ -49,4 +42,4 @@ Save writes the component. Open reads that file. The picture is the reopened not
 
 - Save writes the component as JSON. Open reads that file back.
 - The picture is the component after Open, exported to HTML.
-- A browser edit is not in the file until that browser save has written it.
+- A browser edit reaches the file when that browser save writes it.

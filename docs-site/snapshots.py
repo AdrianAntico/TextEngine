@@ -27,8 +27,22 @@ def export_live(folder):
     folder.mkdir(parents=True, exist_ok=True)
     written = []
     for path in modules():
-        namespace = runpy.run_path(str(path))
-        written.extend(Path(item) for item in namespace["render"](folder))
+        source = path.read_text(encoding="utf-8")
+        if "def render(" in source:
+            namespace = runpy.run_path(str(path))
+            written.extend(Path(item) for item in namespace["render"](folder))
+            continue
+        before = {item.name for item in folder.glob("*.html")}
+        previous = os.getcwd()
+        os.chdir(folder)
+        try:
+            runpy.run_path(str(path), run_name="__main__")
+        finally:
+            os.chdir(previous)
+        created = [folder / item.name for item in folder.glob("*.html") if item.name not in before]
+        if not created:
+            raise SystemExit(f"{path.name} wrote no HTML")
+        written.extend(created)
     return written
 
 

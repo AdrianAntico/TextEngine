@@ -1,10 +1,16 @@
 # Themes
 
-Paper is the light surface. Ink is the dark surface. The words stay.
+Choose paper or ink. The words on the page stay the words you wrote.
 
 <iframe class="live" src="../live/theme-paper.html" title="Themes"></iframe>
 
 ![Themes](../images/theme-paper.png){.shot}
+
+<iframe class="live" src="../live/theme-ink.html" title="Ink"></iframe>
+
+![Ink](../images/theme-ink.png){.shot}
+
+[Ink](../themes/ink.md) is the dark surface.
 
 === "R"
 
@@ -13,10 +19,10 @@ Paper is the light surface. Ink is the dark surface. The words stay.
 
     build <- function(mode) {
       Text(
-        Heading("Field note"),
-        Paragraph("The same words on paper and on ink."),
-        Metric("Boats at the desk", "18", unit = "boats", source = "Tuesday count"),
-        title = "Field note",
+        Heading("Global annual mean"),
+        Paragraph("The same figure on paper and on ink."),
+        Metric("Global annual mean", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+        title = "2025 global mean",
         ThemeParams = ThemeParams(mode = mode)
       )
     }
@@ -30,27 +36,20 @@ Paper is the light surface. Ink is the dark surface. The words stay.
 
     ```python
     import textengine as te
-    from pathlib import Path
 
     def build(mode):
         return te.Text(
-            te.Heading("Field note"),
-            te.Paragraph("The same words on paper and on ink."),
-            te.Metric("Boats at the desk", "18", unit="boats", source="Tuesday count"),
-            title="Field note",
+            te.Heading("Global annual mean"),
+            te.Paragraph("The same figure on paper and on ink."),
+            te.Metric("Global annual mean", "425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
+            title="2025 global mean",
             ThemeParams=te.ThemeParams(mode=mode),
         )
 
-    def render(folder):
-        folder = Path(folder)
-        paper = folder / "theme-paper.html"
-        ink = folder / "theme-ink.html"
-        te.Export(build("paper"), paper)
-        te.Export(build("ink"), ink)
-        return [paper, ink]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    paper = "theme-paper.html"
+    ink = "theme-ink.html"
+    te.Export(build("paper"), paper)
+    te.Export(build("ink"), ink)
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/themes.py)
@@ -60,4 +59,4 @@ Paper is the light surface. Ink is the dark surface. The words stay.
 
 - ThemeParams mode is paper or ink.
 - accent is an optional six-digit hex color.
-- The theme changes the surface. It does not change the words.
+- The theme changes the surface. The words stay the words in the program.

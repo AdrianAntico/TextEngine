@@ -37,8 +37,8 @@ CARD = StyleParams(padding=22, border_width=1, border_color="#dce5e9", radius=16
 INK_CARD = StyleParams(padding=22, border_width=1, border_color="#2b4655", radius=16)
 KICKER = StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)
 INK_KICKER = StyleParams(color="#66d3d7", font_size=12, letter_spacing=1.6)
-UNCERTAIN_2024 = "Supplied uncertainty 0.09 ppm. Not a confidence interval."
-UNCERTAIN_2023 = "Supplied uncertainty 0.10 ppm. Not a confidence interval."
+UNCERTAIN_2024 = "0.09"
+UNCERTAIN_2023 = "0.10"
 
 
 def note(*blocks, title, width=420, ink=False, padding_card=None):
@@ -52,6 +52,7 @@ def note(*blocks, title, width=420, ink=False, padding_card=None):
 
 
 def documents():
+# tile: brief
     brief = note(
         Paragraph("FIELD NOTE  /  2024", StyleParams=KICKER),
         Heading("The year the mean crossed 422 ppm.", level=1),
@@ -70,9 +71,10 @@ def documents():
         title="Annual mean",
         width=640,
     )
+# tile: protocol
     protocol = note(
-        Paragraph("DISPLAYED, NOT RUN", StyleParams=KICKER),
-        Heading("The record stays text.", level=1),
+        Paragraph("RECORD", StyleParams=KICKER),
+        Heading("The 2024 record.", level=1),
         Code(
             'record = {"year": 2024, "mean_ppm": "422.79"}\n'
             'uncertainty_ppm = "0.09"\n'
@@ -82,9 +84,10 @@ def documents():
         title="Methods",
         width=480,
     )
+# tile: witness
     witness = note(
         Paragraph("EXACT TEXT", StyleParams=KICKER),
-        Heading("The characters you type are the value.", level=1),
+        Heading("Signed zero, and the 17-digit witness.", level=1),
         Metric("Signed zero", "-0"),
         Paragraph([
             Span("The next witness is "),
@@ -94,6 +97,7 @@ def documents():
         title="Witness",
         width=480,
     )
+# tile: annual
     annual = note(
         Paragraph("TWO YEARS", StyleParams=KICKER),
         Heading("2024 and 2023.", level=1),
@@ -102,6 +106,7 @@ def documents():
         Reference("NOAA GML", "Annual global mean, file revision 9 October 2026.", SOURCE),
         title="Two years",
     )
+# tile: ratio
     ratio = note(
         Paragraph("RELATION", StyleParams=KICKER),
         Heading("The ratio you wrote.", level=1),
@@ -113,6 +118,7 @@ def documents():
         ]),
         title="Ratio",
     )
+# tile: findings
     findings = note(
         Paragraph("WHAT TRAVELS", StyleParams=KICKER),
         Heading("Three things the next reader can check.", level=1),
@@ -123,12 +129,15 @@ def documents():
         ], ordered=True),
         title="Findings",
     )
+# tile: scope
     scope = note(
         Paragraph("SCOPE", StyleParams=KICKER),
-        Heading("The expression is not a calculation.", level=1),
-        Quote([Paragraph("TextEngine typesets the ratio. It does not solve for a concentration.")]),
+        Heading("The mole fraction, typeset.", level=1),
+        Equation(r"x_{\mathrm{CO_2}}=\frac{n_{\mathrm{CO_2}}}{n_{\mathrm{dry\ air}}}"),
+        Quote([Paragraph("One part per million is the ratio written above.")]),
         title="Scope",
     )
+# tile: ink
     ink = note(
         Paragraph("INK", StyleParams=INK_KICKER),
         Heading("The same mean, on the dark surface.", level=1),
@@ -136,6 +145,7 @@ def documents():
         title="Ink",
         ink=True,
     )
+# tile: provenance
     provenance = note(
         Paragraph("PROVENANCE", StyleParams=KICKER),
         Heading("419.35 ppm keeps its source.", level=1),
@@ -143,6 +153,7 @@ def documents():
         Reference("NOAA GML", "Annual global mean, file revision 9 October 2026.", SOURCE),
         title="Provenance",
     )
+# tile: handover
     handover = note(
         Paragraph("HANDOVER", StyleParams=KICKER),
         Heading("Check these three before you forward it.", level=1),
@@ -154,6 +165,7 @@ def documents():
         ]),
         title="Handover",
     )
+# tile: themes
     paper_pair = note(
         Paragraph("PAPER", StyleParams=KICKER),
         Heading("419.35 ppm.", level=1),
@@ -169,13 +181,14 @@ def documents():
         width=500,
         ink=True,
     )
+# tile: example
     example = Text(
         Heading("The characters you supply are the value.", level=1),
         Metric("Signed zero", "-0"),
         Paragraph([
             Span("The next witness is "),
             Span("1.0000000000000002", code=True),
-            Span(". Neither value is passed through a binary float."),
+            Span(". Signed zero and the witness sit beside the 2024 mean."),
         ]),
         Metric("2024 mean", "422.79", "ppm", uncertainty=UNCERTAIN_2024),
         title="Field note",
@@ -254,6 +267,7 @@ def compose(page, html, dest, width, height):
     path.unlink()
 
 
+# tile: hero-shot
 def hero(page, shots, dest):
     html = f"""<!doctype html><meta charset="utf-8">
 <style>
@@ -276,6 +290,7 @@ def hero(page, shots, dest):
     compose(page, html, dest, 1160, 2200)
 
 
+# tile: themes-shot
 def themes(page, shots, dest):
     html = f"""<!doctype html><meta charset="utf-8">
 <style>

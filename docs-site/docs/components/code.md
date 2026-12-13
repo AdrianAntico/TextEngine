@@ -1,6 +1,6 @@
 # Code blocks
 
-A code block keeps the source text and names the language.
+Show the source on the page and name the language.
 
 <iframe class="live" src="../live/code.html" title="Code blocks"></iframe>
 
@@ -11,19 +11,28 @@ A code block keeps the source text and names the language.
     ```r
     library(TextEngine)
 
-    source <- paste(
-      "note <- Text(",
-      "  Paragraph(\"Eighteen boats were at the desk.\"),",
-      "  title = \"Field note\"",
-      ")",
-      "Export(note, \"field-note.html\")",
+    python_source <- paste(
+      "def kept_share(cash, supplies):",
+      "    return cash / (cash + supplies)",
+      sep = "\n"
+    )
+    r_source <- paste(
+      "kept_share <- function(cash, supplies) {",
+      "  cash / (cash + supplies)",
+      "}",
       sep = "\n"
     )
     note <- Text(
-      Code(source, language = "r"),
-      title = "Code"
+      Heading("The same check, in Python and in R"),
+      Paragraph("Each block is highlighted for the language you name."),
+      Code(python_source, language = "python"),
+      Code(r_source, language = "r"),
+      title = "Code",
+      ThemeParams = ThemeParams(mode = "paper"),
+      TypographyParams = TypographyParams(max_width = 880L)
     )
     Export(note, "code.html")
+    Export(note, "code.pptx")
     ```
 
     [Download the R program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/code.R)
@@ -32,27 +41,27 @@ A code block keeps the source text and names the language.
 
     ```python
     import textengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        source = "\n".join([
-            "note <- Text(",
-            "  Paragraph(\"Eighteen boats were at the desk.\"),",
-            "  title = \"Field note\"",
-            ")",
-            "Export(note, \"field-note.html\")",
-        ])
-        note = te.Text(
-            te.Code(source, language="r"),
-            title="Code",
-        )
-        dest = folder / "code.html"
-        te.Export(note, dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    python_source = "\n".join([
+        "def kept_share(cash, supplies):",
+        "    return cash / (cash + supplies)",
+    ])
+    r_source = "\n".join([
+        "kept_share <- function(cash, supplies) {",
+        "  cash / (cash + supplies)",
+        "}",
+    ])
+    note = te.Text(
+        te.Heading("The same check, in Python and in R"),
+        te.Paragraph("Each block is highlighted for the language you name."),
+        te.Code(python_source, language="python"),
+        te.Code(r_source, language="r"),
+        title="Code",
+        ThemeParams=te.ThemeParams(mode="paper"),
+        TypographyParams=te.TypographyParams(max_width=880),
+    )
+    te.Export(note, "code.html")
+    te.Export(note, "code.pptx")
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/examples/code.py)
@@ -61,4 +70,4 @@ A code block keeps the source text and names the language.
 ## Options that matter
 
 - language is plaintext, python, r, javascript, json, sql, or bash.
-- The text is stored as written. It is not executed.
+- The text is stored as written and shown with that language.

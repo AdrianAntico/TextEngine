@@ -2,10 +2,10 @@ library(TextEngine)
 
 build <- function(mode) {
   Text(
-    Heading("Field note"),
-    Paragraph("The same words on paper and on ink."),
-    Metric("Boats at the desk", "18", unit = "boats", source = "Tuesday count"),
-    title = "Field note",
+    Heading("Global annual mean"),
+    Paragraph("The same figure on paper and on ink."),
+    Metric("Global annual mean", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+    title = "2025 global mean",
     ThemeParams = ThemeParams(mode = mode)
   )
 }

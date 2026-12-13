@@ -80,7 +80,7 @@ Create a quotation containing typed blocks, without inferring or fetching an att
 Equation(latex, inline=False, id=None, StyleParams=None)
 ```
 
-Create a stable, styled KaTeX expression, block by default or inline=True. Both support native click-to-edit properties. Typesets supplied LaTeX without analytical computation.
+Create a typeset LaTeX expression, block by default or inline=True. Both support native click-to-edit properties. The expression is the LaTeX you supply.
 
 ## Code
 
@@ -192,7 +192,7 @@ Configure native fade/rise/reveal animation. Reduced motion is always respected;
 AssetParams(fonts: 'str' = 'full', formats: 'str' = 'all') -> None
 ```
 
-Select the font files and formats embedded by Assets, Render, and Export. fonts is full, document, or none. formats is all or woff2. full with all is the portable default. document keeps only the KaTeX families required by the supplied component. none is prose and code without mathematics. The editor runtime stays complete.
+Select the font files and formats embedded by Assets, Render, and Export. fonts is full, document, or none. formats is all or woff2. full with all is the portable default. document keeps only the math-font families required by the supplied component. none is prose and code without mathematics. The editor runtime stays complete.
 
 ## PptxFrameParams
 

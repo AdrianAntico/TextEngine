@@ -12,7 +12,7 @@ note <- Text(
   Heading(paste0("Treasury yields, ", last$date)),
   Metric("Two-year", last$dgs2, unit = "percent", source = last$date),
   Metric("Ten-year", last$dgs10, unit = "percent", source = last$date),
-  Paragraph(paste0("The spread in the snapshot is ", last$spread, " percentage points. It is the ten-year print minus the two-year print, calculated while the snapshot was built.")),
+  Paragraph(paste0("The spread is ", last$spread, " percentage points, the ten-year print minus the two-year print.")),
   title = paste0("Treasury yields, ", last$date),
   ThemeParams = ThemeParams(mode = "paper")
 )

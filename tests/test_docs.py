@@ -20,8 +20,8 @@ def test_current_component_docs_assets_and_signatures():
         assert f"docs/images/readme/{name}.png" in readme
         assert f"https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/{name}.png" in pypi
     assert "dev/examples/readme_gallery.py" in readme
-    assert "Export(note, \"field-note.html\")" in readme
-    assert "Export(note, \"field-note.html\")" in pypi
+    assert "Export(note, \"rw-briefing.html\")" in readme
+    assert "Export(note, \"rw-briefing.html\")" in pypi
     assert "2.2.0" in readme and "2.2.0" in pypi
     assert "pip install textengine-py" in readme and "pip install textengine-py" in pypi
     assert "import as `textengine`" in readme and "import as `textengine`" in pypi
