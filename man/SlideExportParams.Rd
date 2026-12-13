@@ -13,4 +13,4 @@
 \item{values}{display or exact. TextEngine accepts either and writes the exact metric text.}
 \item{sidecar}{TRUE embeds the native document as a custom XML part.}}
 \value{A typed content/configuration value, component, inspection result or file path, as described.}
-\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and componented limits.}
+\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and the documented limits.}

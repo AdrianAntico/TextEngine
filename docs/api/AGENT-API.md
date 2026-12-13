@@ -266,7 +266,7 @@ Native PowerPoint mapping options. fallback is picture or refuse. picture is a P
 
 `SlideTargetParams(path: 'str', index: 'int') -> None`
 
-An existing .pptx path and a zero-based slide index. AddToSlide opens that deck, adds one component, and saves it atomically. R always uses this object. Python also accepts a python-pptx Slide.
+An existing .pptx path and a zero-based slide index. AddToSlide opens that deck, adds one component, and saves it atomically. R always uses this object. Python also accepts a live Slide from the slides extra.
 
 ## Assets
 
@@ -308,7 +308,7 @@ Restore a validated, detached component from a file path or decoded browser snap
 
 `AddToSlide(document, slide, PptxFrameParams, SlideExportParams=None)`
 
-Write one text component into an existing python-pptx Slide or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine-py[slides]. The executor recorded in the manifest is Python.
+Write one text component into a live Slide from the slides extra, or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine-py[slides]. The executor recorded in the manifest is Python.
 
 ## Export
 

@@ -6,3 +6,5 @@ __pycache__/
 .pytest_cache/
 .Rhistory
 .playwright-cli/
+docs-site/site/
+docs-site/real-world-gallery/_raw/

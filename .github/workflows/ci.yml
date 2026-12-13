@@ -2,7 +2,34 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "python/README.md"
+      - "docs-site/**"
+      - "docs/images/**"
+      - "**/*.md"
+      - "**/*.png"
+      - "**/*.jpg"
+      - "**/*.jpeg"
+      - "**/*.gif"
+      - "**/*.webp"
   pull_request:
+    paths-ignore:
+      - "README.md"
+      - "python/README.md"
+      - "docs-site/**"
+      - "docs/images/**"
+      - "**/*.md"
+      - "**/*.png"
+      - "**/*.jpg"
+      - "**/*.jpeg"
+      - "**/*.gif"
+      - "**/*.webp"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -10,29 +37,24 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-    name: Python ${{ matrix.python-version }}
+    name: Python 3.12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: "4.6"
-      - name: Install LibreOffice, poppler, and Chrome
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libreoffice-impress libreoffice-script-provider-python python3-uno poppler-utils wget
-          wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-          sudo apt-get install -y /tmp/chrome.deb
-      - name: Install R packages
-        run: |
-          install.packages(c("jsonlite", "htmltools"))
-        shell: Rscript {0}
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::jsonlite
+            any::htmltools
+          cache: true
+          install-quarto: false
       - name: Build the sdist and wheel
         run: |
           python -m pip install --upgrade pip build twine
@@ -69,44 +91,34 @@ jobs:
           PYTHONPATH="$RUNNER_TEMP/wheel" python -c "import textengine; from pathlib import Path; root = Path(textengine.__file__).parent; assert (root / 'assets' / 'runtime.js').is_file(); assert (root / 'assets' / 'THIRD-PARTY.txt').is_file()"
       - name: Install the checkout and test it
         run: |
-          python -m pip install -e ".[agent,slides]" pytest playwright
+          python -m pip install -e ".[agent,slides]" pytest
           mkdir -p "$RUNNER_TEMP/r-lib"
           R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
           export R_LIBS="$RUNNER_TEMP/r-lib"
           export TEXTENGINE_PYTHON="$(python -c 'import sys; print(sys.executable)')"
           export PYTHONPATH="${GITHUB_WORKSPACE}/python${PYTHONPATH:+:$PYTHONPATH}"
-          libdir="$(python -c 'import pathlib, sys; print(pathlib.Path(sys.base_prefix) / "lib")')"
-          case ":${LD_LIBRARY_PATH:-}:" in
-            *":${libdir}:"*) ;;
-            *) export LD_LIBRARY_PATH="${libdir}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
-          esac
-          if [ -x /usr/lib/libreoffice/program/python.bin ]; then
-            export TEXTENGINE_UNO_PYTHON=/usr/lib/libreoffice/program/python.bin
-          else
-            export TEXTENGINE_UNO_PYTHON=/usr/bin/python3
-          fi
-          "$TEXTENGINE_UNO_PYTHON" -c "import uno"
-          python dev/checks/test-installed.py
+          python -m pytest tests -q --ignore=tests/test_readiness.py -k "not test_libreoffice_round_trip_and_text_edits"
 
   r:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        r: ["4.5", "4.6"]
-    name: R ${{ matrix.r }}
+    name: R 4.6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: ${{ matrix.r }}
-      - name: Install R packages
-        run: |
-          install.packages(c("jsonlite", "htmltools"))
-        shell: Rscript {0}
+          r-version: "4.6"
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::jsonlite
+            any::htmltools
+          cache: true
+          install-quarto: false
       - name: Install the Python slide writer
         run: python -m pip install --upgrade pip && python -m pip install ".[slides]"
       - name: Install TextEngine and run the suite

@@ -571,8 +571,8 @@ _HELP = {
 "Export":"Write one component. format=None follows the file extension. html is the standalone HTML carrier and is unchanged. pptx writes one editable 16:9 slide through AddToSlide when textengine-py[slides] is installed, and returns the slides/1 manifest. AssetParams applies only to HTML. Metric values are copied as supplied text.",
 "PptxFrameParams":"Integer English Metric Units for the component box. left and top are zero or positive. width and height are greater than zero. Floats, booleans, and missing values refuse. The component is not drawn outside this box.",
 "SlideExportParams":"Native PowerPoint mapping options. fallback is picture or refuse. picture is a PNG from TextEngine's own renderer when a part has no native object. title and caption are off by default so a host can draw them. values is accepted and ignored; metric text stays the exact supplied decimal. sidecar embeds the native document when true.",
-"SlideTargetParams":"An existing .pptx path and a zero-based slide index. AddToSlide opens that deck, adds one component, and saves it atomically. R always uses this object. Python also accepts a python-pptx Slide.",
-"AddToSlide":"Write one text component into an existing python-pptx Slide or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine-py[slides]. The executor recorded in the manifest is Python.",
+"SlideTargetParams":"An existing .pptx path and a zero-based slide index. AddToSlide opens that deck, adds one component, and saves it atomically. R always uses this object. Python also accepts a live Slide from the slides extra.",
+"AddToSlide":"Write one text component into a live Slide from the slides extra, or a SlideTargetParams deck. Returns the slides/1 manifest. Does not add slides or change slide size, masters, or other shapes. Requires textengine-py[slides]. The executor recorded in the manifest is Python.",
 "Discover":"Return actual public signatures, optionally for one named operation. No source inspection is required."
 }
 for _name,_help in _HELP.items():globals()[_name].__doc__=_help

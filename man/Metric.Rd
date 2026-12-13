@@ -8,8 +8,8 @@
 \item{value}{Exact supplied decimal text; never a numeric estimate.}
 \item{unit}{Named configuration or content value; see Discover() and the package README.}
 \item{uncertainty}{Named configuration or content value; see Discover() and the package README.}
-\item{source}{A JSON file path or decoded current component value.}
+\item{source}{The citation text you supply. It is not a file path and it is not fetched.}
 \item{id}{Stable content identity, generated when omitted.}
 \item{StyleParams}{A StyleParams object.}}
 \value{A typed content/configuration value, component, inspection result or file path, as described.}
-\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and componented limits.}
+\details{TextEngine validates structural content and supplied values. It performs no estimation. See the package README for executable examples and the documented limits.}

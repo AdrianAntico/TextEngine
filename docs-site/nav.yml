@@ -1,0 +1,27 @@
+- Home: index.md
+- Getting started:
+  - R: start/r.md
+  - Python: start/python.md
+- Gallery:
+  - Overview: gallery/overview.md
+  - Real-world data: gallery/real-world.md
+- Components:
+  - Documents: components/documents.md
+  - Slides: components/slides.md
+  - Typography: components/typography.md
+  - Equations: components/equations.md
+  - Code blocks: components/code.md
+  - Metrics: components/metrics.md
+  - Layouts: components/layouts.md
+  - Themes: components/themes.md
+- Guides:
+  - Save and reopen: guides/save.md
+  - Built for big jobs: guides/scale.md
+  - R and Python: guides/hosts.md
+- Themes:
+  - paper: themes/paper.md
+  - ink: themes/ink.md
+- Reference:
+  - R: reference/r.md
+  - Python: reference/python.md
+- Limitations: limitations.md

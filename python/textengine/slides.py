@@ -52,7 +52,7 @@ def _require(component_id="textengine"):
     try:
         import pptx
     except ImportError as error:
-        te._slide_fail("SLIDES_UNAVAILABLE", component_id, "python-pptx", "install textengine-py[slides]")
+        te._slide_fail("SLIDES_UNAVAILABLE", component_id, "slides", "install textengine-py[slides]")
         raise AssertionError("unreachable") from error
     return pptx
 
