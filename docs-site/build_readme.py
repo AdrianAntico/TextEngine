@@ -118,7 +118,7 @@ def github():
     image, alt, caption = BRIEFING
     slide_image, slide_alt, slide_caption = SLIDE
     return fill(
-        """# TextEngine
+        """# [![TextEngine — Rich text and math for R and Python](docs/images/readme/banner.png)](https://adrianantico.github.io/TextEngine/)
 
 Write the page or the slide in R and in Python, and send the file.
 
