@@ -122,11 +122,11 @@ def github():
 
 Write the page or the slide in R and in Python, and send the file.
 
-[![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-3776ab)](pyproject.toml)
-[![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-3776ab)](pyproject.toml)
-[![R](https://img.shields.io/badge/R-4.5%20and%204.6-276DC3)](DESCRIPTION)
-[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs-site/docs/index.md)
+[![PyPI](https://img.shields.io/pypi/v/textengine-py)](https://pypi.org/project/textengine-py/)
+[![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-3776ab)](https://pypi.org/project/textengine-py/)
+[![R](https://img.shields.io/badge/R-4.5%20and%204.6-276DC3)](https://github.com/AdrianAntico/TextEngine/blob/main/DESCRIPTION)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/AdrianAntico/TextEngine/blob/main/LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-site-indigo)](https://adrianantico.github.io/TextEngine/)
 
 ![@@ALT@@](@@IMAGE@@)
 
@@ -204,11 +204,11 @@ The briefing reads public files retrieved on 13 December 2026. [Sources](docs-si
 
 ## Continue
 
-[Documentation](docs-site/docs/index.md) · [R reference](docs-site/docs/reference/r.md) · [Python reference](docs-site/docs/reference/python.md) · [Limitations](docs-site/docs/limitations.md) · [Integration](docs/guides/INTEGRATION.md)
+[Documentation](https://adrianantico.github.io/TextEngine/) · [R reference](docs-site/docs/reference/r.md) · [Python reference](docs-site/docs/reference/python.md) · [Limitations](docs-site/docs/limitations.md) · [Integration](docs/guides/INTEGRATION.md)
 
 ## License
 
-TextEngine is available under the [Apache License, Version 2.0](LICENSE).
+TextEngine is available under the [Apache License, Version 2.0](https://github.com/AdrianAntico/TextEngine/blob/main/LICENSE).
 Bundled components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES).
 """,
         ALT=alt,

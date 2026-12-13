@@ -23,7 +23,7 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 [project.urls]
-Homepage = "https://github.com/AdrianAntico/TextEngine"
+Homepage = "https://adrianantico.github.io/TextEngine/"
 Repository = "https://github.com/AdrianAntico/TextEngine"
 Issues = "https://github.com/AdrianAntico/TextEngine/issues"
 [tool.setuptools.packages.find]

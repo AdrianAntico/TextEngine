@@ -1,5 +1,6 @@
 site_name: TextEngine
 site_description: The same supplied note in R and Python, as HTML or one slide
+site_url: https://adrianantico.github.io/TextEngine/
 repo_url: https://github.com/AdrianAntico/TextEngine
 use_directory_urls: false
 theme:
