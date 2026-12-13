@@ -1,79 +1,85 @@
-# [![A TextEngine field note: 422.79 ppm, the dry-air ratio, displayed code, and a signed zero](docs/images/readme/hero.png)](dev/examples/readme_gallery.py)
+# [![Field note for 2024: 422.79 ppm, the dry-air ratio, displayed code, and a signed zero](docs/images/readme/hero.png)](dev/examples/readme_gallery.py)
 
 [![Apache 2.0 license](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Installed package tests](https://github.com/AdrianAntico/TextEngine/actions/workflows/ci.yml/badge.svg)](https://github.com/AdrianAntico/TextEngine/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs/README.md)
 
-Write the same field note in R and Python, keep every digit you supplied, and open it in a browser.
+Write the same field note in R and Python. The characters you type are the characters on the page.
 
 [Install](#install) · [Try the 30-second example](#a-note-in-30-seconds) · [Gallery](#gallery)
 
+[![419.35 ppm on paper and on ink](docs/images/readme/themes.png)](dev/examples/readme_gallery.py)
+
+Paper on the left, ink on the right. Both say **419.35 ppm**. [Rebuild the pictures](dev/examples/readme_gallery.py).
+
 ## Gallery
 
-Nine finished notes from [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py). Paper is the light default and ink is the dark theme. Each picture includes its own surface, so it stays readable on a light page and on a dark page.
+Nine notes from [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py). Open a tile for the full picture.
 
 <table>
 <tr>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/annual.png" width="300" alt="2024 and 2023 annual means, 422.79 ppm and 419.35 ppm, each with the supplied uncertainty and the NOAA source">
-<br><strong>Two years</strong></a>
+<a href="docs/images/readme/annual.png">
+<img src="docs/images/readme/annual.png" width="300" alt="2024 at 422.79 ppm and 2023 at 419.35 ppm, each with the uncertainty sentence and the NOAA source">
+<br><strong>422.79 and 419.35</strong></a>
 </td>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/ratio.png" width="300" alt="A typeset dry-air mole fraction, an inline 10 to the minus 6, and a quote that the expression is not evaluated">
-<br><strong>Dry-air ratio</strong></a>
+<a href="docs/images/readme/ratio.png">
+<img src="docs/images/readme/ratio.png" width="300" alt="The dry-air ratio typeset as a display equation, with an inline 10 to the minus 6">
+<br><strong>The ratio</strong></a>
 </td>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
+<a href="docs/images/readme/witness.png">
 <img src="docs/images/readme/witness.png" width="300" alt="Signed zero rendered as -0, beside the witness 1.0000000000000002">
-<br><strong>Exact text</strong></a>
+<br><strong>-0</strong></a>
 </td>
 </tr>
 <tr>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/protocol.png" width="300" alt="A Python record displayed with highlighting and not executed">
+<a href="docs/images/readme/protocol.png">
+<img src="docs/images/readme/protocol.png" width="300" alt="A Python record shown with highlighting. The page does not run it">
 <br><strong>Displayed code</strong></a>
 </td>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/findings.png" width="300" alt="An ordered list of the decimal text, the unit, and the source">
-<br><strong>What travels</strong></a>
+<a href="docs/images/readme/findings.png">
+<img src="docs/images/readme/findings.png" width="300" alt="An ordered list of the decimal text, the unit, and the source file">
+<br><strong>Three checks</strong></a>
 </td>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/scope.png" width="300" alt="A block quote stating that the expression does not calculate a concentration">
-<br><strong>Scope</strong></a>
+<a href="docs/images/readme/scope.png">
+<img src="docs/images/readme/scope.png" width="300" alt="A quotation: TextEngine typesets the ratio and does not solve for a concentration">
+<br><strong>The quotation</strong></a>
 </td>
 </tr>
 <tr>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/ink.png" width="300" alt="419.35 ppm on the dark ink theme, with the supplied uncertainty">
+<a href="docs/images/readme/ink.png">
+<img src="docs/images/readme/ink.png" width="300" alt="419.35 ppm on the dark ink surface">
 <br><strong>Ink</strong></a>
 </td>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
+<a href="docs/images/readme/provenance.png">
 <img src="docs/images/readme/provenance.png" width="300" alt="419.35 ppm with the NOAA reference under the value">
-<br><strong>Provenance</strong></a>
+<br><strong>The file</strong></a>
 </td>
 <td align="center">
-<a href="dev/examples/readme_gallery.py">
-<img src="docs/images/readme/handover.png" width="300" alt="A handover note with 422.79, a signed zero, and three checks for the next reader">
-<br><strong>Handover</strong></a>
+<a href="docs/images/readme/handover.png">
+<img src="docs/images/readme/handover.png" width="300" alt="A handover note with 422.79 ppm and three checks for the next reader">
+<br><strong>The handover</strong></a>
 </td>
 </tr>
 </table>
 
+[Look up a constructor](docs/api/API.md) · [Embed the page](docs/guides/INTEGRATION.md) · [What the page will not calculate](#limits)
+
 ## Why TextEngine?
 
-- **Learn one set of constructors.** The [30-second note](#a-note-in-30-seconds) is the same `Text` call in R and in Python.
-- **Keep the characters you typed.** [`-0` and `1.0000000000000002`](docs/images/readme/witness.png) stay on the page as decimal text.
-- **Leave the unit, the uncertainty, and the source on the number.** The [2024 and 2023 means](docs/images/readme/annual.png) show 422.79 ppm and 419.35 ppm with the supplied uncertainties and the NOAA file.
-- **Typeset an expression.** [KaTeX draws the ratio you wrote](docs/images/readme/ratio.png). The page says the engine does not evaluate it.
-- **Hand someone one HTML file.** [`Export`](docs/guides/INTEGRATION.md) writes the page. A slide is the optional extra `textengine-py[slides]`. For a deck of shapes, [python-pptx](https://python-pptx.readthedocs.io/) is the easier tool. For a Word file, [officer](https://davidgohel.github.io/officer/) is the easier tool.
-- **Ask for the next operation.** [`Discover("Export")`](docs/api/API.md) lists the arguments for the call you are about to make.
+- **Open the same note from R or Python.** The [30-second note](#a-note-in-30-seconds) is one `Text` call on both sides.
+- **Read `-0` back as `-0`.** The [witness](docs/images/readme/witness.png) also keeps `1.0000000000000002`.
+- **Leave the unit on the number.** [422.79 ppm and 419.35 ppm](docs/images/readme/annual.png) sit next to the NOAA file.
+- **See the expression you wrote.** [The dry-air ratio](docs/images/readme/ratio.png) is drawn on the page.
+- **Hand someone one HTML file.** [`Export`](docs/guides/INTEGRATION.md) writes that file. A slide needs `textengine-py[slides]`.
+- **Look up the next call.** [`Discover("Export")`](docs/api/API.md) lists its arguments.
 
 <table>
 <tr><th>R</th><th>Python</th></tr>
@@ -104,10 +110,10 @@ Export(note, "field-note.html")
 | Library | Where it runs | What you hand it | What you get back |
 |---|---|---|---|
 | **TextEngine** | R and Python, same constructors | One note: prose, a metric, an equation, code | An HTML file, or one placed slide |
-| [python-pptx](https://python-pptx.readthedocs.io/) | Python | Shapes, pictures, and tables | The easier tool for a deck built from shapes |
-| [officer](https://davidgohel.github.io/officer/) | R | Paragraphs and native PowerPoint tables | The easier tool for Word, and for a native table on a slide |
+| [python-pptx](https://python-pptx.readthedocs.io/) | Python | Shapes, pictures, and tables | A deck built from shapes |
+| [officer](https://davidgohel.github.io/officer/) | R | Paragraphs and native PowerPoint tables | A Word document, or a native table on a slide |
 
-Choose **python-pptx** when the deck is a Python arrangement of shapes. Choose **officer** when the deliverable is a Word document. TextEngine fits a note that has to read the same way in both languages, with the unit and the source on the value.
+Choose **python-pptx** when the deck is a Python arrangement of shapes. Choose **officer** when the deliverable is a Word document. TextEngine fits a note that has to read the same way in both languages, with the unit on the value.
 
 ## Install
 
@@ -132,9 +138,9 @@ PowerPoint support is `pip install "textengine-py[slides]"`. TextEngine is not o
 
 ## A note in 30 seconds
 
-Can the page show a signed zero, the long witness, and a supplied mean without turning any of them into a float? The note below is the Python example. Both examples build that page.
+Can a page show a signed zero, a 17-digit witness, and 422.79 ppm without turning any of them into a float?
 
-[![Signed zero, the witness 1.0000000000000002, and 422.79 ppm with its supplied uncertainty](docs/images/readme/example.png)](dev/examples/readme_gallery.py)
+[![Signed zero, the witness 1.0000000000000002, and 422.79 ppm](docs/images/readme/example.png)](dev/examples/readme_gallery.py)
 
 <table>
 <tr><th>R</th><th>Python</th></tr>
@@ -207,27 +213,25 @@ Export(note, "field-note.html")
 </tr>
 </table>
 
-Open `field-note.html`. Read `-0`, then `1.0000000000000002`, then 422.79 ppm. The uncertainty line is the sentence you supplied.
+Open `field-note.html`. Read **-0**, then `1.0000000000000002`, then **422.79 ppm**. The line under the mean is the sentence you wrote.
 
-## A number with its source
+## Where 422.79 comes from
 
-**Where does 422.79 ppm come from?** The [two-year note](docs/images/readme/annual.png) places the supplied 2024 and 2023 global annual means, the supplied uncertainties 0.09 ppm and 0.10 ppm, and the NOAA file on one card. TextEngine records those strings. It does not estimate them. The file is [`co2_annmean_gl.txt`](https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt), revision 9 October 2026.
+The 2024 global annual mean on the card is **422.79 ppm**. The 2023 mean is **419.35 ppm**. Both strings are from [`co2_annmean_gl.txt`](https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt), file revision 9 October 2026. The uncertainty sentence for 2024 is "Supplied uncertainty 0.09 ppm. Not a confidence interval."
 
-| [![The dry-air ratio, typeset and not solved](docs/images/readme/ratio.png)](dev/examples/readme_gallery.py) | [![The NOAA reference under 419.35 ppm](docs/images/readme/provenance.png)](dev/examples/readme_gallery.py) | [![A handover with the signed zero](docs/images/readme/handover.png)](dev/examples/readme_gallery.py) |
+| [![2024 and 2023 on one card](docs/images/readme/annual.png)](docs/images/readme/annual.png) | [![The NOAA line under 419.35 ppm](docs/images/readme/provenance.png)](docs/images/readme/provenance.png) | [![The dry-air ratio, drawn on the page](docs/images/readme/ratio.png)](docs/images/readme/ratio.png) |
 |:---:|:---:|:---:|
-| The ratio is drawn. It is not solved. | The 2023 mean keeps its source. | The next reader can check the text. |
+| Both years, with the uncertainty line under each. | 419.35 ppm keeps the file under the number. | The ratio is drawn. The page does not solve it. |
 
 ## Paper and ink
 
-Leave the theme unset for paper, the light default. Set `ThemeParams(mode = "ink")` in R or `ThemeParams(mode="ink")` in Python for the dark surface. The words stay the words.
-
-[![419.35 ppm on the dark ink theme](docs/images/readme/ink.png)](dev/examples/readme_gallery.py)
+Leave the theme unset for paper. `ThemeParams(mode = "ink")` in R, or `ThemeParams(mode="ink")` in Python, is the dark surface. The pair under the title is the same 419.35 ppm on both.
 
 ## Continue with the note
 
 **Write** · [Look up a constructor](docs/api/API.md) · [Embed the page](docs/guides/INTEGRATION.md)
 
-**Check** · [What the engine will not calculate](#limits) · [Rebuild the pictures](dev/examples/readme_gallery.py)
+**Check** · [What the page will not calculate](#limits) · [Rebuild the pictures](dev/examples/readme_gallery.py)
 
 **Agents** · [Optional MCP setup](docs/guides/AGENTS.md)
 
