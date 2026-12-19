@@ -21,10 +21,10 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
         "NASA GISTEMP records 1.19 degrees Celsius for 2025. ",
         "The Bureau of Labor Statistics records 4.0 percent unemployment on 2026-11-01."
       )),
-      Metric("Global annual mean CO2", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+      Metric(label = "Global annual mean CO2", value = "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
       Paragraph("Supplied uncertainty 0.05 ppm. Not a confidence interval."),
-      Metric("Global temperature anomaly", "1.19", unit = "degrees Celsius", source = "NASA GISTEMP, 2025"),
-      Metric("Unemployment rate", "4.0", unit = "percent", source = "BLS, 2026-11-01"),
+      Metric(label = "Global temperature anomaly", value = "1.19", unit = "degrees Celsius", source = "NASA GISTEMP, 2025"),
+      Metric(label = "Unemployment rate", value = "4.0", unit = "percent", source = "BLS, 2026-11-01"),
       title = "Briefing",
       ThemeParams = ThemeParams(mode = "paper"),
       TypographyParams = TypographyParams(max_width = 960L)
@@ -46,10 +46,10 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
             "NASA GISTEMP records 1.19 degrees Celsius for 2025. "
             "The Bureau of Labor Statistics records 4.0 percent unemployment on 2026-11-01."
         ),
-        te.Metric("Global annual mean CO2", "425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
+        te.Metric(label="Global annual mean CO2", value="425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
         te.Paragraph("Supplied uncertainty 0.05 ppm. Not a confidence interval."),
-        te.Metric("Global temperature anomaly", "1.19", unit="degrees Celsius", source="NASA GISTEMP, 2025"),
-        te.Metric("Unemployment rate", "4.0", unit="percent", source="BLS, 2026-11-01"),
+        te.Metric(label="Global temperature anomaly", value="1.19", unit="degrees Celsius", source="NASA GISTEMP, 2025"),
+        te.Metric(label="Unemployment rate", value="4.0", unit="percent", source="BLS, 2026-11-01"),
         title="Briefing",
         ThemeParams=te.ThemeParams(mode="paper"),
         TypographyParams=te.TypographyParams(max_width=960),
@@ -76,9 +76,9 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
     last <- rows[nrow(rows), ]
     note <- Text(
       Heading(paste0("Global mean CO2, ", last$year)),
-      Metric("Global annual mean", last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
+      Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
       Paragraph(paste0("Supplied uncertainty ", last$unc, " ppm. Not a confidence interval.")),
-      Reference("NOAA", "Globally averaged marine surface annual mean.", "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"),
+      Reference(label = "NOAA", content = "Globally averaged marine surface annual mean.", href = "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"),
       title = paste0("Global mean CO2, ", last$year),
       ThemeParams = ThemeParams(mode = "paper")
     )
@@ -97,9 +97,9 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
         te.Heading(f"Global mean CO2, {last['year']}"),
-        te.Metric("Global annual mean", last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
+        te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
         te.Paragraph(f"Supplied uncertainty {last['unc']} ppm. Not a confidence interval."),
-        te.Reference("NOAA", "Globally averaged marine surface annual mean.", "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"),
+        te.Reference(label="NOAA", content="Globally averaged marine surface annual mean.", href="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"),
         title=f"Global mean CO2, {last['year']}",
         ThemeParams=te.ThemeParams(mode="paper"),
     )
@@ -126,7 +126,7 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
     last <- rows[nrow(rows), ]
     note <- Text(
       Heading(paste0("Global anomaly, ", last$year)),
-      Metric("Annual anomaly", last$anomaly, unit = "degrees Celsius", source = paste0("NASA GISTEMP, ", last$year)),
+      Metric(label = "Annual anomaly", value = last$anomaly, unit = "degrees Celsius", source = paste0("NASA GISTEMP, ", last$year)),
       Paragraph("The value is the published J-D mean for that year."),
       title = paste0("Global anomaly, ", last$year),
       ThemeParams = ThemeParams(mode = "paper")
@@ -146,7 +146,7 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
         te.Heading(f"Global anomaly, {last['year']}"),
-        te.Metric("Annual anomaly", last["anomaly"], unit="degrees Celsius", source=f"NASA GISTEMP, {last['year']}"),
+        te.Metric(label="Annual anomaly", value=last["anomaly"], unit="degrees Celsius", source=f"NASA GISTEMP, {last['year']}"),
         te.Paragraph("The value is the published J-D mean for that year."),
         title=f"Global anomaly, {last['year']}",
         ThemeParams=te.ThemeParams(mode="paper"),
@@ -174,8 +174,8 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
     last <- rows[nrow(rows), ]
     note <- Text(
       Heading(paste0("Treasury yields, ", last$date)),
-      Metric("Two-year", last$dgs2, unit = "percent", source = last$date),
-      Metric("Ten-year", last$dgs10, unit = "percent", source = last$date),
+      Metric(label = "Two-year", value = last$dgs2, unit = "percent", source = last$date),
+      Metric(label = "Ten-year", value = last$dgs10, unit = "percent", source = last$date),
       Paragraph(paste0("The spread is ", last$spread, " percentage points, the ten-year print minus the two-year print.")),
       title = paste0("Treasury yields, ", last$date),
       ThemeParams = ThemeParams(mode = "paper")
@@ -195,8 +195,8 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
         te.Heading(f"Treasury yields, {last['date']}"),
-        te.Metric("Two-year", last["dgs2"], unit="percent", source=last["date"]),
-        te.Metric("Ten-year", last["dgs10"], unit="percent", source=last["date"]),
+        te.Metric(label="Two-year", value=last["dgs2"], unit="percent", source=last["date"]),
+        te.Metric(label="Ten-year", value=last["dgs10"], unit="percent", source=last["date"]),
         te.Paragraph(f"The spread is {last['spread']} percentage points, the ten-year print minus the two-year print."),
         title=f"Treasury yields, {last['date']}",
         ThemeParams=te.ThemeParams(mode="paper"),
@@ -278,7 +278,7 @@ United States, 2024: 29298013000000 current US dollars.
     usa <- rows[rows$country == "United States", ]
     note <- Text(
       Heading("United States GDP, 2024"),
-      Metric("GDP", usa$gdp, unit = "current US dollars", source = "World Bank, 2024"),
+      Metric(label = "GDP", value = usa$gdp, unit = "current US dollars", source = "World Bank, 2024"),
       Paragraph(paste0("The United States published ", usa$gdp, " current US dollars for 2024.")),
       title = "United States GDP, 2024",
       ThemeParams = ThemeParams(mode = "paper")
@@ -298,7 +298,7 @@ United States, 2024: 29298013000000 current US dollars.
         usa = next(row for row in csv.DictReader(handle) if row["country"] == "United States")
     note = te.Text(
         te.Heading("United States GDP, 2024"),
-        te.Metric("GDP", usa["gdp"], unit="current US dollars", source="World Bank, 2024"),
+        te.Metric(label="GDP", value=usa["gdp"], unit="current US dollars", source="World Bank, 2024"),
         te.Paragraph(f"The United States published {usa['gdp']} current US dollars for 2024."),
         title="United States GDP, 2024",
         ThemeParams=te.ThemeParams(mode="paper"),
@@ -326,7 +326,7 @@ United States, 2024: 29298013000000 current US dollars.
     last <- rows[nrow(rows), ]
     note <- Text(
       Heading(paste0("Unemployment, ", last$date)),
-      Metric("Unemployment rate", last$rate, unit = "percent", source = last$date),
+      Metric(label = "Unemployment rate", value = last$rate, unit = "percent", source = last$date),
       Paragraph("The rate is the published percent. It was not divided or multiplied here."),
       title = paste0("Unemployment, ", last$date),
       ThemeParams = ThemeParams(mode = "paper")
@@ -346,7 +346,7 @@ United States, 2024: 29298013000000 current US dollars.
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
         te.Heading(f"Unemployment, {last['date']}"),
-        te.Metric("Unemployment rate", last["rate"], unit="percent", source=last["date"]),
+        te.Metric(label="Unemployment rate", value=last["rate"], unit="percent", source=last["date"]),
         te.Paragraph("The rate is the published percent. It was not divided or multiplied here."),
         title=f"Unemployment, {last['date']}",
         ThemeParams=te.ThemeParams(mode="paper"),
@@ -374,7 +374,7 @@ United States, 2024: 29298013000000 current US dollars.
     last <- rows[nrow(rows), ]
     note <- Text(
       Heading(paste0("Consumer prices, ", last$date)),
-      Metric("Consumer price index", last$index, unit = "1982-84 = 100", source = last$date),
+      Metric(label = "Consumer price index", value = last$index, unit = "1982-84 = 100", source = last$date),
       Paragraph("The index is the published level for that month."),
       title = paste0("Consumer prices, ", last$date),
       ThemeParams = ThemeParams(mode = "paper")
@@ -394,7 +394,7 @@ United States, 2024: 29298013000000 current US dollars.
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
         te.Heading(f"Consumer prices, {last['date']}"),
-        te.Metric("Consumer price index", last["index"], unit="1982-84 = 100", source=last["date"]),
+        te.Metric(label="Consumer price index", value=last["index"], unit="1982-84 = 100", source=last["date"]),
         te.Paragraph("The index is the published level for that month."),
         title=f"Consumer prices, {last['date']}",
         ThemeParams=te.ThemeParams(mode="paper"),
@@ -422,7 +422,7 @@ United States, 2024: 340003797.
     usa <- rows[rows$name == "United States", ]
     note <- Text(
       Heading("United States, 2024"),
-      Metric("Population", usa$population, unit = "people", source = "World Bank, 2024"),
+      Metric(label = "Population", value = usa$population, unit = "people", source = "World Bank, 2024"),
       Paragraph("This is the published country value. Region rows in the file have an empty population cell, and no region total is added here."),
       title = "United States, 2024",
       ThemeParams = ThemeParams(mode = "paper")
@@ -442,7 +442,7 @@ United States, 2024: 340003797.
         usa = next(row for row in csv.DictReader(handle) if row["name"] == "United States")
     note = te.Text(
         te.Heading("United States, 2024"),
-        te.Metric("Population", usa["population"], unit="people", source="World Bank, 2024"),
+        te.Metric(label="Population", value=usa["population"], unit="people", source="World Bank, 2024"),
         te.Paragraph("This is the published country value. Region rows in the file have an empty population cell, and no region total is added here."),
         title="United States, 2024",
         ThemeParams=te.ThemeParams(mode="paper"),

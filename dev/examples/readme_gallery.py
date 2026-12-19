@@ -61,7 +61,7 @@ def documents():
             Span("422.79", bold=True),
             Span(" ppm."),
         ]),
-        Metric("2024  /  NOAA GML", "422.79", "ppm", uncertainty=UNCERTAIN_2024, source=SOURCE),
+        Metric(label="2024  /  NOAA GML", value="422.79", unit="ppm", uncertainty=UNCERTAIN_2024, source=SOURCE),
         Equation(r"x_{\mathrm{CO_2}}=\frac{n_{\mathrm{CO_2}}}{n_{\mathrm{dry\ air}}}"),
         Paragraph([
             Span("One part per million denotes "),
@@ -76,7 +76,7 @@ def documents():
         Paragraph("RECORD", StyleParams=KICKER),
         Heading("The 2024 record.", level=1),
         Code(
-            'record = {"year": 2024, "mean_ppm": "422.79"}\n'
+            text='record = {"year": 2024, "mean_ppm": "422.79"}\n'
             'uncertainty_ppm = "0.09"\n'
             'witness = "1.0000000000000002"\n',
             language="python",
@@ -88,7 +88,7 @@ def documents():
     witness = note(
         Paragraph("EXACT TEXT", StyleParams=KICKER),
         Heading("Signed zero, and the 17-digit witness.", level=1),
-        Metric("Signed zero", "-0"),
+        Metric(label="Signed zero", value="-0"),
         Paragraph([
             Span("The next witness is "),
             Span("1.0000000000000002", code=True),
@@ -101,9 +101,9 @@ def documents():
     annual = note(
         Paragraph("TWO YEARS", StyleParams=KICKER),
         Heading("2024 and 2023.", level=1),
-        Metric("2024", "422.79", "ppm", uncertainty=UNCERTAIN_2024),
-        Metric("2023", "419.35", "ppm", uncertainty=UNCERTAIN_2023),
-        Reference("NOAA GML", "Annual global mean, file revision 9 October 2026.", SOURCE),
+        Metric(label="2024", value="422.79", unit="ppm", uncertainty=UNCERTAIN_2024),
+        Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
+        Reference(label="NOAA GML", content="Annual global mean, file revision 9 October 2026.", href=SOURCE),
         title="Two years",
     )
 # tile: ratio
@@ -141,7 +141,7 @@ def documents():
     ink = note(
         Paragraph("INK", StyleParams=INK_KICKER),
         Heading("The same mean, on the dark surface.", level=1),
-        Metric("2023", "419.35", "ppm", uncertainty=UNCERTAIN_2023),
+        Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         title="Ink",
         ink=True,
     )
@@ -149,15 +149,15 @@ def documents():
     provenance = note(
         Paragraph("PROVENANCE", StyleParams=KICKER),
         Heading("419.35 ppm keeps its source.", level=1),
-        Metric("2023", "419.35", "ppm", uncertainty=UNCERTAIN_2023),
-        Reference("NOAA GML", "Annual global mean, file revision 9 October 2026.", SOURCE),
+        Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
+        Reference(label="NOAA GML", content="Annual global mean, file revision 9 October 2026.", href=SOURCE),
         title="Provenance",
     )
 # tile: handover
     handover = note(
         Paragraph("HANDOVER", StyleParams=KICKER),
         Heading("Check these three before you forward it.", level=1),
-        Metric("2024 mean", "422.79", "ppm"),
+        Metric(label="2024 mean", value="422.79", unit="ppm"),
         List([
             "Signed zero still reads -0.",
             "The witness still has 17 digits.",
@@ -169,14 +169,14 @@ def documents():
     paper_pair = note(
         Paragraph("PAPER", StyleParams=KICKER),
         Heading("419.35 ppm.", level=1),
-        Metric("2023", "419.35", "ppm", uncertainty=UNCERTAIN_2023),
+        Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         title="Paper pair",
         width=500,
     )
     ink_pair = note(
         Paragraph("INK", StyleParams=INK_KICKER),
         Heading("419.35 ppm.", level=1),
-        Metric("2023", "419.35", "ppm", uncertainty=UNCERTAIN_2023),
+        Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         title="Ink pair",
         width=500,
         ink=True,
@@ -184,13 +184,13 @@ def documents():
 # tile: example
     example = Text(
         Heading("The characters you supply are the value.", level=1),
-        Metric("Signed zero", "-0"),
+        Metric(label="Signed zero", value="-0"),
         Paragraph([
             Span("The next witness is "),
             Span("1.0000000000000002", code=True),
             Span(". Signed zero and the witness sit beside the 2024 mean."),
         ]),
-        Metric("2024 mean", "422.79", "ppm", uncertainty=UNCERTAIN_2024),
+        Metric(label="2024 mean", value="422.79", unit="ppm", uncertainty=UNCERTAIN_2024),
         title="Field note",
         TypographyParams=TypographyParams(font_size=22, line_height=1.45, max_width=760),
         StyleParams=StyleParams(padding=28, border_width=1, border_color="#dce5e9", radius=16),

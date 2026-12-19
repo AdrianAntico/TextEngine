@@ -12,8 +12,8 @@ r_source = "\n".join([
 note = te.Text(
     te.Heading("The same check, in Python and in R"),
     te.Paragraph("Each block is highlighted for the language you name."),
-    te.Code(python_source, language="python"),
-    te.Code(r_source, language="r"),
+    te.Code(text=python_source, language="python"),
+    te.Code(text=r_source, language="r"),
     title="Code",
     ThemeParams=te.ThemeParams(mode="paper"),
     TypographyParams=te.TypographyParams(max_width=880),

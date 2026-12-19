@@ -4,7 +4,7 @@ build <- function(mode) {
   Text(
     Heading("Global annual mean"),
     Paragraph("The same figure on paper and on ink."),
-    Metric("Global annual mean", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+    Metric(label = "Global annual mean", value = "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
     title = "2025 global mean",
     ThemeParams = ThemeParams(mode = mode)
   )

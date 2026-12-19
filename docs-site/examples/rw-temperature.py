@@ -7,7 +7,7 @@ with path.open(encoding="utf-8", newline="") as handle:
     last = list(csv.DictReader(handle))[-1]
 note = te.Text(
     te.Heading(f"Global anomaly, {last['year']}"),
-    te.Metric("Annual anomaly", last["anomaly"], unit="degrees Celsius", source=f"NASA GISTEMP, {last['year']}"),
+    te.Metric(label="Annual anomaly", value=last["anomaly"], unit="degrees Celsius", source=f"NASA GISTEMP, {last['year']}"),
     te.Paragraph("The value is the published J-D mean for that year."),
     title=f"Global anomaly, {last['year']}",
     ThemeParams=te.ThemeParams(mode="paper"),

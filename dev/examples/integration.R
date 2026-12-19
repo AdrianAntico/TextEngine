@@ -9,8 +9,8 @@ fresh <- Text(
   Equation("\\frac{x}{y}",id="block-edit"),
   List(list("One","Two"),ordered=TRUE,type="A"),
   Quote(list(Paragraph("Authored scope."))),
-  Code("x = 1",StyleParams=StyleParams(tooltip="Code")),
-  Image(readLines(file.path(out,"image-uri.txt"),warn=FALSE),"Two pixels",StyleParams=StyleParams(tooltip="Image")),
+  Code(text = "x = 1",StyleParams=StyleParams(tooltip="Code")),
+  Image(src = readLines(file.path(out,"image-uri.txt"),warn=FALSE),alt = "Two pixels",StyleParams=StyleParams(tooltip="Image")),
   EditorParams=EditorParams(editable=TRUE,toolbar=TRUE,inspector=TRUE),
   id="r-content",title="R content"
 )

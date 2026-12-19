@@ -21,7 +21,7 @@ Choose paper or ink. The words on the page stay the words you wrote.
       Text(
         Heading("Global annual mean"),
         Paragraph("The same figure on paper and on ink."),
-        Metric("Global annual mean", "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
+        Metric(label = "Global annual mean", value = "425.63", unit = "ppm", uncertainty = "0.05", source = "NOAA GML, 2025"),
         title = "2025 global mean",
         ThemeParams = ThemeParams(mode = mode)
       )
@@ -41,7 +41,7 @@ Choose paper or ink. The words on the page stay the words you wrote.
         return te.Text(
             te.Heading("Global annual mean"),
             te.Paragraph("The same figure on paper and on ink."),
-            te.Metric("Global annual mean", "425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
+            te.Metric(label="Global annual mean", value="425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
             title="2025 global mean",
             ThemeParams=te.ThemeParams(mode=mode),
         )

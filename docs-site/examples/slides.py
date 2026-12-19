@@ -10,7 +10,7 @@ def load():
 last = load()
 note = te.Text(
     te.Heading(f"Global mean, {last['year']}"),
-    te.Metric("Global annual mean", last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
+    te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
     te.Paragraph(f"Supplied uncertainty {last['unc']} ppm. Not a confidence interval."),
     title=f"Global mean, {last['year']}",
     ThemeParams=te.ThemeParams(mode="paper"),

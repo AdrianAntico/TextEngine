@@ -10,7 +10,7 @@ rows <- read_rows("gdp.csv")
 usa <- rows[rows$country == "United States", ]
 note <- Text(
   Heading("United States GDP, 2024"),
-  Metric("GDP", usa$gdp, unit = "current US dollars", source = "World Bank, 2024"),
+  Metric(label = "GDP", value = usa$gdp, unit = "current US dollars", source = "World Bank, 2024"),
   Paragraph(paste0("The United States published ", usa$gdp, " current US dollars for 2024.")),
   title = "United States GDP, 2024",
   ThemeParams = ThemeParams(mode = "paper")

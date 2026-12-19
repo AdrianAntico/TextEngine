@@ -16,7 +16,7 @@ Send the 2025 global mean, 425.63 ppm, as HTML and as one 16:9 slide named slide
     last <- rows[nrow(rows), ]
     note <- Text(
       Heading(paste0("Global mean, ", last$year)),
-      Metric("Global annual mean", last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
+      Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
       Paragraph(paste0("Supplied uncertainty ", last$unc, " ppm. Not a confidence interval.")),
       title = paste0("Global mean, ", last$year),
       ThemeParams = ThemeParams(mode = "paper")
@@ -37,7 +37,7 @@ Send the 2025 global mean, 425.63 ppm, as HTML and as one 16:9 slide named slide
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
         te.Heading(f"Global mean, {last['year']}"),
-        te.Metric("Global annual mean", last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
+        te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
         te.Paragraph(f"Supplied uncertainty {last['unc']} ppm. Not a confidence interval."),
         title=f"Global mean, {last['year']}",
         ThemeParams=te.ThemeParams(mode="paper"),

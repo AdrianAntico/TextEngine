@@ -36,7 +36,8 @@ def resolve(page, url):
         return None
     path = unquote(parts.path)
     if path.startswith("/"):
-        target = path.lstrip("/")
+        # Material emits project-root URLs in the generated 404 page.
+        target = path.removeprefix('/TextEngine/') if path.startswith('/TextEngine/') else path.lstrip('/')
     elif path:
         target = posixpath.normpath(posixpath.join(posixpath.dirname(page), path))
     else:

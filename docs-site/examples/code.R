@@ -14,8 +14,8 @@ r_source <- paste(
 note <- Text(
   Heading("The same check, in Python and in R"),
   Paragraph("Each block is highlighted for the language you name."),
-  Code(python_source, language = "python"),
-  Code(r_source, language = "r"),
+  Code(text = python_source, language = "python"),
+  Code(text = r_source, language = "r"),
   title = "Code",
   ThemeParams = ThemeParams(mode = "paper"),
   TypographyParams = TypographyParams(max_width = 880L)

@@ -4,7 +4,7 @@ def build(mode):
     return te.Text(
         te.Heading("Global annual mean"),
         te.Paragraph("The same figure on paper and on ink."),
-        te.Metric("Global annual mean", "425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
+        te.Metric(label="Global annual mean", value="425.63", unit="ppm", uncertainty="0.05", source="NOAA GML, 2025"),
         title="2025 global mean",
         ThemeParams=te.ThemeParams(mode=mode),
     )

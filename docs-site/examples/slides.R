@@ -8,7 +8,7 @@ rows <- utils::read.csv(path, colClasses = "character")
 last <- rows[nrow(rows), ]
 note <- Text(
   Heading(paste0("Global mean, ", last$year)),
-  Metric("Global annual mean", last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
+  Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
   Paragraph(paste0("Supplied uncertainty ", last$unc, " ppm. Not a confidence interval.")),
   title = paste0("Global mean, ", last$year),
   ThemeParams = ThemeParams(mode = "paper")

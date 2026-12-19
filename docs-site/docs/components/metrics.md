@@ -15,7 +15,7 @@ Print one figure with its unit, its uncertainty, and its source.
     rows <- utils::read.csv(path, colClasses = "character")
     last <- rows[nrow(rows), ]
     note <- Text(
-      Metric("Global annual mean", last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
+      Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
       Paragraph(paste0("Supplied uncertainty ", last$unc, " ppm. Not a confidence interval.")),
       title = paste0("Global annual mean, ", last$year),
       ThemeParams = ThemeParams(mode = "paper")
@@ -34,7 +34,7 @@ Print one figure with its unit, its uncertainty, and its source.
     with open("co2_annual.csv", encoding="utf-8", newline="") as handle:
         last = list(csv.DictReader(handle))[-1]
     note = te.Text(
-        te.Metric("Global annual mean", last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
+        te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
         te.Paragraph(f"Supplied uncertainty {last['unc']} ppm. Not a confidence interval."),
         title=f"Global annual mean, {last['year']}",
         ThemeParams=te.ThemeParams(mode="paper"),

@@ -25,8 +25,8 @@ Show the source on the page and name the language.
     note <- Text(
       Heading("The same check, in Python and in R"),
       Paragraph("Each block is highlighted for the language you name."),
-      Code(python_source, language = "python"),
-      Code(r_source, language = "r"),
+      Code(text = python_source, language = "python"),
+      Code(text = r_source, language = "r"),
       title = "Code",
       ThemeParams = ThemeParams(mode = "paper"),
       TypographyParams = TypographyParams(max_width = 880L)
@@ -54,8 +54,8 @@ Show the source on the page and name the language.
     note = te.Text(
         te.Heading("The same check, in Python and in R"),
         te.Paragraph("Each block is highlighted for the language you name."),
-        te.Code(python_source, language="python"),
-        te.Code(r_source, language="r"),
+        te.Code(text=python_source, language="python"),
+        te.Code(text=r_source, language="r"),
         title="Code",
         ThemeParams=te.ThemeParams(mode="paper"),
         TypographyParams=te.TypographyParams(max_width=880),
