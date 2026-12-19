@@ -120,20 +120,20 @@ The 2025 global mean, 425.63 ppm, on the page. The same program writes slides.pp
 
 ![2024 and 2023 annual means with the NOAA source line](docs/images/readme/annual.png)
 
-Two years, each with its uncertainty. [Script](dev/examples/readme_gallery.py#L100)
+Two years, each with its uncertainty. [Script](dev/examples/readme_gallery.py#L96)
 
 ![The 2023 mean on the paper surface and on the ink surface](docs/images/readme/themes.png)
 
-Paper and ink, same words. [Script](dev/examples/readme_gallery.py#L293)
+Paper and ink, same words. [Script](dev/examples/readme_gallery.py#L289)
 
 ![The mole-fraction equation typeset on the page](docs/images/readme/ratio.png)
 
-The equation, set in place. [Script](dev/examples/readme_gallery.py#L109)
+The equation, set in place. [Script](dev/examples/readme_gallery.py#L105)
 
 <table>
-<tr><td align="center"><img src="docs/images/readme/hero.png" width="280" alt="Three notes from the 2024 annual mean: the figure, the record, and the witness"><br>Three notes from the same annual mean: the figure, the record, and the witness.<br><a href="dev/examples/readme_gallery.py#L270">Script</a></td><td align="center"><img src="docs/images/readme/provenance.png" width="280" alt="419.35 ppm with the NOAA source under the metric"><br>The figure keeps its source.<br><a href="dev/examples/readme_gallery.py#L148">Script</a></td><td align="center"><img src="docs/images/readme/ink.png" width="280" alt="The 2023 mean on the dark ink surface"><br>The same mean, on ink.<br><a href="dev/examples/readme_gallery.py#L140">Script</a></td></tr>
-<tr><td align="center"><img src="docs/images/readme/witness.png" width="280" alt="Signed zero and the 17-digit witness printed as typed"><br>Signed zero and the 17-digit witness.<br><a href="dev/examples/readme_gallery.py#L87">Script</a></td><td align="center"><img src="docs/images/readme/protocol.png" width="280" alt="The 2024 record shown as a code block"><br>The record, shown as source.<br><a href="dev/examples/readme_gallery.py#L74">Script</a></td><td align="center"><img src="docs/images/readme/findings.png" width="280" alt="A numbered list of three checks for the next reader"><br>Three checks for the next reader.<br><a href="dev/examples/readme_gallery.py#L121">Script</a></td></tr>
-<tr><td align="center"><img src="docs/images/readme/handover.png" width="280" alt="The 2024 mean and the checks before you forward the note"><br>What to check before you forward it.<br><a href="dev/examples/readme_gallery.py#L156">Script</a></td><td align="center"><img src="docs/images/readme/scope.png" width="280" alt="The typeset mole fraction with the sentence beside it"><br>The ratio, with your sentence.<br><a href="dev/examples/readme_gallery.py#L132">Script</a></td><td align="center"><img src="docs/images/readme/example.png" width="280" alt="Signed zero, the 17-digit witness, and the 2024 mean"><br>A short note beside the briefing.<br><a href="dev/examples/readme_gallery.py#L184">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/hero.png" width="280" alt="Three notes from the 2024 annual mean: the figure, the record, and the witness"><br>Three notes from the same annual mean: the figure, the record, and the witness.<br><a href="dev/examples/readme_gallery.py#L266">Script</a></td><td align="center"><img src="docs/images/readme/provenance.png" width="280" alt="419.35 ppm with the NOAA source under the metric"><br>The figure keeps its source.<br><a href="dev/examples/readme_gallery.py#L144">Script</a></td><td align="center"><img src="docs/images/readme/ink.png" width="280" alt="The 2023 mean on the dark ink surface"><br>The same mean, on ink.<br><a href="dev/examples/readme_gallery.py#L136">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/witness.png" width="280" alt="Signed zero and the 17-digit witness printed as typed"><br>Signed zero and the 17-digit witness.<br><a href="dev/examples/readme_gallery.py#L83">Script</a></td><td align="center"><img src="docs/images/readme/protocol.png" width="280" alt="The 2024 record shown as a code block"><br>The record, shown as source.<br><a href="dev/examples/readme_gallery.py#L70">Script</a></td><td align="center"><img src="docs/images/readme/findings.png" width="280" alt="A numbered list of three checks for the next reader"><br>Three checks for the next reader.<br><a href="dev/examples/readme_gallery.py#L117">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/handover.png" width="280" alt="The 2024 mean and the checks before you forward the note"><br>What to check before you forward it.<br><a href="dev/examples/readme_gallery.py#L152">Script</a></td><td align="center"><img src="docs/images/readme/scope.png" width="280" alt="The typeset mole fraction with the sentence beside it"><br>The ratio, with your sentence.<br><a href="dev/examples/readme_gallery.py#L128">Script</a></td><td align="center"><img src="docs/images/readme/example.png" width="280" alt="Signed zero, the 17-digit witness, and the 2024 mean"><br>A short note beside the briefing.<br><a href="dev/examples/readme_gallery.py#L180">Script</a></td></tr>
 </table>
 
 ## Continue

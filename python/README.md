@@ -94,50 +94,50 @@ The 2025 global mean, 425.63 ppm, on the page. The same program writes slides.pp
 
 ![2024 and 2023 annual means with the NOAA source line](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/annual.png)
 
-Two years, each with its uncertainty. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L100)
+Two years, each with its uncertainty. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L96)
 
 ![The 2023 mean on the paper surface and on the ink surface](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/themes.png)
 
-Paper and ink, same words. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L293)
+Paper and ink, same words. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L289)
 
 ![The mole-fraction equation typeset on the page](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/ratio.png)
 
-The equation, set in place. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L109)
+The equation, set in place. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L105)
 
 ![Three notes from the 2024 annual mean: the figure, the record, and the witness](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/hero.png)
 
-Three notes from the same annual mean: the figure, the record, and the witness. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L270)
+Three notes from the same annual mean: the figure, the record, and the witness. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L266)
 
 ![419.35 ppm with the NOAA source under the metric](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/provenance.png)
 
-The figure keeps its source. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L148)
+The figure keeps its source. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L144)
 
 ![The 2023 mean on the dark ink surface](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/ink.png)
 
-The same mean, on ink. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L140)
+The same mean, on ink. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L136)
 
 ![Signed zero and the 17-digit witness printed as typed](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/witness.png)
 
-Signed zero and the 17-digit witness. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L87)
+Signed zero and the 17-digit witness. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L83)
 
 ![The 2024 record shown as a code block](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/protocol.png)
 
-The record, shown as source. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L74)
+The record, shown as source. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L70)
 
 ![A numbered list of three checks for the next reader](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/findings.png)
 
-Three checks for the next reader. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L121)
+Three checks for the next reader. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L117)
 
 ![The 2024 mean and the checks before you forward the note](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/handover.png)
 
-What to check before you forward it. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L156)
+What to check before you forward it. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L152)
 
 ![The typeset mole fraction with the sentence beside it](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/scope.png)
 
-The ratio, with your sentence. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L132)
+The ratio, with your sentence. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L128)
 
 ![Signed zero, the 17-digit witness, and the 2024 mean](https://raw.githubusercontent.com/AdrianAntico/TextEngine/main/docs/images/readme/example.png)
 
-A short note beside the briefing. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L184)
+A short note beside the briefing. [Script](https://github.com/AdrianAntico/TextEngine/blob/main/dev/examples/readme_gallery.py#L180)
 
 [TextEngine on GitHub](https://github.com/AdrianAntico/TextEngine/blob/main) · [Apache License 2.0](https://github.com/AdrianAntico/TextEngine/blob/main/LICENSE)

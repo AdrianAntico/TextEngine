@@ -7,7 +7,7 @@ Code and Equation typeset supplied content; neither executes analytical code.
 ```python
 from textengine import Text, Paragraph, Span, Metric, StyleParams, TypographyParams, ThemeParams, Update
 component = Text(Paragraph([Span("Supplied", bold=True), " result"], id="note"),
-                 Metric("Value", "-0", unit="m", uncertainty="owner supplied interval", id="value"))
+                 Metric(label="Value", value="-0", unit="m", uncertainty="owner supplied interval", id="value"))
 component = Update(component, ThemeParams=ThemeParams(mode="ink"),
                    TypographyParams=TypographyParams(font_size=20))
 component = Update(component, target="note", content=Paragraph("Supplied result",

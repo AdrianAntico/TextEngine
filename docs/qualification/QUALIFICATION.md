@@ -89,3 +89,5 @@ Reproduce with installed packages and dev/tools/component_acceptance.py. Browser
 headed Chrome session for real clipboard focus. Set TEXTENGINE_SESSION and TEXTENGINE_PWCLI
 as appropriate; TEXTENGINE_CASES selects focused cases without replaying unchanged work.
 See the [integration guide](../guides/INTEGRATION.md) for the stable ReportIntelligence-facing contract.
+
+Current 10/10 qualification also requires the [API Design 2.0 checks](../../CONTRIBUTING.md#api-design-20-qualification) on the candidate revision.

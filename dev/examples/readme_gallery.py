@@ -33,20 +33,16 @@ from textengine import (
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "images" / "readme"
 SOURCE = "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt"
-CARD = StyleParams(padding=22, border_width=1, border_color="#dce5e9", radius=16)
-INK_CARD = StyleParams(padding=22, border_width=1, border_color="#2b4655", radius=16)
-KICKER = StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)
-INK_KICKER = StyleParams(color="#66d3d7", font_size=12, letter_spacing=1.6)
 UNCERTAIN_2024 = "0.09"
 UNCERTAIN_2023 = "0.10"
 
 
-def note(*blocks, title, width=420, ink=False, padding_card=None):
+def note(*blocks, title, width=420, ink=False):
     return Text(
         *blocks,
         title=title,
         TypographyParams=TypographyParams(font_size=20, line_height=1.35, max_width=width),
-        StyleParams=padding_card if padding_card is not None else (INK_CARD if ink else CARD),
+        StyleParams=StyleParams(padding=22, border_width=1, border_color="#2b4655" if ink else "#dce5e9", radius=16),
         ThemeParams=ThemeParams(mode="ink", accent="#66d3d7") if ink else None,
     )
 
@@ -54,7 +50,7 @@ def note(*blocks, title, width=420, ink=False, padding_card=None):
 def documents():
 # tile: brief
     brief = note(
-        Paragraph("FIELD NOTE  /  2024", StyleParams=KICKER),
+        Paragraph("FIELD NOTE  /  2024", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("The year the mean crossed 422 ppm.", level=1),
         Paragraph([
             Span("The 2024 global annual mean is "),
@@ -73,7 +69,7 @@ def documents():
     )
 # tile: protocol
     protocol = note(
-        Paragraph("RECORD", StyleParams=KICKER),
+        Paragraph("RECORD", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("The 2024 record.", level=1),
         Code(
             text='record = {"year": 2024, "mean_ppm": "422.79"}\n'
@@ -86,7 +82,7 @@ def documents():
     )
 # tile: witness
     witness = note(
-        Paragraph("EXACT TEXT", StyleParams=KICKER),
+        Paragraph("EXACT TEXT", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("Signed zero, and the 17-digit witness.", level=1),
         Metric(label="Signed zero", value="-0"),
         Paragraph([
@@ -99,7 +95,7 @@ def documents():
     )
 # tile: annual
     annual = note(
-        Paragraph("TWO YEARS", StyleParams=KICKER),
+        Paragraph("TWO YEARS", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("2024 and 2023.", level=1),
         Metric(label="2024", value="422.79", unit="ppm", uncertainty=UNCERTAIN_2024),
         Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
@@ -108,7 +104,7 @@ def documents():
     )
 # tile: ratio
     ratio = note(
-        Paragraph("RELATION", StyleParams=KICKER),
+        Paragraph("RELATION", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("The ratio you wrote.", level=1),
         Equation(r"x_{\mathrm{CO_2}}=\frac{n_{\mathrm{CO_2}}}{n_{\mathrm{dry\ air}}}"),
         Paragraph([
@@ -120,7 +116,7 @@ def documents():
     )
 # tile: findings
     findings = note(
-        Paragraph("WHAT TRAVELS", StyleParams=KICKER),
+        Paragraph("WHAT TRAVELS", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("Three things the next reader can check.", level=1),
         List([
             "The decimal text, including a signed zero.",
@@ -131,7 +127,7 @@ def documents():
     )
 # tile: scope
     scope = note(
-        Paragraph("SCOPE", StyleParams=KICKER),
+        Paragraph("SCOPE", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("The mole fraction, typeset.", level=1),
         Equation(r"x_{\mathrm{CO_2}}=\frac{n_{\mathrm{CO_2}}}{n_{\mathrm{dry\ air}}}"),
         Quote([Paragraph("One part per million is the ratio written above.")]),
@@ -139,7 +135,7 @@ def documents():
     )
 # tile: ink
     ink = note(
-        Paragraph("INK", StyleParams=INK_KICKER),
+        Paragraph("INK", StyleParams=StyleParams(color="#66d3d7", font_size=12, letter_spacing=1.6)),
         Heading("The same mean, on the dark surface.", level=1),
         Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         title="Ink",
@@ -147,7 +143,7 @@ def documents():
     )
 # tile: provenance
     provenance = note(
-        Paragraph("PROVENANCE", StyleParams=KICKER),
+        Paragraph("PROVENANCE", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("419.35 ppm keeps its source.", level=1),
         Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         Reference(label="NOAA GML", content="Annual global mean, file revision 9 October 2026.", href=SOURCE),
@@ -155,7 +151,7 @@ def documents():
     )
 # tile: handover
     handover = note(
-        Paragraph("HANDOVER", StyleParams=KICKER),
+        Paragraph("HANDOVER", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("Check these three before you forward it.", level=1),
         Metric(label="2024 mean", value="422.79", unit="ppm"),
         List([
@@ -167,14 +163,14 @@ def documents():
     )
 # tile: themes
     paper_pair = note(
-        Paragraph("PAPER", StyleParams=KICKER),
+        Paragraph("PAPER", StyleParams=StyleParams(color="#087e8b", font_size=12, letter_spacing=1.6)),
         Heading("419.35 ppm.", level=1),
         Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         title="Paper pair",
         width=500,
     )
     ink_pair = note(
-        Paragraph("INK", StyleParams=INK_KICKER),
+        Paragraph("INK", StyleParams=StyleParams(color="#66d3d7", font_size=12, letter_spacing=1.6)),
         Heading("419.35 ppm.", level=1),
         Metric(label="2023", value="419.35", unit="ppm", uncertainty=UNCERTAIN_2023),
         title="Ink pair",
