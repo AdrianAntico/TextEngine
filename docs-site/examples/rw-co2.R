@@ -2,12 +2,12 @@ args <- commandArgs(trailingOnly = FALSE)
 match <- grep("^--file=", args, value = TRUE)
 here <- dirname(normalizePath(sub("^--file=", "", match[[1]])))
 read_rows <- function(name) {
-  utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
+  data.table::fread(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
 }
 
 library(TextEngine)
 rows <- read_rows("co2_annual.csv")
-last <- rows[nrow(rows), ]
+last <- tail(rows, 1)
 note <- Text(
   Heading(paste0("Global mean CO2, ", last$year)),
   Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),

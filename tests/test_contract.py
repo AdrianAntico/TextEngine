@@ -127,3 +127,14 @@ def test_native_break_and_rule_are_public_content():
     assert d['content']['content'][0]['content'][1]['type']=='hardBreak'
     assert d['content']['content'][1]['type']=='horizontalRule'
     assert Update(d,'rule',Rule())['content']['content'][1]['attrs']['id']=='rule'
+
+def test_plain_list_shares_no_mutable_style_or_identity():
+    items = List(["1.00", "", "A & B"])["content"]
+    children = [item["content"][0] for item in items]
+    assert len({n["attrs"]["id"] for n in items + children}) == 6
+    assert children[1]["content"] == []
+    assert children[0]["content"] == Paragraph("1.00")["content"]
+    children[0]["attrs"]["style"]["color"] = "#0099ff"
+    assert children[1]["attrs"]["style"] == Paragraph("fresh")["attrs"]["style"]
+    assert items[0]["attrs"]["style"]["color"] is None
+    assert Paragraph("fresh")["attrs"]["style"]["color"] is None

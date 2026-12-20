@@ -2,12 +2,12 @@ args <- commandArgs(trailingOnly = FALSE)
 match <- grep("^--file=", args, value = TRUE)
 here <- dirname(normalizePath(sub("^--file=", "", match[[1]])))
 read_rows <- function(name) {
-  utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
+  data.table::fread(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
 }
 
 library(TextEngine)
 rows <- read_rows("cpi.csv")
-last <- rows[nrow(rows), ]
+last <- tail(rows, 1)
 note <- Text(
   Heading(paste0("Consumer prices, ", last$date)),
   Metric(label = "Consumer price index", value = last$index, unit = "1982-84 = 100", source = last$date),

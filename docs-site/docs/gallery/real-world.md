@@ -1,5 +1,7 @@
 # Real-world notes
 
+For the CSV examples, install Polars with `python -m pip install 'polars>=1.35'` or data.table with `install.packages('data.table')`. Keep measurements as text so displayed decimals match the source.
+
 Ten notes built from the files in `real-world-gallery/data/`. The programs read those files. Sources, licenses, and the retrieval date are in [SOURCES.md](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/real-world-gallery/SOURCES.md).
 
 ## A one-page briefing
@@ -72,8 +74,8 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("co2_annual.csv", colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread("co2_annual.csv", colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Heading(paste0("Global mean CO2, ", last$year)),
       Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
@@ -90,11 +92,11 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("co2_annual.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "co2_annual.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Heading(f"Global mean CO2, {last['year']}"),
         te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
@@ -122,8 +124,8 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("gistemp_annual.csv", colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread("gistemp_annual.csv", colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Heading(paste0("Global anomaly, ", last$year)),
       Metric(label = "Annual anomaly", value = last$anomaly, unit = "degrees Celsius", source = paste0("NASA GISTEMP, ", last$year)),
@@ -139,11 +141,11 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("gistemp_annual.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "gistemp_annual.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Heading(f"Global anomaly, {last['year']}"),
         te.Metric(label="Annual anomaly", value=last["anomaly"], unit="degrees Celsius", source=f"NASA GISTEMP, {last['year']}"),
@@ -170,8 +172,8 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("treasury.csv", colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread("treasury.csv", colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Heading(paste0("Treasury yields, ", last$date)),
       Metric(label = "Two-year", value = last$dgs2, unit = "percent", source = last$date),
@@ -188,11 +190,11 @@ Ten notes built from the files in `real-world-gallery/data/`. The programs read 
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("treasury.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "treasury.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Heading(f"Treasury yields, {last['date']}"),
         te.Metric(label="Two-year", value=last["dgs2"], unit="percent", source=last["date"]),
@@ -220,9 +222,8 @@ The strongest event in the USGS extract, then the next four.
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("earthquakes.csv", colClasses = "character")
-    order <- order(as.numeric(rows$magnitude), decreasing = TRUE)
-    top <- utils::head(rows[order, ], 5)
+    rows <- data.table::fread("earthquakes.csv", colClasses = "character")
+    top <- head(rows[order(-as.numeric(magnitude))], 5)
     items <- paste0(top$place, ": magnitude ", top$magnitude, ", depth ", top$depth_km, " km")
     note <- Text(
       Heading("Magnitude 6 and over"),
@@ -240,13 +241,18 @@ The strongest event in the USGS extract, then the next four.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("earthquakes.csv", encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    ranked = sorted(rows, key=lambda row: float(row["magnitude"]), reverse=True)[:5]
-    items = [f"{row['place']}: magnitude {row['magnitude']}, depth {row['depth_km']} km" for row in ranked]
+    path = "earthquakes.csv"
+    ranked = (
+        pl.read_csv(path, infer_schema=False)
+        .sort(pl.col("magnitude").cast(pl.Float64), descending=True, maintain_order=True)
+        .head(5)
+    )
+    items = ranked.select(
+        pl.format("{}: magnitude {}, depth {} km", "place", "magnitude", "depth_km")
+    ).to_series().to_list()
     note = te.Text(
         te.Heading("Magnitude 6 and over"),
         te.Paragraph(f"The strongest event in this extract is magnitude {ranked[0]['magnitude']}, {ranked[0]['place']}."),
@@ -274,8 +280,8 @@ United States, 2024: 29298013000000 current US dollars.
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("gdp.csv", colClasses = "character")
-    usa <- rows[rows$country == "United States", ]
+    rows <- data.table::fread("gdp.csv", colClasses = "character")
+    usa <- rows[country == "United States"]
     note <- Text(
       Heading("United States GDP, 2024"),
       Metric(label = "GDP", value = usa$gdp, unit = "current US dollars", source = "World Bank, 2024"),
@@ -291,11 +297,11 @@ United States, 2024: 29298013000000 current US dollars.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("gdp.csv", encoding="utf-8", newline="") as handle:
-        usa = next(row for row in csv.DictReader(handle) if row["country"] == "United States")
+    path = "gdp.csv"
+    usa = pl.read_csv(path, infer_schema=False).filter(pl.col("country") == "United States").row(0, named=True)
     note = te.Text(
         te.Heading("United States GDP, 2024"),
         te.Metric(label="GDP", value=usa["gdp"], unit="current US dollars", source="World Bank, 2024"),
@@ -322,8 +328,8 @@ United States, 2024: 29298013000000 current US dollars.
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("unemployment.csv", colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread("unemployment.csv", colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Heading(paste0("Unemployment, ", last$date)),
       Metric(label = "Unemployment rate", value = last$rate, unit = "percent", source = last$date),
@@ -339,11 +345,11 @@ United States, 2024: 29298013000000 current US dollars.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("unemployment.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "unemployment.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Heading(f"Unemployment, {last['date']}"),
         te.Metric(label="Unemployment rate", value=last["rate"], unit="percent", source=last["date"]),
@@ -370,8 +376,8 @@ United States, 2024: 29298013000000 current US dollars.
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("cpi.csv", colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread("cpi.csv", colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Heading(paste0("Consumer prices, ", last$date)),
       Metric(label = "Consumer price index", value = last$index, unit = "1982-84 = 100", source = last$date),
@@ -387,11 +393,11 @@ United States, 2024: 29298013000000 current US dollars.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("cpi.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "cpi.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Heading(f"Consumer prices, {last['date']}"),
         te.Metric(label="Consumer price index", value=last["index"], unit="1982-84 = 100", source=last["date"]),
@@ -418,8 +424,8 @@ United States, 2024: 340003797.
 
     ```r
     library(TextEngine)
-    rows <- utils::read.csv("population.csv", colClasses = "character")
-    usa <- rows[rows$name == "United States", ]
+    rows <- data.table::fread("population.csv", colClasses = "character")
+    usa <- rows[name == "United States"]
     note <- Text(
       Heading("United States, 2024"),
       Metric(label = "Population", value = usa$population, unit = "people", source = "World Bank, 2024"),
@@ -435,11 +441,11 @@ United States, 2024: 340003797.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("population.csv", encoding="utf-8", newline="") as handle:
-        usa = next(row for row in csv.DictReader(handle) if row["name"] == "United States")
+    path = "population.csv"
+    usa = pl.read_csv(path, infer_schema=False).filter(pl.col("name") == "United States").row(0, named=True)
     note = te.Text(
         te.Heading("United States, 2024"),
         te.Metric(label="Population", value=usa["population"], unit="people", source="World Bank, 2024"),
@@ -467,7 +473,7 @@ The last published months at Mauna Loa, each as a monthly average in ppm.
     ```r
     library(TextEngine)
     months <- c("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-    rows <- utils::read.csv("co2_monthly.csv", colClasses = "character")
+    rows <- data.table::fread("co2_monthly.csv", colClasses = "character")
     rows <- utils::tail(rows, 12)
     items <- paste0(months[as.integer(rows$month)], " ", rows$year, ": ", rows$average, " ppm")
     note <- Text(
@@ -485,14 +491,15 @@ The last published months at Mauna Loa, each as a monthly average in ppm.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
     MONTHS = [None, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-    with open("co2_monthly.csv", encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))[-12:]
-    items = [f"{MONTHS[int(row['month'])]} {row['year']}: {row['average']} ppm" for row in rows]
+    path = "co2_monthly.csv"
+    rows = pl.read_csv(path, infer_schema=False).tail(12)
+    month = pl.col("month").cast(pl.Int32).replace_strict(range(1, 13), MONTHS[1:])
+    items = rows.select(pl.format("{} {}: {} ppm", month, "year", "average")).to_series().to_list()
     note = te.Text(
         te.Heading("Mauna Loa monthly mean"),
         te.Paragraph("Each line is a published monthly average."),

@@ -123,7 +123,7 @@ def present_r(source):
             continue
         line = re.sub(
             r'read_rows\("([^"]+)"\)',
-            r'utils::read.csv("\1", colClasses = "character")',
+            r'data.table::fread("\1", colClasses = "character")',
             lines[index],
         )
         out.append(line)
@@ -133,43 +133,11 @@ def present_r(source):
 
 def present_python(source):
     """Show the note. The download link keeps the script's path finder."""
-    csv_name = None
-    for line in source.splitlines():
-        found = re.search(r'"([^"/]+\.csv)"', line)
-        if "real-world-gallery" in line and found:
-            csv_name = found.group(1)
-            break
-    if csv_name is None:
-        return source.strip("\n")
-    lines = source.splitlines()
-    out = []
-    index = 0
-    while index < len(lines):
-        line = lines[index]
-        if line.startswith("from pathlib import Path"):
-            index += 1
-            continue
-        if line.startswith("def load("):
-            index += 1
-            while index < len(lines) and (lines[index].startswith(" ") or lines[index].strip() == ""):
-                index += 1
-            continue
-        if "real-world-gallery" in line and ".csv" in line:
-            index += 1
-            continue
-        if line.strip() == "last = load()":
-            out.append(f'with open("{csv_name}", encoding="utf-8", newline="") as handle:')
-            out.append("    last = list(csv.DictReader(handle))[-1]")
-            index += 1
-            continue
-        if "path.open(" in line:
-            out.append(line.replace("path.open(", f'open("{csv_name}", ', 1))
-            index += 1
-            continue
-        out.append(line)
-        index += 1
-    text = "\n".join(out).strip("\n")
-    return re.sub(r"\n{3,}", "\n\n", text)
+    return re.sub(
+        r'(?m)^path = Path\(__file__\).* / "([^"/]+\.csv)"$',
+        r'path = "\1"', source.replace("from pathlib import Path\n", "")
+    ).strip("\n")
+
 
 
 def tabs(python, r, stem):
@@ -292,6 +260,8 @@ def real_world():
     ]
     lines = [
         "# Real-world notes",
+        "",
+        "For the CSV examples, install Polars with `python -m pip install 'polars>=1.35'` or data.table with `install.packages('data.table')`. Keep measurements as text so displayed decimals match the source.",
         "",
         "Ten notes built from the files in `real-world-gallery/data/`. The programs read those files. Sources, licenses, and the retrieval date are in [SOURCES.md](https://github.com/AdrianAntico/TextEngine/blob/main/docs-site/real-world-gallery/SOURCES.md).",
         "",

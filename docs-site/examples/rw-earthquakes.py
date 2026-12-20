@@ -1,12 +1,16 @@
-import csv
+import polars as pl
 import textengine as te
 from pathlib import Path
 
 path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / "earthquakes.csv"
-with path.open(encoding="utf-8", newline="") as handle:
-    rows = list(csv.DictReader(handle))
-ranked = sorted(rows, key=lambda row: float(row["magnitude"]), reverse=True)[:5]
-items = [f"{row['place']}: magnitude {row['magnitude']}, depth {row['depth_km']} km" for row in ranked]
+ranked = (
+    pl.read_csv(path, infer_schema=False)
+    .sort(pl.col("magnitude").cast(pl.Float64), descending=True, maintain_order=True)
+    .head(5)
+)
+items = ranked.select(
+    pl.format("{}: magnitude {}, depth {} km", "place", "magnitude", "depth_km")
+).to_series().to_list()
 note = te.Text(
     te.Heading("Magnitude 6 and over"),
     te.Paragraph(f"The strongest event in this extract is magnitude {ranked[0]['magnitude']}, {ranked[0]['place']}."),

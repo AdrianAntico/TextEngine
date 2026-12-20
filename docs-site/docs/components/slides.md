@@ -12,8 +12,8 @@ Send the 2025 global mean, 425.63 ppm, as HTML and as one 16:9 slide named slide
     library(TextEngine)
 
     path <- "co2_annual.csv"
-    rows <- utils::read.csv(path, colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread(path, colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Heading(paste0("Global mean, ", last$year)),
       Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
@@ -30,11 +30,11 @@ Send the 2025 global mean, 425.63 ppm, as HTML and as one 16:9 slide named slide
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("co2_annual.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "co2_annual.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Heading(f"Global mean, {last['year']}"),
         te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),

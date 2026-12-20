@@ -67,8 +67,8 @@ AssetParams <- function(fonts = "full", formats = "all") structure(list(fonts = 
   if (!is.list(content)) .te_fail("Content must be text or typed inline nodes")
   content
 }
-.te_node <- function(kind, content = NULL, id = NULL, style = StyleParams(), attrs = list()) {
-  node <- list(type = kind, attrs = c(list(id = .te_id(id), style = .te_config(style, "StyleParams")), attrs))
+.te_node <- function(kind, content = NULL, id = NULL, style = NULL, attrs = list()) {
+  node <- list(type = kind, attrs = c(list(id = .te_id(id), style = if (is.null(style)) .te_default_style else .te_config(style, "StyleParams")), attrs))
   if (!is.null(content)) node$content <- content
   node
 }
@@ -81,32 +81,32 @@ Span <- function(text, bold = FALSE, italic = FALSE, underline = FALSE, strike =
   node
 }
 Link <- function(text, href, StyleParams = NULL) { .te_scalar(href, "url"); n <- Span(text,StyleParams=StyleParams); n$marks <- append(n$marks,list(list(type = "link", attrs = list(href = href, target = if(startsWith(href,"#")) "_self" else "_blank", rel = "noopener noreferrer")))); n }
-Paragraph <- function(content = "", id = NULL, StyleParams = NULL) .te_node("paragraph", .te_inline(content), id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams)
+Paragraph <- function(content = "", id = NULL, StyleParams = NULL) .te_node("paragraph", .te_inline(content), id, StyleParams)
 Break <- function() list(type="hardBreak")
-Rule <- function(id = NULL, StyleParams = NULL) .te_node("horizontalRule",id=id,style=if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams)
-Heading <- function(content, level = 2L, id = NULL, StyleParams = NULL) .te_node("heading", .te_inline(content), id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, list(level = level))
-Quote <- function(content, id = NULL, StyleParams = NULL) .te_node("blockquote", content, id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams)
+Rule <- function(id = NULL, StyleParams = NULL) .te_node("horizontalRule",id=id,style=StyleParams)
+Heading <- function(content, level = 2L, id = NULL, StyleParams = NULL) .te_node("heading", .te_inline(content), id, StyleParams, list(level = level))
+Quote <- function(content, id = NULL, StyleParams = NULL) .te_node("blockquote", content, id, StyleParams)
 List <- function(items, ordered = FALSE, start = 1L, type = NULL, id = NULL, StyleParams = NULL) {
   .te_scalar(ordered, "boolean")
   if(!ordered && (!is.null(type) || start!=1L)) .te_fail("Numbering requires an ordered list")
   .te_scalar(type,"listType")
-  children <- lapply(items, function(x) .te_node("listItem", if(is.character(x)) list(Paragraph(x)) else x))
-  .te_node(if(ordered) "orderedList" else "bulletList", children, id, if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, if(ordered) list(start = start, type = type) else list())
+  children <- lapply(items, function(x) .te_node("listItem", if(is.character(x)) list(.te_node("paragraph", .te_inline(x))) else x))
+  .te_node(if(ordered) "orderedList" else "bulletList", children, id, StyleParams, if(ordered) list(start = start, type = type) else list())
 }
 Equation <- function(latex, inline = FALSE, id = NULL, StyleParams = NULL) {
-  .te_scalar(inline,"boolean"); .te_node(if(inline) "inlineMath" else "blockMath",id=id,style=if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams,attrs=list(latex=latex))
+  .te_scalar(inline,"boolean"); .te_node(if(inline) "inlineMath" else "blockMath",id=id,style=StyleParams,attrs=list(latex=latex))
 }
-Code <- function(text, language = "plaintext", id = NULL, StyleParams = NULL) .te_node("codeBlock",.te_inline(text),id,if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams,attrs=list(language=language))
+Code <- function(text, language = "plaintext", id = NULL, StyleParams = NULL) .te_node("codeBlock",.te_inline(text),id,StyleParams,attrs=list(language=language))
 
 Metric <- function(label, value, unit = "", uncertainty = "", source = "", id = NULL, StyleParams = NULL) {
   if (!is.character(value) || length(value) != 1L || is.na(value) || !grepl("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\z", value, perl = TRUE)) .te_fail("Metric value must be exact decimal text")
-  .te_node("metric", id = id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label, value = value, unit = unit, uncertainty = uncertainty, source = source))
+  .te_node("metric", id = id, style = StyleParams, attrs = list(label = label, value = value, unit = unit, uncertainty = uncertainty, source = source))
 }
 Citation <- function(target, label) list(type = "citation", attrs = list(target = target, label = label))
-Reference <- function(label, content, href, id = NULL, StyleParams = NULL) .te_node("reference", .te_inline(content), id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label, href = href))
-Footnote <- function(label, content, id = NULL, StyleParams = NULL) .te_node("footnote", .te_inline(content), id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(label = label))
-Disclosure <- function(summary, content, open = FALSE, id = NULL, StyleParams = NULL) .te_node("disclosure", content, id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(summary = summary, open = open))
-Image <- function(src, alt, caption = "", id = NULL, StyleParams = NULL) .te_node("image", id = id, style = if(is.null(StyleParams)) TextEngine::StyleParams() else StyleParams, attrs = list(src = src, alt = alt, caption = caption))
+Reference <- function(label, content, href, id = NULL, StyleParams = NULL) .te_node("reference", .te_inline(content), id, style = StyleParams, attrs = list(label = label, href = href))
+Footnote <- function(label, content, id = NULL, StyleParams = NULL) .te_node("footnote", .te_inline(content), id, style = StyleParams, attrs = list(label = label))
+Disclosure <- function(summary, content, open = FALSE, id = NULL, StyleParams = NULL) .te_node("disclosure", content, id, style = StyleParams, attrs = list(summary = summary, open = open))
+Image <- function(src, alt, caption = "", id = NULL, StyleParams = NULL) .te_node("image", id = id, style = StyleParams, attrs = list(src = src, alt = alt, caption = caption))
 .te_no_duplicates <- function(x) {
   if(is.list(x)) { if(anyDuplicated(names(x))) .te_fail("Duplicate object key"); for(v in x) .te_no_duplicates(v) }
   invisible(TRUE)
@@ -400,3 +400,6 @@ Discover <- function(operation = NULL) {
   out <- lapply(if(is.null(operation)) names else operation,function(n) paste(deparse(args(getExportedValue("TextEngine",n))),collapse=" "))
   stats::setNames(out,if(is.null(operation)) names else operation)
 }
+
+# Copy-on-modify keeps independently edited blocks isolated.
+.te_default_style <- unclass(StyleParams())

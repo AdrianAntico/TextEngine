@@ -1,10 +1,9 @@
-import csv
+import polars as pl
 import textengine as te
 from pathlib import Path
 
 path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / "population.csv"
-with path.open(encoding="utf-8", newline="") as handle:
-    usa = next(row for row in csv.DictReader(handle) if row["name"] == "United States")
+usa = pl.read_csv(path, infer_schema=False).filter(pl.col("name") == "United States").row(0, named=True)
 note = te.Text(
     te.Heading("United States, 2024"),
     te.Metric(label="Population", value=usa["population"], unit="people", source="World Bank, 2024"),

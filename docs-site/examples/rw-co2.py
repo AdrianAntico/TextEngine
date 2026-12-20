@@ -1,10 +1,9 @@
-import csv
+import polars as pl
 import textengine as te
 from pathlib import Path
 
 path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / "co2_annual.csv"
-with path.open(encoding="utf-8", newline="") as handle:
-    last = list(csv.DictReader(handle))[-1]
+last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
 note = te.Text(
     te.Heading(f"Global mean CO2, {last['year']}"),
     te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),

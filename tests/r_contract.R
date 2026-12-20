@@ -75,3 +75,12 @@ breaks <- Text(Paragraph(list(Span("First"),Break(),Span("Second"))),Rule(id="ru
 check(identical(breaks$content$content[[1]]$content[[2]]$type,"hardBreak"))
 check(identical(Update(breaks,"rule",Rule())$content$content[[2]]$attrs$id,"rule"))
 cat("R final contract total:",checks,"\n")
+
+items <- List(c("1.00", "", "A & B"))$content
+children <- lapply(items, function(item) item$content[[1]])
+stopifnot(length(unique(vapply(c(items,children),function(x) x$attrs$id,""))) == 6L,
+          identical(children[[2]]$content,list()),
+          identical(children[[1]]$content,Paragraph("1.00")$content))
+children[[1]]$attrs$style$color <- "#0099ff"
+stopifnot(is.null(items[[1]]$attrs$style$color),is.null(children[[2]]$attrs$style$color),
+          is.null(Paragraph("fresh")$attrs$style$color))

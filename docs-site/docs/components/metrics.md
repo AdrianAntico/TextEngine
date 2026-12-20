@@ -12,8 +12,8 @@ Print one figure with its unit, its uncertainty, and its source.
     library(TextEngine)
 
     path <- "co2_annual.csv"
-    rows <- utils::read.csv(path, colClasses = "character")
-    last <- rows[nrow(rows), ]
+    rows <- data.table::fread(path, colClasses = "character")
+    last <- tail(rows, 1)
     note <- Text(
       Metric(label = "Global annual mean", value = last$mean, unit = "ppm", uncertainty = last$unc, source = paste0("NOAA GML, ", last$year)),
       Paragraph(paste0("Supplied uncertainty ", last$unc, " ppm. Not a confidence interval.")),
@@ -28,11 +28,11 @@ Print one figure with its unit, its uncertainty, and its source.
 === "Python"
 
     ```python
-    import csv
+    import polars as pl
     import textengine as te
 
-    with open("co2_annual.csv", encoding="utf-8", newline="") as handle:
-        last = list(csv.DictReader(handle))[-1]
+    path = "co2_annual.csv"
+    last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
     note = te.Text(
         te.Metric(label="Global annual mean", value=last["mean"], unit="ppm", uncertainty=last["unc"], source=f"NOAA GML, {last['year']}"),
         te.Paragraph(f"Supplied uncertainty {last['unc']} ppm. Not a confidence interval."),

@@ -212,8 +212,11 @@ def _inline(content):
     if isinstance(content,str):return [{'type':'text','text':content}] if content else []
     if not isinstance(content,(list,tuple)):_fail('Content must be text or typed inline nodes')
     return deepcopy(list(content))
+# Each node owns its mapping. All default style fields are immutable scalars.
+_DEFAULT_STYLE = _obj(StyleParams(), StyleParams)
+
 def _node(node_type,content=None,id=None,style=None,**attrs):
-    a={'id':_id(id),'style':_obj(style or StyleParams(),StyleParams)};a.update(attrs)
+    a={'id':_id(id),'style':_DEFAULT_STYLE.copy() if style is None else _obj(style,StyleParams)};a.update(attrs)
     n={'type':node_type,'attrs':a}
     if content is not None:n['content']=content
     return n

@@ -1,10 +1,9 @@
-import csv
+import polars as pl
 import textengine as te
 from pathlib import Path
 
 path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / "unemployment.csv"
-with path.open(encoding="utf-8", newline="") as handle:
-    last = list(csv.DictReader(handle))[-1]
+last = pl.read_csv(path, infer_schema=False).row(-1, named=True)
 note = te.Text(
     te.Heading(f"Unemployment, {last['date']}"),
     te.Metric(label="Unemployment rate", value=last["rate"], unit="percent", source=last["date"]),

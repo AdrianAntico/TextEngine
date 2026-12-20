@@ -2,7 +2,7 @@ args <- commandArgs(trailingOnly = FALSE)
 match <- grep("^--file=", args, value = TRUE)
 here <- dirname(normalizePath(sub("^--file=", "", match[[1]])))
 read_rows <- function(name) {
-  utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
+  data.table::fread(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
 }
 
 library(TextEngine)

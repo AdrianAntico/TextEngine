@@ -2,13 +2,12 @@ args <- commandArgs(trailingOnly = FALSE)
 match <- grep("^--file=", args, value = TRUE)
 here <- dirname(normalizePath(sub("^--file=", "", match[[1]])))
 read_rows <- function(name) {
-  utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
+  data.table::fread(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character")
 }
 
 library(TextEngine)
 rows <- read_rows("earthquakes.csv")
-order <- order(as.numeric(rows$magnitude), decreasing = TRUE)
-top <- utils::head(rows[order, ], 5)
+top <- head(rows[order(-as.numeric(magnitude))], 5)
 items <- paste0(top$place, ": magnitude ", top$magnitude, ", depth ", top$depth_km, " km")
 note <- Text(
   Heading("Magnitude 6 and over"),
